@@ -8,6 +8,36 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey',
 };
 
+// AUTH-FIX 2026-11-29 (Pipnosis audit): require a signed-in user.
+// The anon key is public (it ships in the website), so it is NOT accepted as a user:
+// auth.getUser() only succeeds for a real user access token.
+async function requireUser(req: Request): Promise<{ id: string; email?: string } | Response> {
+  const header = req.headers.get('Authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const deny = () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  if (!token) return deny();
+  const { createClient } = await import('npm:@supabase/supabase-js@2');
+  const authClient = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    { auth: { persistSession: false } },
+  );
+  const { data, error } = await authClient.auth.getUser(token);
+  if (error || !data?.user?.id) return deny();
+  return { id: data.user.id, email: data.user.email ?? undefined };
+}
+
+// AUTH-FIX: success/cancel/return URLs only ever point at our own site (no open redirect).
+const ALLOWED_ORIGINS = ['https://pipnosis.com', 'https://www.pipnosis.com'];
+function safeOrigin(req: Request): string {
+  const o = req.headers.get('origin') ?? '';
+  return ALLOWED_ORIGINS.includes(o) ? o : 'https://pipnosis.com';
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 200, headers: corsHeaders });
@@ -20,6 +50,9 @@ Deno.serve(async (req) => {
     });
   }
 
+  const caller = await requireUser(req);
+  if (caller instanceof Response) return caller;
+
   try {
     const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY');
     if (!stripeSecretKey) {
@@ -29,13 +62,17 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { userId } = await req.json().catch(() => ({}));
-    if (!userId) {
-      return new Response(JSON.stringify({ error: 'Missing userId' }), {
-        status: 400,
+    // AUTH-FIX: the portal is only ever opened for the signed-in user's own Stripe customer.
+    // Before, ANY userId in the body opened that user's billing portal (cancel plan, change card,
+    // see invoices and billing address) for whoever asked.
+    const { userId: bodyUserId } = await req.json().catch(() => ({}));
+    if (bodyUserId && bodyUserId !== caller.id) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    const userId = caller.id;
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -80,10 +117,7 @@ Deno.serve(async (req) => {
     const { default: Stripe } = await import('npm:stripe@17');
     const stripe = new Stripe(stripeSecretKey);
 
-    const origin =
-      req.headers.get('origin') ||
-      req.headers.get('referer')?.replace(/\/$/, '') ||
-      'https://pipnosis.com';
+    const origin = safeOrigin(req);
 
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: customerId,
