@@ -25,6 +25,15 @@ const FUNCTION_TIMEOUT_MS = 58000;
 const OPENAI_REQUEST_TIMEOUT_MS = 52000;
 const RATE_LIMIT_CHECK_TIMEOUT_MS = 2000;
 
+// AUTH-FIX 2026-11-29: signed-in users can no longer pick any model or any output size
+// on our OpenAI key. Add a model here when the app switches (e.g. the GPT-6 migration).
+const ALLOWED_MODELS = new Set(['gpt-4o', 'gpt-4o-2024-08-06', 'gpt-4o-mini', 'gpt-6-luna', 'gpt-6.1-terra']);
+const MAX_COMPLETION_TOKENS_CAP = 6000;
+const MAX_MESSAGES = 40;
+const MAX_TOTAL_CHARS = 200_000;
+// When the rate-limit RPC errors or times out, refuse instead of letting the call through.
+const RATE_LIMIT_FAIL_CLOSED = true;
+
 const MODEL_PRICING: Record<string, { input: number; output: number }> = {
   'gpt-4o': { input: 0.0025, output: 0.010 },
   'gpt-4o-mini': { input: 0.00015, output: 0.0006 },
@@ -153,7 +162,10 @@ Deno.serve(async (req) => {
         console.log(`[OpenAI Proxy] Rate limit OK: ${rateLimitCheck.hourly_remaining} hourly, ${rateLimitCheck.daily_remaining} daily remaining`);
       }
     } catch (error) {
-      console.warn('[OpenAI Proxy] Rate limit check failed (continuing anyway):', (error as Error).message);
+      console.warn('[OpenAI Proxy] Rate limit check failed:', (error as Error).message);
+      if (RATE_LIMIT_FAIL_CLOSED) {
+        return json(503, { error: 'Rate limit check unavailable', source: 'internal', retryAfterMs: 3000 });
+      }
     }
 
     const body: ChatRequest = await req.json();
@@ -182,10 +194,20 @@ Deno.serve(async (req) => {
       }
     }
 
+    // AUTH-FIX: bound what a signed-in caller can spend per request.
+    const model = body.model || 'gpt-4o-mini';
+    if (!ALLOWED_MODELS.has(model)) {
+      return json(400, { error: 'Model not allowed' });
+    }
+    if (body.messages.length > MAX_MESSAGES
+        || body.messages.reduce((n, m) => n + m.content.length, 0) > MAX_TOTAL_CHARS) {
+      return json(413, { error: 'Request too large' });
+    }
+
     // CCIP-DEGENERATE-FIX-2026-04-14: max_completion_tokens ONLY (never max_tokens).
-    const tokenBudget = body.max_tokens ?? 2000;
+    const tokenBudget = Math.min(Math.max(1, Number(body.max_tokens) || 2000), MAX_COMPLETION_TOKENS_CAP);
     const requestPayload: Record<string, unknown> = {
-      model: body.model || 'gpt-4o-mini',
+      model,
       messages: body.messages,
       temperature: typeof body.temperature === 'number' ? body.temperature : 0.7,
       max_completion_tokens: tokenBudget,
