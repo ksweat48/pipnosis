@@ -79,7 +79,7 @@ Trade?
 
 Max 150 tokens.`;
 
-    console.log('[Execution Brain] ðŸ’¡ Evaluating trade decision...');
+    console.log('[Execution Brain] 💡 Evaluating trade decision...');
 
     const response = await openAIClient.chat(
       [
@@ -105,9 +105,9 @@ Max 150 tokens.`;
     const decision = this.parseDecisionResponse(content, snapshot, strategyMode);
 
     if (decision.action === 'NO_TRADE') {
-      console.log(`[Execution Brain] âŒ No trade: ${decision.reasoning}`);
+      console.log(`[Execution Brain] ❌ No trade: ${decision.reasoning}`);
     } else {
-      console.log(`[Execution Brain] âœ… ${decision.action} @ ${decision.entry}`);
+      console.log(`[Execution Brain] ✅ ${decision.action} @ ${decision.entry}`);
       console.log(`[Execution Brain] SL: ${decision.stopLoss} | TP: ${decision.takeProfit}`);
       console.log(`[Execution Brain] Risk: ${decision.risk_pct}% | Conf: ${decision.confidence}%`);
       console.log(`[Execution Brain] Reason: ${decision.reasoning}`);
@@ -125,7 +125,7 @@ Max 150 tokens.`;
     strategyMode: string
   ): TradeDecision {
     try {
-      // âœ… SSOT FIX: Use centralized sanitizer instead of duplicated logic
+      // ✅ SSOT FIX: Use centralized sanitizer instead of duplicated logic
       const parsed = sanitizeAndParse(response, 'execution decision');
 
       // Validate action
