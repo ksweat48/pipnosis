@@ -2,9 +2,9 @@
  * Alpha Geometry Validator - SSOT for Trade Geometry Validation
  *
  * CRITICAL RULES (NON-NEGOTIABLE):
- * âŒ This service MUST NOT auto-correct Alpha's decisions
- * âŒ This service MUST NOT modify SL/TP values
- * âœ… This service MAY ONLY: detect â†’ log â†’ block
+ * ❌ This service MUST NOT auto-correct Alpha's decisions
+ * ❌ This service MUST NOT modify SL/TP values
+ * ✅ This service MAY ONLY: detect → log → block
  *
  * ARCHITECTURE:
  * - Single authority for geometry validation logic
@@ -428,7 +428,7 @@ class AlphaGeometryValidator {
           user_id: params.userId,
           session_id: params.sessionId,
           scan_attempt_id: params.scanAttemptId,
-          error_message: `SL/TP label swap RECOVERED: Original SL=${params.stopLoss?.toFixed(5)}, TP=${params.takeProfit?.toFixed(5)} â†’ Corrected SL=${params.correctedSL.toFixed(5)}, TP=${params.correctedTP.toFixed(5)}`,
+          error_message: `SL/TP label swap RECOVERED: Original SL=${params.stopLoss?.toFixed(5)}, TP=${params.takeProfit?.toFixed(5)} → Corrected SL=${params.correctedSL.toFixed(5)}, TP=${params.correctedTP.toFixed(5)}`,
           error_details: {
             recoveryType: 'SL_TP_LABEL_SWAP',
             originalSL: params.stopLoss,
