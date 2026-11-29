@@ -31,3 +31,7 @@ verify_jwt = false
 
 [functions.scan-vwap-kisses]
 verify_jwt = false
+
+# Stripe webhook: called by Stripe's servers, signature-verified internally
+[functions.stripe-webhook]
+verify_jwt = false
