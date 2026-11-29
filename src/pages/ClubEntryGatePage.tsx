@@ -8,7 +8,7 @@ import { getDisplayTradeCost } from '@/config/tokenomics-constants';
 import { clubReferralService } from '@/services/club-referral-service';
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { FormattedTokenNumber } from '@/components/FormattedTokenNumber';
-import { backendFunctionUrl } from '@/services/backend-endpoints';
+import { backendFunctionUrl, userAuthHeaders } from '@/services/backend-endpoints';
 
 const fmt = (n: number) =>
   n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -56,7 +56,7 @@ export function ClubEntryGatePage() {
     try {
       const response = await fetch(backendFunctionUrl('verify-membership-purchase'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await userAuthHeaders()) },
         body: JSON.stringify({ sessionId }),
       });
 
@@ -137,7 +137,7 @@ export function ClubEntryGatePage() {
     try {
       const response = await fetch(backendFunctionUrl('stripe-create-checkout-session'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await userAuthHeaders()) },
         body: JSON.stringify({
           priceId: pkg.stripePriceId,
           packageId: pkg.id,
