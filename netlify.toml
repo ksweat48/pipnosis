@@ -92,7 +92,7 @@
 # This function calls the database cleanup_old_realtime_prices_batch() function
 [functions."realtime-prices-cleanup"]
   timeout = 60
-  schedule = "0 * * * *"  # 🚨 Every hour at :00 minutes - keeps price data fresh
+#   schedule = "0 * * * *"  # 🚨 Every hour at :00 minutes - keeps price data fresh
 
 # 🛡️ CRITICAL: Autonomous Position Monitor (runs every minute)
 # CAPITAL PROTECTION: Monitors ALL open positions for SL/TP/TP1/TP2 hits
@@ -100,27 +100,27 @@
 # Primary monitoring authority - browser monitoring is view-only
 [functions."autonomous-position-monitor"]
   timeout = 10  # Fast execution required for capital protection
-  schedule = "* * * * *"  # 🚨 Every minute - sub-60s response time
+#   schedule = "* * * * *"  # 🚨 Every minute - sub-60s response time
 
 # 🎯 AUTONOMOUS: Mid-Trade Alert Executor (runs every minute)
 # AUTO-EXECUTES: Expired mid-trade alerts (EXIT_IMMEDIATELY, TAKE_PROFIT_EARLY)
 # BREAKTHROUGH: Alerts execute even when browser is closed
 [functions."autonomous-midtrade-executor"]
   timeout = 10  # Fast execution for time-sensitive alerts
-  schedule = "* * * * *"  # 🚨 Every minute - ensures timely alert execution
+#   schedule = "* * * * *"  # 🚨 Every minute - ensures timely alert execution
 
 # 🏥 WELLNESS: Autonomous Wellness Monitor (runs every 15 minutes)
 # HEALTH CHECKS: Evaluates all open positions for drawdown levels
 # TRIGGERS: Alpha/Omega analysis for positions at 30/50/70% drawdown thresholds
 [functions."autonomous-wellness-monitor"]
   timeout = 120  # 2 minutes for comprehensive wellness evaluation
-  schedule = "*/15 * * * *"  # 🚨 Every 15 minutes - periodic health checks
+#   schedule = "*/15 * * * *"  # 🚨 Every 15 minutes - periodic health checks
 
 # Stuck Continuation Session Cleanup (every 5 minutes)
 # Auto-closes sessions stuck in 'awaiting_continuation' after 15 minutes
 [functions."cleanup-stuck-continuation-sessions"]
   timeout = 30
-  schedule = "*/5 * * * *"
+#   schedule = "*/5 * * * *"
 
 # CCIP FIX (2026-02-18): Process Trade Closures Invoker (every minute)
 # Calls process-trade-closures Supabase Edge Function to batch-process pending
@@ -163,7 +163,7 @@
 # ADVISORY ONLY: Detects when price is near VWAP for scalp opportunities
 [functions."scan-vwap-kisses"]
   timeout = 60
-  schedule = "*/5 * * * *"
+#   schedule = "*/5 * * * *"
 
 
 # 💰 PHASE 3B: Daily PIP Utility Index Computation (runs daily at midnight UTC)
@@ -172,7 +172,7 @@
 # OUTPUT: Daily utility index with EMA smoothing for user display
 [functions."compute-daily-pip-index"]
   timeout = 60  # 1 minute for index calculation and storage
-  schedule = "0 0 * * *"  # 🚨 Daily at 00:00 UTC - PIP utility value update
+#   schedule = "0 0 * * *"  # 🚨 Daily at 00:00 UTC - PIP utility value update
 
 # Service Worker - must be served with correct MIME type and no aggressive caching
 [[headers]]
