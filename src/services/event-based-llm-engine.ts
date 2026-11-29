@@ -6,6 +6,7 @@
  * NO legacy systems, NO Flow V2 - Pure Pipnosis Alpha architecture.
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 import SystemTableRPCWrapper from './system-table-rpc-wrapper';
 import { PIPNOSIS_CORE_RULES } from '../lib/pipnosis-core-rules';
@@ -106,7 +107,7 @@ export interface EngineStatistics {
 }
 
 class EventBasedLLMEngine {
-  private readonly GPT_MODEL = 'gpt-4o';
+  private readonly GPT_MODEL = LIGHT_MODEL;
   private sessionTokenUsage: number = 0;
   private readonly MAX_TOKENS_PER_SESSION = 50000;
   private readonly TOKEN_RESET_WINDOW_HOURS = 4;
@@ -137,7 +138,7 @@ class EventBasedLLMEngine {
     this.tokenWindowStart = Date.now();
     await developerModeLogger.initialize(userId);
 
-    // Load platform score (global streak-based modifier — no user ID)
+    // Load platform score (global streak-based modifier â€” no user ID)
     this.platformScore = await rewardEngine.loadPlatformScore(supabaseClient);
     console.log(`[Event Engine] Autonomous Pipnosis Alpha initialized`);
     console.log(`[Event Engine] Platform streak modifier: ${this.platformScore.confidence_modifier >= 0 ? '+' : ''}${this.platformScore.confidence_modifier}%`);
@@ -154,7 +155,7 @@ class EventBasedLLMEngine {
       const previousUsage = this.sessionTokenUsage;
       this.sessionTokenUsage = 0;
       this.tokenWindowStart = now;
-      console.log(`[Event Engine] 🔄 Token budget reset after ${windowElapsed.toFixed(1)}h (Used: ${previousUsage} tokens)`);
+      console.log(`[Event Engine] ðŸ”„ Token budget reset after ${windowElapsed.toFixed(1)}h (Used: ${previousUsage} tokens)`);
     }
   }
 
@@ -289,13 +290,13 @@ class EventBasedLLMEngine {
             },
             this.sessionId || undefined
           );
-          console.log(`[Autonomous Brain] 💾 Strategy saved to memory (ID: ${this.currentStrategyId})`);
+          console.log(`[Autonomous Brain] ðŸ’¾ Strategy saved to memory (ID: ${this.currentStrategyId})`);
         } catch (error) {
           console.warn('[Autonomous Brain] Failed to save strategy to memory:', error);
         }
       }
       this.strategyPlanCount = 0;
-      console.log(`[Autonomous Brain] ✅ Strategy planned: ${this.currentStrategy.mode}`);
+      console.log(`[Autonomous Brain] âœ… Strategy planned: ${this.currentStrategy.mode}`);
       console.log(`[Autonomous Brain] Watching for: ${this.currentStrategy.conditions.join(', ')}`);
       console.log(`[Autonomous Brain] Risk Level: ${this.currentStrategy.riskLevel}%`);
     }
@@ -323,7 +324,7 @@ class EventBasedLLMEngine {
 
         // ALPHA THOUGHTS: Show transparency about why no trade
         if (conditionCheck.alphaThoughts) {
-          console.log(`\n💭 [ALPHA THOUGHTS]\n${conditionCheck.alphaThoughts}\n`);
+          console.log(`\nðŸ’­ [ALPHA THOUGHTS]\n${conditionCheck.alphaThoughts}\n`);
 
           // Emit to UI for real-time visibility
           // SSOT: Use singleton instance from alpha-thought-stream.ts
@@ -346,15 +347,15 @@ class EventBasedLLMEngine {
         return { trade: null, trigger: null, llmCalled: false };
       }
 
-      console.log(`[Autonomous Brain] ✅ Conditions met: ${conditionCheck.trigger}`);
+      console.log(`[Autonomous Brain] âœ… Conditions met: ${conditionCheck.trigger}`);
     } catch (error) {
-      console.error('[Autonomous Brain] ❌ Condition check failed:', error);
+      console.error('[Autonomous Brain] âŒ Condition check failed:', error);
       console.log('[Autonomous Brain] Continuing to next scan (error recovery)');
       return { trade: null, trigger: null, llmCalled: false };
     }
 
     // STEP 3: Alpha + Omega Council Decision
-    console.log(`[Autonomous Brain] 🎯 Calling Alpha + Omega Council...`);
+    console.log(`[Autonomous Brain] ðŸŽ¯ Calling Alpha + Omega Council...`);
 
     // Build full market state for Alpha+Omega
     const fullMarketState: FullMarketState = {
@@ -452,12 +453,12 @@ class EventBasedLLMEngine {
     }
 
     if (decision.action === 'NO_TRADE') {
-      console.log(`[Autonomous Brain] ✗ Alpha declined trade: ${decision.reasoning}`);
+      console.log(`[Autonomous Brain] âœ— Alpha declined trade: ${decision.reasoning}`);
       console.log(`[Autonomous Brain] Omega Summary: ${decision.omega_summary}`);
       return { trade: null, trigger: null, llmCalled: true };
     }
 
-    console.log(`[Autonomous Brain] ✅ Alpha approved: ${decision.action} ${config.symbol}`);
+    console.log(`[Autonomous Brain] âœ… Alpha approved: ${decision.action} ${config.symbol}`);
     console.log(`[Autonomous Brain] Omega Summary: ${decision.omega_summary}`);
 
     // STEP 4: Safety validation (GOVERNANCE COMPLIANT)
@@ -480,12 +481,12 @@ class EventBasedLLMEngine {
 
     // GOVERNANCE: Only block on system integrity violations
     if (!safetyCheck.passed) {
-      console.error(`[Autonomous] 🚫 SYSTEM ERROR - Trade blocked:`);
-      safetyCheck.hardBlocks.forEach(v => console.error(`  ❌ ${v}`));
+      console.error(`[Autonomous] ðŸš« SYSTEM ERROR - Trade blocked:`);
+      safetyCheck.hardBlocks.forEach(v => console.error(`  âŒ ${v}`));
       return { trade: null, trigger: null, llmCalled: true };
     }
 
-    // CCIP-2026-03-15: Alpha Sovereignty — advisory signals are audit-logged as context only.
+    // CCIP-2026-03-15: Alpha Sovereignty â€” advisory signals are audit-logged as context only.
     // Alpha self-prices all risk signals into his stated confidence during LLM reasoning.
     // No code arithmetic is applied to Alpha's confidence after he outputs it.
     // safetyCheck.advisoryPenalties are passed as briefing context to Alpha, not applied here.
@@ -493,19 +494,19 @@ class EventBasedLLMEngine {
     advisoryPenaltyAggregator.applyPenalties(
       decision.confidence,
       safetyCheck.advisoryPenalties
-    ); // Audit log only — finalConfidence === decision.confidence (see advisory-penalty-aggregator.ts)
+    ); // Audit log only â€” finalConfidence === decision.confidence (see advisory-penalty-aggregator.ts)
 
     // Alpha's confidence is final. Use the decision as-is (hard-block fallback preserves
     // safetyCheck.adjustedDecision which only activates on system integrity failures, not risk advisories).
     const finalDecision = safetyCheck.adjustedDecision || decision;
 
     if (safetyCheck.advisories.length > 0) {
-      console.log(`[Alpha Authority] Advisory signals logged (informational — Alpha's confidence ${decision.confidence}% unchanged):`);
-      safetyCheck.advisories.forEach(a => console.log(`  • ${a}`));
+      console.log(`[Alpha Authority] Advisory signals logged (informational â€” Alpha's confidence ${decision.confidence}% unchanged):`);
+      safetyCheck.advisories.forEach(a => console.log(`  â€¢ ${a}`));
     }
 
     // STEP 5: Calculate proper position size and create trade
-    // ✅ PHASE 2 SECTION 1: Use ProfessionalRiskManager (SSOT for position sizing)
+    // âœ… PHASE 2 SECTION 1: Use ProfessionalRiskManager (SSOT for position sizing)
     // Replaces calculatePositionSize() to ensure Kelly Criterion, EV Gating,
     // volatility adjustments, correlation checks, and progressive risk scaling are applied
     const { professionalRiskManager } = await import('./professional-risk-manager');
@@ -612,7 +613,7 @@ class EventBasedLLMEngine {
       adversarialSignal: conditionCheck.adversarial
     };
 
-    console.log(`[Autonomous] ✓ Trade: ${trade.direction} @ ${trade.entryPrice}`);
+    console.log(`[Autonomous] âœ“ Trade: ${trade.direction} @ ${trade.entryPrice}`);
     return { trade, trigger: null, llmCalled: true };
   }
 
@@ -969,14 +970,14 @@ class EventBasedLLMEngine {
     if (!this.userId || !this.sessionId) return;
 
     const isApproved = executionResult.action !== 'NO_TRADE';
-    const emoji = isApproved ? '✅' : '🚫';
+    const emoji = isApproved ? 'âœ…' : 'ðŸš«';
 
-    const message = `🧠 5-Layer Analysis Complete (${totalDuration}ms)\\n` +
-      `✓ Hard Gate: Pattern allowed\\n` +
-      `✓ Layer 1: ${regimeResult.regime} / ${regimeResult.volatility} volatility\\n` +
-      `✓ Layer 2: Quality ${qualityResult.quality_score}/100 - ${qualityResult.is_high_quality ? 'High quality' : 'Standard'}\\n` +
-      `✓ Layer 3: ${mistakeResult.risk_level} risk - ${mistakeResult.mistakes_found === 0 ? 'No issues' : mistakeResult.mistakes_found + ' issues'}\\n` +
-      `✓ Layer 4: Confidence ${trigger.confidence}% → ${calibrationResult.calibrated_confidence}% (${calibrationResult.confidence_delta >= 0 ? '+' : ''}${calibrationResult.confidence_delta}%)\\n` +
+    const message = `ðŸ§  5-Layer Analysis Complete (${totalDuration}ms)\\n` +
+      `âœ“ Hard Gate: Pattern allowed\\n` +
+      `âœ“ Layer 1: ${regimeResult.regime} / ${regimeResult.volatility} volatility\\n` +
+      `âœ“ Layer 2: Quality ${qualityResult.quality_score}/100 - ${qualityResult.is_high_quality ? 'High quality' : 'Standard'}\\n` +
+      `âœ“ Layer 3: ${mistakeResult.risk_level} risk - ${mistakeResult.mistakes_found === 0 ? 'No issues' : mistakeResult.mistakes_found + ' issues'}\\n` +
+      `âœ“ Layer 4: Confidence ${trigger.confidence}% â†’ ${calibrationResult.calibrated_confidence}% (${calibrationResult.confidence_delta >= 0 ? '+' : ''}${calibrationResult.confidence_delta}%)\\n` +
       `${emoji} Layer 5: ${executionResult.action}`;
 
     try {
@@ -1053,7 +1054,7 @@ class EventBasedLLMEngine {
           tradeContext,
           traderScore
         );
-        console.log(`[Autonomous] 📉 Score: ${penalty.oldScore} → ${penalty.newScore}`);
+        console.log(`[Autonomous] ðŸ“‰ Score: ${penalty.oldScore} â†’ ${penalty.newScore}`);
       }
 
       // Reload platform score after trade outcome
@@ -1080,7 +1081,7 @@ class EventBasedLLMEngine {
           const shouldEvaluate = this.strategyPlanCount > 0 && this.strategyPlanCount % 10 === 0;
 
           if (shouldEvaluate) {
-            console.log(`[Playbook] 🔍 Evaluating playbook promotion for ${this.currentConfig.symbol}/${this.currentConfig.timeframe} in ${regimeBucket}`);
+            console.log(`[Playbook] ðŸ” Evaluating playbook promotion for ${this.currentConfig.symbol}/${this.currentConfig.timeframe} in ${regimeBucket}`);
             await strategyPlaybookManager.evaluateAndPromotePlaybooks(
               this.userId,
               this.currentConfig.symbol,
@@ -1110,17 +1111,17 @@ class EventBasedLLMEngine {
     const total = met.length + failed.length;
 
     if (total === 0) {
-      return '⏳ No conditions to evaluate';
+      return 'â³ No conditions to evaluate';
     }
 
-    let status = `📊 Conditions: ${met.length}/${total} met`;
+    let status = `ðŸ“Š Conditions: ${met.length}/${total} met`;
 
     if (met.length > 0) {
-      status += `\n  ✅ ${met.join(', ')}`;
+      status += `\n  âœ… ${met.join(', ')}`;
     }
 
     if (failed.length > 0 && failed.length <= 3) {
-      status += `\n  ❌ Waiting: ${failed.join(', ')}`;
+      status += `\n  âŒ Waiting: ${failed.join(', ')}`;
     }
 
     return status;
