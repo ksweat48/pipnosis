@@ -81,7 +81,7 @@ class OpenAIProxyClient {
 
       this.callCount++;
 
-      logger.debug(LogCategory.AI_TRADING, `âœ… Success: ${data.usage?.total_tokens || 0} tokens, ${duration}ms`);
+      logger.debug(LogCategory.AI_TRADING, `✅ Success: ${data.usage?.total_tokens || 0} tokens, ${duration}ms`);
 
       return data;
     } catch (error) {
