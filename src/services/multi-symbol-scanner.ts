@@ -55,7 +55,7 @@ export class MultiSymbolScanner {
       // 2. Single LLM call to rank all symbols
       const rankings = await this.rankSymbolsWithLLM(snapshots);
 
-      // 3. Select top-ranked symbol â€” Alpha receives all rankings to evaluate
+      // 3. Select top-ranked symbol — Alpha receives all rankings to evaluate
       const selectedRanking = rankings.length > 0 ? rankings[0] : null;
 
       logger.info('Multi-Symbol Scan Complete', {
