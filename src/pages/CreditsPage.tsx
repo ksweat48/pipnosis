@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { CreditUsageAnalytics } from '@/components/CreditUsageAnalytics';
-import { backendFunctionUrl } from '@/services/backend-endpoints';
+import { backendFunctionUrl, userAuthHeaders } from '@/services/backend-endpoints';
 
 interface SubscriptionStatus {
   status: 'active' | 'past_due' | 'canceled' | 'unpaid' | 'none' | 'trialing';
@@ -108,7 +108,7 @@ export function CreditsPage() {
     try {
       const response = await fetch(backendFunctionUrl('stripe-create-portal-session'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await userAuthHeaders()) },
         body: JSON.stringify({ userId: user.id }),
       });
       const data = await response.json();
@@ -148,6 +148,7 @@ export function CreditsPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(await userAuthHeaders()),
         },
         body: JSON.stringify({
           packageId: pkg.id,
