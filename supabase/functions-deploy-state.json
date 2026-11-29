@@ -11,15 +11,15 @@
     },
     "automatic-gap-filler": {
       "hasChanged": false,
-      "hash": "25a4af3c11522752aaba80994cd529eb02b2123ac7ffafa85b35392db4b243db"
+      "hash": "23b217457bfa870622ecfda29d663341578902bd1317febb522ead43f699cd02"
     },
     "autonomous-midtrade-executor": {
       "hasChanged": false,
-      "hash": "a04bd9856633415387767fcd80cbc7aa922408affbf1c2fbc2a05814c812ceae"
+      "hash": "ddf6c8a08f3dc2cae3a751a9e5ffc157a1db2c3877a8b7174159025c4c4f998f"
     },
     "autonomous-position-monitor": {
       "hasChanged": false,
-      "hash": "5bda495c5eb4fe0e267bea6a2b701eb81415b1d0cd8f941c15e78bb2379f7f2e"
+      "hash": "85e7178698a48cf6af0a9788112b92ee56d8b4c4a316c5ed0443309e447b0e3d"
     },
     "autonomous-price-poller": {
       "hasChanged": false,
@@ -27,7 +27,7 @@
     },
     "autonomous-wellness-monitor": {
       "hasChanged": false,
-      "hash": "bfef5982c5edbfc3fe7f3e5906a2349a7846bdd67536bae6fa83633a7195de9f"
+      "hash": "c765afa53465273096d739054869a822b45e0bfa71827d3feb7ee819b48be5bb"
     },
     "backfill-historical-candles": {
       "hasChanged": false,
@@ -35,11 +35,11 @@
     },
     "cleanup-stuck-continuation-sessions": {
       "hasChanged": false,
-      "hash": "fafeabb26cbcfcacecbd7d7dd8fb28a1cfacdd7a692d31bbe691b3eb1fa7d2d4"
+      "hash": "9a9cea0354b9136bd78cdf67df2ae8b9a7c9cd4f06c458174e2b3ad9fef70898"
     },
     "compute-daily-pip-index": {
       "hasChanged": false,
-      "hash": "f04b91711cb6b69fc9db4e4bd092166e6bdbd1e5d9c2c06d7ed2dbdafbc70051"
+      "hash": "c4134630d87aee17b39163947424340079630eff4e2e5d7b0cf45eff94ab5d3a"
     },
     "counterfactual-price-updater": {
       "hasChanged": false,
@@ -75,7 +75,7 @@
     },
     "get-live-price": {
       "hasChanged": false,
-      "hash": "24bdf523fb240cdc79c14cadabb82ce3a70a5d2c4b04982d936aac8a35080052"
+      "hash": "ac1a3e83f4cd36911693da7ae054dc6cedbf0f448cfeb58e4cd834b7ddf4d271"
     },
     "goal-session-scanner": {
       "hasChanged": false,
@@ -87,7 +87,7 @@
     },
     "openai-chat": {
       "hasChanged": false,
-      "hash": "1d0e22018db16dc203d1424bd6c03267d9d2d6f7a59c45293ac278b5dc5972fb"
+      "hash": "de2aedbcc24d8578c71ce10d5b3245bb9e9c1ff2ffe514cd153a9bf9869bad5d"
     },
     "process-trade-closures": {
       "hasChanged": false,
@@ -95,15 +95,19 @@
     },
     "realtime-prices-cleanup": {
       "hasChanged": false,
-      "hash": "d529e1f9d9e7b9d0931b62b9b44a101f547f5cafeaa19b41da447e6aee4d66ec"
+      "hash": "6cecd1422ed99cef60763a08bf526e8460d0bbdcc3c339550afdbd32a612acd9"
     },
     "save-websocket-price": {
       "hasChanged": false,
-      "hash": "16f8207a351e43b8951bbf2cd9e80e198b893da8f4e29ca79a8d2e50d8777eeb"
+      "hash": "a07096018cb8a74bc4926dd397fa5237c552f1497acabcd475925ba26d9c273f"
     },
     "scan-vwap-kisses": {
       "hasChanged": false,
-      "hash": "7dcfb85b75218680747eba2c0bd09d732298b4c3d1f326f4b1e8ac2d26ae241b"
+      "hash": "34b7d48c516a8a933fe19e49f9f20cbcdb5c9ce1b958d23d142137729ad5fd60"
+    },
+    "seed-cron-secret": {
+      "hasChanged": false,
+      "hash": "d97087f40c6f56602528f4e990bcc67b61ef290f03f09d26823db765a022ab4b"
     },
     "send-feedback-notification": {
       "hasChanged": false,
@@ -123,11 +127,11 @@
     },
     "stripe-create-checkout-session": {
       "hasChanged": false,
-      "hash": "543a50a75aeb04fda9a5cf71bd92d1907a7529e52bd294b7b2f8503391bbfcef"
+      "hash": "ad62c52df829605815475aabc2ccc4ab95dbe1692db8942a1a83d6936a1ab13b"
     },
     "stripe-create-portal-session": {
       "hasChanged": false,
-      "hash": "69de8669a850a459a927513398814505e2b845b146a8058f9dcb46e10047867f"
+      "hash": "545d222fb52167fc77e407347698dfdca57b68ca907b9884f770f8047e42066a"
     },
     "stripe-webhook": {
       "hasChanged": false,
@@ -151,11 +155,7 @@
     },
     "verify-membership-purchase": {
       "hasChanged": false,
-      "hash": "f7513ec701180f9c7da0f2ef6d296aa504fcd0b0ee0f4f2e9cd706beeacb5278"
-    },
-    "seed-cron-secret": {
-      "hasChanged": false,
-      "hash": "d97087f40c6f56602528f4e990bcc67b61ef290f03f09d26823db765a022ab4b"
+      "hash": "0a30c73b274e326be3b530c425cb7b6656130aacb164f6577083cd6d1e48b2d1"
     }
   }
 }
