@@ -8,6 +8,7 @@
  * This brain analyzes THE SYSTEM, not individual trades.
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import type { AlphaDecision, OmegaCouncilVotes } from './coordinator-alpha';
 import type {
   Omega10Input,
@@ -44,7 +45,7 @@ export async function runOmega10MetaReasoning(
   input: Omega10Input
 ): Promise<Omega10Result> {
   const startTime = Date.now();
-  console.log('[Omega-10] 🧠 Starting meta-reasoning analysis...');
+  console.log('[Omega-10] ðŸ§  Starting meta-reasoning analysis...');
 
   const deterministicAnalysis = await runDeterministicAnalysis(input);
 
@@ -53,7 +54,7 @@ export async function runOmega10MetaReasoning(
   let llmAnalysis: LLMMetaAnalysis | null = null;
 
   if (shouldUseLLM(deterministicAnalysis)) {
-    console.log('[Omega-10] 🤖 Triggering LLM meta-analysis...');
+    console.log('[Omega-10] ðŸ¤– Triggering LLM meta-analysis...');
     llmAnalysis = await runLLMMetaAnalysis(input, deterministicAnalysis);
     usedLLM = true;
     llmReasoning = llmAnalysis.reasoning;
@@ -102,7 +103,7 @@ export async function runOmega10MetaReasoning(
   };
 
   const duration = Date.now() - startTime;
-  console.log(`[Omega-10] ✅ Meta-analysis complete in ${duration}ms (confidence=${metaConfidence}%)`);
+  console.log(`[Omega-10] âœ… Meta-analysis complete in ${duration}ms (confidence=${metaConfidence}%)`);
 
   logOmega10Summary(result);
 
@@ -409,7 +410,7 @@ function analyzeConfidenceCalibration(
       predictedConfidence: avgConfidence,
       actualPerformance: avgConfidence,
       variance: stdDev,
-      description: `High confidence variance (σ=${stdDev.toFixed(1)}) indicates unstable decision-making`
+      description: `High confidence variance (Ïƒ=${stdDev.toFixed(1)}) indicates unstable decision-making`
     });
   }
 
@@ -594,7 +595,7 @@ async function runLLMMetaAnalysis(
           content: prompt
         }
       ],
-      model: 'gpt-4o-mini',
+      model: LIGHT_MODEL,
       temperature: 0.3,
       max_tokens: 500,
       requestType: 'omega10_meta_reasoning',
@@ -604,7 +605,7 @@ async function runLLMMetaAnalysis(
     // Log token usage
     await llmTokenTracker.logUsage({
       brainName: 'Omega-10',
-      model: 'gpt-4o-mini',
+      model: LIGHT_MODEL,
       promptTokens: response.usage?.prompt_tokens || 0,
       completionTokens: response.usage?.completion_tokens || 0,
       totalTokens: response.usage?.total_tokens || 0,
@@ -828,43 +829,43 @@ function calculateNextReviewTime(
  * Log summary of Omega-10 analysis
  */
 function logOmega10Summary(result: Omega10Result): void {
-  console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log('🧠 OMEGA-10 META-REASONING SUMMARY');
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log('\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
+  console.log('ðŸ§  OMEGA-10 META-REASONING SUMMARY');
+  console.log('â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
 
   if (result.contradictions.length > 0) {
-    console.log(`⚠️  ${result.contradictions.length} CONTRADICTIONS DETECTED:`);
+    console.log(`âš ï¸  ${result.contradictions.length} CONTRADICTIONS DETECTED:`);
     result.contradictions.forEach(c => console.log(`   - ${c.description}`));
   }
 
   if (result.driftWarnings.length > 0) {
-    console.log(`📉 ${result.driftWarnings.length} DRIFT WARNINGS:`);
+    console.log(`ðŸ“‰ ${result.driftWarnings.length} DRIFT WARNINGS:`);
     result.driftWarnings.forEach(w => console.log(`   - ${w.description}`));
   }
 
   if (result.confidenceIssues.length > 0) {
-    console.log(`🎯 ${result.confidenceIssues.length} CONFIDENCE ISSUES:`);
+    console.log(`ðŸŽ¯ ${result.confidenceIssues.length} CONFIDENCE ISSUES:`);
     result.confidenceIssues.forEach(i => console.log(`   - ${i.description}`));
   }
 
-  console.log(`\n🚨 RISK HORIZON: ${result.riskHorizon.level.toUpperCase()}`);
+  console.log(`\nðŸš¨ RISK HORIZON: ${result.riskHorizon.level.toUpperCase()}`);
   result.riskHorizon.reasons.forEach(r => console.log(`   - ${r}`));
 
   if (result.strategyAdjustments.length > 0) {
-    console.log(`\n🔧 ${result.strategyAdjustments.length} ADJUSTMENTS RECOMMENDED:`);
+    console.log(`\nðŸ”§ ${result.strategyAdjustments.length} ADJUSTMENTS RECOMMENDED:`);
     result.strategyAdjustments.forEach(a => console.log(`   - ${a.action}`));
   }
 
   if (Object.keys(result.omegaWeightOverrides).length > 0) {
-    console.log(`\n⚖️  OMEGA WEIGHT OVERRIDES:`);
+    console.log(`\nâš–ï¸  OMEGA WEIGHT OVERRIDES:`);
     Object.entries(result.omegaWeightOverrides).forEach(([omega, weight]) => {
       console.log(`   - ${omega}: ${weight.toFixed(2)}x`);
     });
   }
 
-  console.log(`\n✅ Meta-Confidence: ${result.metaConfidence}%`);
-  console.log(`⏰ Next Review: ${result.nextReviewAt.toLocaleTimeString()}`);
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
+  console.log(`\nâœ… Meta-Confidence: ${result.metaConfidence}%`);
+  console.log(`â° Next Review: ${result.nextReviewAt.toLocaleTimeString()}`);
+  console.log('â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n');
 }
 
 export default {
