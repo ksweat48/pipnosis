@@ -2,9 +2,9 @@
  * Alpha Geometry Validator - SSOT for Trade Geometry Validation
  *
  * CRITICAL RULES (NON-NEGOTIABLE):
- * ❌ This service MUST NOT auto-correct Alpha's decisions
- * ❌ This service MUST NOT modify SL/TP values
- * ✅ This service MAY ONLY: detect → log → block
+ * âŒ This service MUST NOT auto-correct Alpha's decisions
+ * âŒ This service MUST NOT modify SL/TP values
+ * âœ… This service MAY ONLY: detect â†’ log â†’ block
  *
  * ARCHITECTURE:
  * - Single authority for geometry validation logic
@@ -21,6 +21,7 @@
  * - Logging to alpha_geometry_errors is the single source for error tracking
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 
 export interface GeometryValidationInput {
@@ -352,7 +353,7 @@ class AlphaGeometryValidator {
             }
           },
           prompt_version: params.promptVersion || 'v1.0',
-          model_used: params.modelUsed || 'gpt-4o-mini',
+          model_used: params.modelUsed || LIGHT_MODEL,
           tokens_used: params.tokensUsed
         })
         .select('id')
@@ -427,7 +428,7 @@ class AlphaGeometryValidator {
           user_id: params.userId,
           session_id: params.sessionId,
           scan_attempt_id: params.scanAttemptId,
-          error_message: `SL/TP label swap RECOVERED: Original SL=${params.stopLoss?.toFixed(5)}, TP=${params.takeProfit?.toFixed(5)} → Corrected SL=${params.correctedSL.toFixed(5)}, TP=${params.correctedTP.toFixed(5)}`,
+          error_message: `SL/TP label swap RECOVERED: Original SL=${params.stopLoss?.toFixed(5)}, TP=${params.takeProfit?.toFixed(5)} â†’ Corrected SL=${params.correctedSL.toFixed(5)}, TP=${params.correctedTP.toFixed(5)}`,
           error_details: {
             recoveryType: 'SL_TP_LABEL_SWAP',
             originalSL: params.stopLoss,
@@ -440,7 +441,7 @@ class AlphaGeometryValidator {
             actual: { slSide: params.actualSlSide, tpSide: params.actualTpSide }
           },
           prompt_version: params.promptVersion || 'v1.0',
-          model_used: params.modelUsed || 'gpt-4o-mini',
+          model_used: params.modelUsed || LIGHT_MODEL,
           tokens_used: params.tokensUsed
         });
     } catch (err) {
