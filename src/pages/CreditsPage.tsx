@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { CreditUsageAnalytics } from '@/components/CreditUsageAnalytics';
+import { backendFunctionUrl } from '@/services/backend-endpoints';
 
 interface SubscriptionStatus {
   status: 'active' | 'past_due' | 'canceled' | 'unpaid' | 'none' | 'trialing';
@@ -105,7 +106,7 @@ export function CreditsPage() {
     if (!user) return;
     setLoadingPortal(true);
     try {
-      const response = await fetch('/.netlify/functions/stripe-create-portal-session', {
+      const response = await fetch(backendFunctionUrl('stripe-create-portal-session'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: user.id }),
@@ -143,7 +144,7 @@ export function CreditsPage() {
     setProcessingPayment(pkg.id);
 
     try {
-      const response = await fetch('/.netlify/functions/stripe-create-checkout-session', {
+      const response = await fetch(backendFunctionUrl('stripe-create-checkout-session'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

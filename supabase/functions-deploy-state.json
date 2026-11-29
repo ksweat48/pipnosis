@@ -1,0 +1,113 @@
+{
+  "projectId": "58035261",
+  "functions": {
+    "aggregate-candles": {
+      "hasChanged": false,
+      "hash": "a7e4cdb97686a4beb5ac9aae8803c1270309d958aef71aee5f28aaccc8d916f0"
+    },
+    "aggregate-platform-intelligence": {
+      "hasChanged": false,
+      "hash": "0fe3f920d236bb80c752ceb92cbfab318c74953a8dfd82fdb407d42c9e502790"
+    },
+    "autonomous-price-poller": {
+      "hasChanged": false,
+      "hash": "a05a659b496aa56b415b512d59f31382547084a706ed6a8e2f17a1bac37be69b"
+    },
+    "backfill-historical-candles": {
+      "hasChanged": false,
+      "hash": "a081921a4898cc2d8d5637350c6331f2c9769c262d2679c93e492aaa50740d02"
+    },
+    "counterfactual-price-updater": {
+      "hasChanged": false,
+      "hash": "1147f322587302320fde4f5d55071d42bd3de6290bb63e0fdf8ac0ae9c7b2d2e"
+    },
+    "diagnose-alpha-execution": {
+      "hasChanged": false,
+      "hash": "69e0cd9f7fb2008b9b9fbec355bb9b26f90ed33daa72a4272b1c92b5e2c1a6de"
+    },
+    "distribute-staking-emissions": {
+      "hasChanged": false,
+      "hash": "4cdcd2ea303363a0fce72368963c472c599e647b1f01008e892055242acdbe3f"
+    },
+    "dukascopy-backfill": {
+      "hasChanged": false,
+      "hash": "39d3f350a3e2bd45075e4c31ac4709edccbe82c26e4487ddcf60c2ced496265b"
+    },
+    "emergency-position-recovery": {
+      "hasChanged": false,
+      "hash": "3c63d2fcf9f69350c9c6ed9ce3e26b86d2a3c9454f5098fbe149c6c032abc284"
+    },
+    "finnhub-backfill": {
+      "hasChanged": false,
+      "hash": "147c3c4d334384ee38335fb4b6c2748b673df53d5155be199004cd582bae5139"
+    },
+    "forex-gap-backfill": {
+      "hasChanged": false,
+      "hash": "51735dae089b04711872efd5b96b1bf7cf50bcaa7c6f1e7c40fc7406145c4e27"
+    },
+    "goal-session-scanner": {
+      "hasChanged": false,
+      "hash": "c8316c13c390f7f31198ce13618176aafa3ac0e18600d098d4763987006e0db3"
+    },
+    "metaapi-backfill": {
+      "hasChanged": false,
+      "hash": "bd42c8b4d99f8f8cefefe4e1a483437084d867fdbbc7919aacaac09d4c5b8045"
+    },
+    "process-trade-closures": {
+      "hasChanged": false,
+      "hash": "effaef6f9fbe36b0c0eb556fe2a8f643518d3a932ddbc4bd5f38715902f602ce"
+    },
+    "send-feedback-notification": {
+      "hasChanged": false,
+      "hash": "b989847c970864ee2f1b2282c4e316befd5f5f798178a5d1b06bb15157ab8a4b"
+    },
+    "send-goal-email": {
+      "hasChanged": false,
+      "hash": "354670220fc00fd75fa225978d621054a8e1b59e22386049d6d793e668a1c91d"
+    },
+    "send-load-alert-email": {
+      "hasChanged": false,
+      "hash": "d41b8d88379b8af3d49edfbf9b4671b8985ebb2e286bc3cf114ddc21b860e593"
+    },
+    "send-push-notification": {
+      "hasChanged": false,
+      "hash": "36b08afdbfd434b121ef38ca8cb17f399d427404bffd45e88e3464f362a29c2f"
+    },
+    "test-alpha-comprehensive": {
+      "hasChanged": false,
+      "hash": "687d4f5f91f9a84db6fcce27e13c1679ba443afccaaa51d5437a38a21a7f3442"
+    },
+    "twelve-data-bootstrap": {
+      "hasChanged": false,
+      "hash": "8b8b37c6fab12a8de7bf9123bec9ed5ccd1edd40a783f588007b434e8571d2c8"
+    },
+    "update-open-trade-pnl": {
+      "hasChanged": false,
+      "hash": "fb55a82ac180ce318a35eb47691d22fad77022b1be28f4edd8d08fa44faa0aee"
+    },
+    "update-session-intelligence": {
+      "hasChanged": false,
+      "hash": "aa7d79fe061f9296d9c8c5873916fd2116ea5cf7797fb130b79dc68a49a2182d"
+    },
+    "get-latest-prices": {
+      "hasChanged": false,
+      "hash": "f7d5c635aa3334c9cd50c8e61788cd82cbf410042581cd87ec5a77c27c10855b"
+    },
+    "save-websocket-price": {
+      "hasChanged": false,
+      "hash": "16f8207a351e43b8951bbf2cd9e80e198b893da8f4e29ca79a8d2e50d8777eeb"
+    },
+    "stripe-create-checkout-session": {
+      "hasChanged": false,
+      "hash": "543a50a75aeb04fda9a5cf71bd92d1907a7529e52bd294b7b2f8503391bbfcef"
+    },
+    "stripe-create-portal-session": {
+      "hasChanged": false,
+      "hash": "69de8669a850a459a927513398814505e2b845b146a8058f9dcb46e10047867f"
+    },
+    "verify-membership-purchase": {
+      "hasChanged": false,
+      "hash": "f7513ec701180f9c7da0f2ef6d296aa504fcd0b0ee0f4f2e9cd706beeacb5278"
+    }
+  }
+}

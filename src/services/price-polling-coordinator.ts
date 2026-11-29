@@ -25,6 +25,7 @@
 import TinyEmitter from 'tiny-emitter';
 import { systemReadinessRegistry } from './system-readiness-registry';
 import { getForexMarketStatus } from '@/utils/marketHours';
+import { backendFunctionUrl } from './backend-endpoints';
 
 export interface PriceData {
   symbol: string;
@@ -55,7 +56,8 @@ class PricePollingCoordinator extends TinyEmitter {
   private readonly MARKET_CLOSED_POLL_INTERVAL_MS = 30000; // 30 seconds when market closed
   private readonly MAX_CONSECUTIVE_ERRORS = 5;
   private readonly ERROR_BACKOFF_MS = 10000; // 10 seconds
-  private readonly FUNCTION_URL = '/.netlify/functions/get-latest-prices';
+  // CCIP-2026-1129A: endpoint resolved via backend-endpoints SSOT (Bolt edge by default)
+  private readonly FUNCTION_URL = backendFunctionUrl('get-latest-prices');
   private marketClosedMode = false;
 
   /**

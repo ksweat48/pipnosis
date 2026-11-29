@@ -1,0 +1,20 @@
+# Bolt/Supabase project configuration (CCIP-2026-1129A: Netlify → Bolt migration)
+# Functions migrated from Netlify are listed here with verify_jwt=false because
+# the migrated Netlify handlers performed no JWT verification of their own and
+# are reached by browser callers with the public anon key header set by the
+# frontend helper. Privileged work still goes through RLS-protected RPCs.
+
+[functions.get-latest-prices]
+verify_jwt = false
+
+[functions.save-websocket-price]
+verify_jwt = false
+
+[functions.stripe-create-checkout-session]
+verify_jwt = false
+
+[functions.stripe-create-portal-session]
+verify_jwt = false
+
+[functions.verify-membership-purchase]
+verify_jwt = false

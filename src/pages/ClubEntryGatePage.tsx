@@ -8,6 +8,7 @@ import { getDisplayTradeCost } from '@/config/tokenomics-constants';
 import { clubReferralService } from '@/services/club-referral-service';
 import { NavigationMenu } from '@/components/NavigationMenu';
 import { FormattedTokenNumber } from '@/components/FormattedTokenNumber';
+import { backendFunctionUrl } from '@/services/backend-endpoints';
 
 const fmt = (n: number) =>
   n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -53,7 +54,7 @@ export function ClubEntryGatePage() {
     setVerifying(true);
     setPurchaseError(null);
     try {
-      const response = await fetch('/.netlify/functions/verify-membership-purchase', {
+      const response = await fetch(backendFunctionUrl('verify-membership-purchase'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId }),
@@ -134,7 +135,7 @@ export function ClubEntryGatePage() {
     setProcessingPurchase(pkg.id);
 
     try {
-      const response = await fetch('/.netlify/functions/stripe-create-checkout-session', {
+      const response = await fetch(backendFunctionUrl('stripe-create-checkout-session'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
