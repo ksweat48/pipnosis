@@ -14,6 +14,7 @@
  */
 
 import { supabase } from '../lib/supabase';
+import { ALPHA_MODEL } from '../config/llm-models';
 import type { AlphaDecision, OmegaCouncilVotes } from '../brains/coordinator-alpha';
 import type { TraderScore } from './ai-identity';
 
@@ -113,7 +114,7 @@ class AlphaLearningTracker {
       ].filter(Boolean);
 
       // CCIP-2026-04-01: OmegaVote.vote and OmegaVote.confidence removed in CCIP-2026-02-24.
-      // buy_votes / sell_votes are not computable — omitted from insert to prevent false-zero
+      // buy_votes / sell_votes are not computable â€” omitted from insert to prevent false-zero
       // corruption. omega_vote_details logs reasoning+keyFactors only (actual available data).
       const voteDetails: Record<string, any> = {};
       const voteWeights: Record<string, number> = {};
@@ -132,7 +133,7 @@ class AlphaLearningTracker {
         symbol: decision.symbol || marketContext.symbol,
         action: decision.action,
         confidence: decision.confidence,
-        // CCIP-2026-0510C: Continuous confidence inside the tier band — persisted for
+        // CCIP-2026-0510C: Continuous confidence inside the tier band â€” persisted for
         // dashboard display so every scan shows its true spread, not the tier midpoint.
         confidence_continuous: (decision as any).confidence_continuous ?? decision.confidence,
         omega_consensus: omegaConsensus,
@@ -146,7 +147,13 @@ class AlphaLearningTracker {
         conflict_detected: conflictInfo.detected,
         conflict_type: conflictInfo.type,
         reasoning: decision.reasoning,
-        market_context: marketContext,
+        // MODEL-SWITCH-2026-11-29: Alpha's schema-required win estimate + model, stored in the existing
+        // market_context JSONB (no new column / migration).
+        market_context: {
+          ...marketContext,
+          alpha_win_probability: decision.win_probability ?? null,
+          alpha_model: ALPHA_MODEL,
+        },
         trader_personality: traderScore.personality,
         entry_price: decision.entry,
         stop_loss: decision.stopLoss,
@@ -158,7 +165,7 @@ class AlphaLearningTracker {
         // the decision object for NO_TRADE actions (added to parseDecision return path).
         // For BUY/SELL decisions this will be undefined/null and is safely ignored.
         no_trade_statement: (decision as any).no_trade_statement ?? null,
-        // CCIP-2026-0415: Decision origin classification — makes every NO_TRADE self-documenting.
+        // CCIP-2026-0415: Decision origin classification â€” makes every NO_TRADE self-documenting.
         decision_origin: (decision as any).decision_origin ?? null,
         execution_status: (decision as any).execution_status ?? null,
         block_reason: (decision as any).block_reason ?? null,
@@ -178,7 +185,7 @@ class AlphaLearningTracker {
       // CCIP-2026-0420A: Persist multi-timeframe pattern intelligence to alpha_decisions.
       // patternIntelligence was computed and attached to the decision object but never
       // written to the DB insert in this tracker (omega-alpha-logger.ts::logAlphaDecision
-      // mapped these fields but that method is never called — logging goes through here).
+      // mapped these fields but that method is never called â€” logging goes through here).
       if (decision.patternIntelligence) {
         log.htf_pattern = decision.patternIntelligence.htfPattern;
         log.mtf_pattern = decision.patternIntelligence.mtfPattern;
@@ -267,7 +274,7 @@ class AlphaLearningTracker {
 
       console.log(`[Alpha Learning] Decision logged: ${decision.action} | OmegaSignals: ${votesList.length} active (Override: ${alpha_override})`);
 
-      // CCIP-2026-0510B — Reasoning telemetry + no-trade counterfactual writers removed.
+      // CCIP-2026-0510B â€” Reasoning telemetry + no-trade counterfactual writers removed.
       // These rows fed watchers that re-injected past-outcome signals into Alpha's prompt
       // and caused anchoring on stale situations. Audit-level decision row (above) remains
       // for admin forensics.
@@ -304,7 +311,7 @@ class AlphaLearningTracker {
 
       console.log(`[Alpha Learning] Outcome logged: ${outcome.outcome} (${outcome.pnl})`);
 
-      // CCIP-2026-0510B — Post-mortem writer removed. Post-mortems fed back into Alpha's
+      // CCIP-2026-0510B â€” Post-mortem writer removed. Post-mortems fed back into Alpha's
       // prompt and caused per-pair outcome anchoring. Decision outcome row above remains
       // for admin forensics.
 
