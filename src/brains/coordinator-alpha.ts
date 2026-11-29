@@ -4094,6 +4094,67 @@ Return PURE JSON only — all required fields from the schema in my system promp
         // Omega-8 raw pattern data attached for telemetry only - no confidence manipulation
       }
 
+      // GATE-70-2026-11-29 (approved by Haggai 2026-11-29 06:44 ET): hard 70% win-estimate gate.
+      // Any non-NO_TRADE decision whose schema-required win_probability is missing, invalid or
+      // below 70 is converted to NO_TRADE here, before Omega-9 and before the decision leaves
+      // coordinate() (the only producer of executable Alpha decisions). The original direction,
+      // levels and estimate are kept on the decision (alpha_original_decision, win_probability,
+      // block_reason) and logged to alpha_audit_incidents (incident_type 'win_gate_70').
+      // The Terra shadow is fired earlier from the raw response and is not affected.
+      const ALPHA_WIN_GATE_MIN = 70;
+      if (decision.action !== 'NO_TRADE') {
+        const gateWin = decision.win_probability;
+        const gateWinValid = typeof gateWin === 'number' && Number.isFinite(gateWin) && gateWin >= 1 && gateWin <= 99;
+        if (!gateWinValid || (gateWin as number) < ALPHA_WIN_GATE_MIN) {
+          const gateReason = gateWinValid ? 'below_70_gate' : 'missing_win_estimate_70_gate';
+          const originalAction = decision.action;
+          const gateBlockReason = `${gateReason}: win_probability=${gateWinValid ? gateWin : String(gateWin)} (<${ALPHA_WIN_GATE_MIN}), original_action=${originalAction}`;
+          const gateMut = decision as unknown as Record<string, unknown>;
+          decision.alpha_original_decision = {
+            action: (originalAction === 'SELL' ? 'SELL' : 'BUY'),
+            entry: decision.entry ?? marketContext.price,
+            stopLoss: decision.stopLoss ?? marketContext.price,
+            takeProfit: decision.takeProfit ?? marketContext.price,
+            confidence: decision.confidence,
+            entry_mode: decision.entry_mode,
+            reasoning: decision.reasoning,
+          };
+          gateMut.alpha_original_action_raw = originalAction;
+          gateMut.alpha_win_probability = gateWinValid ? gateWin : null;
+          gateMut.block_reason = gateBlockReason;
+          gateMut.win_gate = { min: ALPHA_WIN_GATE_MIN, win_probability: gateWinValid ? gateWin : null, reason: gateReason };
+          decision.decision_origin = 'ALPHA_BLOCKED_COMPLIANCE';
+          decision.action = 'NO_TRADE';
+          decision.decision = 'NO_TRADE';
+          decision.reasoning = `WIN GATE (${ALPHA_WIN_GATE_MIN}%): ${gateBlockReason}. ${decision.reasoning ?? ''}`.trim();
+          console.warn(`[WIN_GATE_70] ${marketContext.symbol} ${gateBlockReason}`);
+          supabase.from('alpha_audit_incidents').insert({
+            symbol: marketContext.symbol,
+            style: styleName,
+            incident_type: 'win_gate_70',
+            model: ALPHA_MODEL,
+            strict_mode: true,
+            metadata: {
+              reason: gateReason,
+              gate_min: ALPHA_WIN_GATE_MIN,
+              alpha_win_probability: gateWinValid ? gateWin : null,
+              raw_win_probability: gateWinValid ? gateWin : (gateWin ?? null),
+              original_action: originalAction,
+              entry: decision.alpha_original_decision.entry,
+              stop_loss: decision.alpha_original_decision.stopLoss,
+              take_profit: decision.alpha_original_decision.takeProfit,
+              confidence: decision.alpha_original_decision.confidence ?? null,
+              entry_mode: decision.alpha_original_decision.entry_mode ?? null,
+              user_id: userId || null,
+            }
+          }).then(({ error }) => {
+            if (error) console.warn('[WIN_GATE_70] alpha_audit_incidents insert failed (non-fatal):', error.message);
+          });
+        } else {
+          console.log(`[WIN_GATE_70] ${marketContext.symbol} pass: win_probability=${gateWin} (>=${ALPHA_WIN_GATE_MIN}), action=${decision.action}`);
+        }
+      }
+
       // Omega-9 validation (final safety check) - skip for WAIT since we're not executing yet
       if (decision.action !== 'NO_TRADE') {
         console.log('[Alpha Coordinator] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
