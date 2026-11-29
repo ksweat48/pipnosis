@@ -6,6 +6,7 @@
  * Returns actionable recommendations: HOLD, MOVE_SL, MOVE_TP, TAKE_PROFIT_EARLY, EXIT_IMMEDIATELY
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 import { openAIClient } from './openai-client';
 import type { SimulatedTrade } from '../types';
@@ -66,7 +67,7 @@ class LLMMidTradeEvaluator {
           content: prompt
         }
       ], {
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         temperature: 0.3,
         max_tokens: 400,
         symbol: request.trade.symbol
@@ -171,7 +172,7 @@ MARKET CONDITIONS:
                           criticalLevel.urgency > 60 ? 'HIGH' :
                           criticalLevel.urgency > 40 ? 'MODERATE' : 'LOW';
 
-      prompt += `\n\n⚠️ CRITICAL LEVEL DETECTED:
+      prompt += `\n\nâš ï¸ CRITICAL LEVEL DETECTED:
 - ${criticalLevel.type.toUpperCase()}: ${criticalLevel.price.toFixed(5)}
 - Distance: ${criticalLevel.distance.toFixed(1)} pips
 - Strength: ${(criticalLevel.strength * 100).toFixed(0)}%
@@ -375,7 +376,7 @@ NEW_TP: [price if MOVE_TP, else N/A]`;
         llm_recommendation: result.recommendation,
         llm_confidence: result.confidence,
         llm_reasoning: result.reasoning,
-        llm_model: 'gpt-4o-mini',
+        llm_model: LIGHT_MODEL,
         action_taken: 'pending', // Will be updated after validation and execution
         action_result: result.suggestedActions || null,
         cost_usd: costUsd,
