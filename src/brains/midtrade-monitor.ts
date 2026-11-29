@@ -13,6 +13,7 @@
  * - Emergency (70%+ drawdown): Full Omega council + Alpha
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { openAIClient } from '../services/openai-client';
 import { omegaTrend } from './omega/trend';
 import { omegaVolatility } from './omega/volatility';
@@ -235,7 +236,7 @@ Write naturally like you're texting an update to a friend.`
           }
         ],
         {
-          model: 'gpt-4o-mini',
+          model: LIGHT_MODEL,
           temperature: 0.3,
           max_tokens: 150,
           requestType: 'periodic_wellness',
@@ -247,7 +248,7 @@ Write naturally like you're texting an update to a friend.`
       // Log token usage (SSOT: Include userId/sessionId for governance tracking)
       await llmTokenTracker.logUsage({
         brainName: 'MidTrade-Periodic',
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         promptTokens: response.usage?.prompt_tokens || 0,
         completionTokens: response.usage?.completion_tokens || 0,
         totalTokens: response.usage?.total_tokens || 0,
@@ -375,7 +376,7 @@ Return JSON:
           }
         ],
         {
-          model: 'gpt-4o-mini',
+          model: LIGHT_MODEL,
           temperature: 0.3,
           max_tokens: 100,
           requestType: 'midtrade_soft',
@@ -387,7 +388,7 @@ Return JSON:
       // Log token usage (SSOT: Include userId/sessionId for governance tracking)
       await llmTokenTracker.logUsage({
         brainName: 'MidTrade-Monitor',
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         promptTokens: response.usage?.prompt_tokens || 0,
         completionTokens: response.usage?.completion_tokens || 0,
         totalTokens: response.usage?.total_tokens || 0,
@@ -429,7 +430,7 @@ Return JSON:
     try {
       const sentimentData = await sentimentCoordinator.getSentimentForMidTrade(snapshot.sym);
       sentimentContext = sentimentData.current
-        ? `\nSENTIMENT: ${sentimentData.current.sentiment}, Vol: ${sentimentData.current.volatility}, USD: ${sentimentData.current.usd_strength}\nWarnings: ${sentimentData.current.warnings.join(', ') || 'none'}${sentimentData.hasFlipped ? '\n⚠️ SENTIMENT FLIPPED' : ''}`
+        ? `\nSENTIMENT: ${sentimentData.current.sentiment}, Vol: ${sentimentData.current.volatility}, USD: ${sentimentData.current.usd_strength}\nWarnings: ${sentimentData.current.warnings.join(', ') || 'none'}${sentimentData.hasFlipped ? '\nâš ï¸ SENTIMENT FLIPPED' : ''}`
         : '\nSentiment: unavailable';
     } catch (error) {
       console.error(`[MidTrade Hard] Sentiment context failed for ${snapshot.sym}:`, error);
@@ -465,7 +466,7 @@ Return JSON:
           }
         ],
         {
-          model: 'gpt-4o-mini',
+          model: LIGHT_MODEL,
           temperature: 0.3,
           max_tokens: 150,
           requestType: 'midtrade_hard',
@@ -477,7 +478,7 @@ Return JSON:
       // Log token usage (SSOT: Include userId/sessionId for governance tracking)
       await llmTokenTracker.logUsage({
         brainName: 'MidTrade-Monitor',
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         promptTokens: response.usage?.prompt_tokens || 0,
         completionTokens: response.usage?.completion_tokens || 0,
         totalTokens: response.usage?.total_tokens || 0,
@@ -554,7 +555,7 @@ Return JSON:
       tr: snapshot.tr
     });
 
-    // Count votes — CCIP-2026-0410A: Low-confidence omega votes are abstained (excluded),
+    // Count votes â€” CCIP-2026-0410A: Low-confidence omega votes are abstained (excluded),
     // not treated as exit votes. Only votes with meaningful confidence count.
     const allVotes = [trendVote, volVote, reversalVote, confirmationVote].filter(v => v !== null) as OmegaVote[];
     const votes = allVotes.filter(v => v.confidence >= 20); // Exclude unreliable sensor data
@@ -597,7 +598,7 @@ Return JSON:
           }
         ],
         {
-          model: 'gpt-4o-mini',
+          model: LIGHT_MODEL,
           temperature: 0.2, // Lower temp for emergency
           max_tokens: 150,
           requestType: 'midtrade_emergency',
@@ -609,7 +610,7 @@ Return JSON:
       // Log token usage (SSOT: Include userId/sessionId for governance tracking)
       await llmTokenTracker.logUsage({
         brainName: 'MidTrade-Monitor',
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         promptTokens: response.usage?.prompt_tokens || 0,
         completionTokens: response.usage?.completion_tokens || 0,
         totalTokens: response.usage?.total_tokens || 0,
