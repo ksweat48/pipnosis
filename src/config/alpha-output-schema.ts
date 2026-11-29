@@ -1,12 +1,12 @@
 /**
- * Alpha Output Schema â€” SSOT
+ * Alpha Output Schema — SSOT
  *
  * CCIP-2026-0516A: FREE-FORM REASONING ARCHITECTURE
  *
  * This migration eliminates the Q1-Q12 audit checklist fields that functioned
  * as a decision-shaping procedure rather than a post-hoc audit record. Because
  * OpenAI Structured Outputs generates all tokens in a single autoregressive pass,
- * the LLM reads ALL field definitions before producing the first output token â€”
+ * the LLM reads ALL field definitions before producing the first output token —
  * meaning named audit fields (Q1_trend_alignment, Q5_failure_mode, etc.) were
  * acting as a decision CHECKLIST, biasing Alpha toward trend-following SELL
  * trades (103 SELL vs 15 BUY over 14 days, 23.7% win rate).
@@ -65,16 +65,16 @@ export const MANDATORY_AUDIT_KEYS = [
 export type MandatoryAuditKey = (typeof MANDATORY_AUDIT_KEYS)[number];
 
 /**
- * Answer sheet properties â€” Alpha's free-form reasoning record.
+ * Answer sheet properties — Alpha's free-form reasoning record.
  *
  * Strict-mode rule: every key listed under properties must also appear in
  * required. Optional values are expressed as nullable types.
  */
 const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // TRADE GEOMETRY â€” Alpha's chosen directional trade plan
+  // ═══════════════════════════════════════════════════════════════════
+  // TRADE GEOMETRY — Alpha's chosen directional trade plan
   // CCIP-2026-0518A: Single trade plan (replaces dual-hypothesis stubs)
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   trade_geometry: {
     type: 'object',
     additionalProperties: false,
@@ -91,10 +91,10 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
     },
   },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // DEVIL'S ADVOCATE â€” stress-test against own thesis
+  // ═══════════════════════════════════════════════════════════════════
+  // DEVIL'S ADVOCATE — stress-test against own thesis
   // CCIP-2026-0518A: Alpha must confront contradicting evidence in raw data
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   contradicting_evidence: {
     type: 'array',
     items: { type: 'string' },
@@ -102,14 +102,14 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
   thesis_survival_argument: { type: 'string' },
   conviction_after_challenge: { type: 'boolean' },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   // SWEEP / LIQUIDITY CONTEXT
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   sweep_map_direction: { type: 'string' },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   // SELF-CONSISTENCY / RECONCILIATION
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   contradictions_fired: {
     type: 'array',
     items: { type: 'string' },
@@ -118,9 +118,9 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
   contradictions_unresolved_count: { type: 'integer' },
   reconciliation_ledger_complete: { type: 'boolean' },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // FREE-FORM REASONING â€” Alpha's honest analysis in his own structure
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
+  // FREE-FORM REASONING — Alpha's honest analysis in his own structure
+  // ═══════════════════════════════════════════════════════════════════
   market_analysis: { type: 'string' },
   direction_thesis: { type: 'string' },
   invalidation_thesis: { type: 'string' },
@@ -131,16 +131,16 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
   failure_scenario: { type: 'string' },
   failure_probability: { type: 'integer' },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // SWEEP / LIQUIDITY â€” hard-validated fields (used by coordinator)
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
+  // SWEEP / LIQUIDITY — hard-validated fields (used by coordinator)
+  // ═══════════════════════════════════════════════════════════════════
   sweep_reclaim_status: { type: ['string', 'null'] },
   trapped_fuel: { type: ['string', 'null'] },
   liquidity_sweep_read: { type: ['string', 'null'] },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // TRAP-AWARE GEOMETRY (CCIP-2026-0513B) â€” numerical reconciliation
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
+  // TRAP-AWARE GEOMETRY (CCIP-2026-0513B) — numerical reconciliation
+  // ═══════════════════════════════════════════════════════════════════
   trap_map_invalidation_side: { type: ['string', 'null'] },
   trap_map_reward_side: { type: ['string', 'null'] },
   sl_sweep_risk_acknowledged: { type: ['string', 'null'] },
@@ -164,11 +164,11 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
   },
   trap_reconciliation_complete: { type: ['boolean', 'null'] },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   // PROFITABILITY & RR RECONCILIATION (CCIP-2026-0513A, amended 0517B)
-  // rr_planned_ratio and rr_profitability_check are NON-NULLABLE â€”
+  // rr_planned_ratio and rr_profitability_check are NON-NULLABLE —
   // Alpha MUST always compute and declare his RR reasoning.
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   rr_planned_ratio: { type: 'number' },
   breakeven_win_rate_implied: { type: ['number', 'null'] },
   rr_profitability_check: {
@@ -177,9 +177,9 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
   },
   rr_profitability_resolution: { type: ['string', 'null'] },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // M5 ENTRY-SHARPNESS (CCIP-2026-0513H) â€” numerical self-consistency
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
+  // M5 ENTRY-SHARPNESS (CCIP-2026-0513H) — numerical self-consistency
+  // ═══════════════════════════════════════════════════════════════════
   m5_expected_mae_pips: { type: ['number', 'null'] },
   m5_mae_vs_risk_ratio: { type: ['number', 'null'] },
   entry_sharpness_check: {
@@ -189,9 +189,9 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
     ],
   },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   // SL RECONCILIATION DOCTRINE (CCIP-2026-0514F)
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   sl_distance_pips: { type: ['number', 'null'] },
   sl_distance_vs_m5_atr_ratio: { type: ['number', 'null'] },
   sl_vs_noise_floor_ratio: { type: ['number', 'null'] },
@@ -209,17 +209,17 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
     ],
   },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   // TP GEOMETRY
   // CCIP-2026-0518D: tp_crowd_awareness records where crowd TPs cluster
-  // CCIP-2026-0529A: tp_fill_confidence â€” Alpha's honest fill probability
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // CCIP-2026-0529A: tp_fill_confidence — Alpha's honest fill probability
+  // ═══════════════════════════════════════════════════════════════════
   tp_fill_confidence: { type: 'integer' },
   tp_crowd_awareness: { type: ['string', 'null'] },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // M5-PRIMARY HIERARCHY â€” directional authority record
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
+  // M5-PRIMARY HIERARCHY — directional authority record
+  // ═══════════════════════════════════════════════════════════════════
   m5_micro_leg_state: {
     anyOf: [
       {
@@ -230,10 +230,10 @@ const ANSWER_SHEET_PROPERTIES: Record<string, Record<string, unknown>> = {
     ],
   },
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   // MOVE MATURITY ASSESSMENT (CCIP-2026-0521A)
   // Alpha records his assessment of the current M5 leg's exhaustion state
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════════════════
   m5_move_phase_code: { type: 'integer' },
   m5_atr_traveled: { type: 'number' },
   m5_move_maturity_assessment: { type: 'string' },
