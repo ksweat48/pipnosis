@@ -1,3 +1,4 @@
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 import { openaiProxyClient } from './openai-proxy-client';
 
@@ -45,10 +46,10 @@ class LLMPostSessionAnalyzer {
   private enabled: boolean = true; // RE-ENABLED
   private callCount: number = 0;
   private lastCallTime: Date | null = null;
-  private model: string = 'gpt-4o-mini';
+  private model: string = LIGHT_MODEL;
 
   constructor() {
-    console.log('[LLM Post-Session Analyzer] ✅ Enabled - Using OpenAI proxy');
+    console.log('[LLM Post-Session Analyzer] âœ… Enabled - Using OpenAI proxy');
   }
 
   isEnabled(): boolean {
@@ -71,7 +72,7 @@ class LLMPostSessionAnalyzer {
       return null;
     }
 
-    console.log(`\n[LLM Post-Session Analyzer] 🤖 Analyzing ${trades.length} trades from ${sessionType} session`);
+    console.log(`\n[LLM Post-Session Analyzer] ðŸ¤– Analyzing ${trades.length} trades from ${sessionType} session`);
     const startTime = Date.now();
 
     try {
@@ -86,7 +87,7 @@ class LLMPostSessionAnalyzer {
       this.lastCallTime = new Date();
 
       const duration = Date.now() - startTime;
-      console.log(`[LLM Post-Session Analyzer] ✅ Analysis complete in ${duration}ms`);
+      console.log(`[LLM Post-Session Analyzer] âœ… Analysis complete in ${duration}ms`);
       console.log(`  Patterns Found: ${analysis.hiddenPatterns.length}`);
       console.log(`  Recommendations: ${analysis.strategicRecommendations.length}`);
 
@@ -280,7 +281,7 @@ Be creative and insightful. Look for patterns that are NOT obvious from basic st
       if (error) {
         console.error('[LLM Post-Session Analyzer] Error saving analysis:', error);
       } else {
-        console.log('[LLM Post-Session Analyzer] ✓ Saved deep analysis to daily_session_results');
+        console.log('[LLM Post-Session Analyzer] âœ“ Saved deep analysis to daily_session_results');
       }
     } catch (error) {
       console.error('[LLM Post-Session Analyzer] Error saving to database:', error);
