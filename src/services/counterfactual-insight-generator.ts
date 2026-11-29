@@ -8,6 +8,7 @@
  * For 1000 trades/year = $0.20 total
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 import { openaiProxyClient } from './openai-proxy-client';
 
@@ -61,7 +62,7 @@ class CounterfactualInsightGenerator {
       const response = await openaiProxyClient.chat(
         [{ role: 'user', content: prompt }],
         {
-          model: 'gpt-4o-mini',
+          model: LIGHT_MODEL,
           max_tokens: 200,
           temperature: 0.3
         }
@@ -71,7 +72,7 @@ class CounterfactualInsightGenerator {
 
       await this.saveInsights(tradeId, userId, insights);
 
-      console.log(`[Counterfactual Insights] ✅ Insights generated and saved`);
+      console.log(`[Counterfactual Insights] âœ… Insights generated and saved`);
 
       return insights;
     } catch (error) {
@@ -128,8 +129,8 @@ Actual P&L: $${actualPnL.toFixed(2)}
 Top 5 Alternate Outcomes:
 ${bestAlternatives.map((c, i) => `${i + 1}. ${c.variant_description}: $${c.counterfactual_pnl.toFixed(2)} (${c.rr_difference >= 0 ? '+' : ''}$${c.rr_difference.toFixed(2)})`).join('\n')}
 
-Best SL: ${bestSL.variant_description} → $${bestSL.counterfactual_pnl.toFixed(2)}
-Best TP: ${bestTP.variant_description} → $${bestTP.counterfactual_pnl.toFixed(2)}
+Best SL: ${bestSL.variant_description} â†’ $${bestSL.counterfactual_pnl.toFixed(2)}
+Best TP: ${bestTP.variant_description} â†’ $${bestTP.counterfactual_pnl.toFixed(2)}
 ${earlyExit ? `Early Exit: $${earlyExit.counterfactual_pnl.toFixed(2)} vs actual $${actualPnL.toFixed(2)}` : ''}
 
 Provide ONLY:
