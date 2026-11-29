@@ -16,7 +16,7 @@
  * @module netlify/functions/compute-daily-pip-index
  */
 
-import { Handler, schedule } from '@netlify/functions';
+import { Handler } from '@netlify/functions';
 import { getSupabaseAdmin } from './_shared/supabase-admin';
 
 const supabase = getSupabaseAdmin();
