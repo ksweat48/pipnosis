@@ -172,7 +172,7 @@ MARKET CONDITIONS:
                           criticalLevel.urgency > 60 ? 'HIGH' :
                           criticalLevel.urgency > 40 ? 'MODERATE' : 'LOW';
 
-      prompt += `\n\nâš ï¸ CRITICAL LEVEL DETECTED:
+      prompt += `\n\n⚠️ CRITICAL LEVEL DETECTED:
 - ${criticalLevel.type.toUpperCase()}: ${criticalLevel.price.toFixed(5)}
 - Distance: ${criticalLevel.distance.toFixed(1)} pips
 - Strength: ${(criticalLevel.strength * 100).toFixed(0)}%
