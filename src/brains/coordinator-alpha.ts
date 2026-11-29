@@ -9,9 +9,9 @@
  *
  * Uses ultra-compressed prompts for cost efficiency
  *
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ═══════════════════════════════════════════════════════════════════
  * ALPHA FINAL AUTHORITY PRINCIPLE
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ═══════════════════════════════════════════════════════════════════
  *
  * Alpha is the ONLY decision-maker. No rule-based system may block trades.
  *
@@ -48,7 +48,7 @@
  * - EURUSD at 22:00 UTC (Asian session, low liquidity):
  *   - Regime Oracle: session=DEAD, volatility_score=30, structure=range
  *   - Alpha: Reads full raw data, evaluates sweep structure and clean air
- *   - Result: Alpha decides based on his edge â€” no code pre-scores the session
+ *   - Result: Alpha decides based on his edge — no code pre-scores the session
  *
  * - USDJPY at 23:00 UTC (Tokyo active):
  *   - Regime Oracle: session=ASIAN, Tokyo active, full liquidity
@@ -58,7 +58,7 @@
  * and confidence deductions have been removed. Alpha receives raw regime
  * measurements and makes his own decision. No system pre-scores sessions.
  *
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ═══════════════════════════════════════════════════════════════════
  */
 
 import { openAIClient } from '../services/openai-client';
@@ -84,7 +84,7 @@ import type { RegimeSnapshot } from '../services/regime-oracle';
 // The service remains available for dashboards but is forbidden from the
 // coordinator prompt pipeline.
 import { numberToTier } from '../config/confidence-tier';
-// CCIP-2026-0528B: formatRiskProfileForLLM removed â€” prescriptive teaching (Entry Urgency, Target Speed) violated Alpha Autonomy Doctrine
+// CCIP-2026-0528B: formatRiskProfileForLLM removed — prescriptive teaching (Entry Urgency, Target Speed) violated Alpha Autonomy Doctrine
 import type { MarketBriefing } from '../types/market-briefing';
 import { dailyNarrativeBuilder, type DailyNarrative } from '../services/daily-narrative-builder';
 import { multiSymbolRanker, type SymbolScore } from '../services/multi-symbol-ranker';
@@ -151,7 +151,7 @@ function getAssetClass(symbol: string): AssetClass {
  * CCIP Governance: Write a structural alert row to the structural_alerts table.
  *
  * Called at each deterministic gate decision point (BOS check, sweep wick, conflict blocked).
- * Fire-and-forget â€” failures are logged but never block the trade decision.
+ * Fire-and-forget — failures are logged but never block the trade decision.
  *
  * SSOT: structural_alerts is the single audit trail for structural gate decisions.
  * RLS: authenticated users can INSERT their own rows.
@@ -181,9 +181,9 @@ async function writeStructuralAlert(params: {
 }
 
 /**
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ═══════════════════════════════════════════════════════════════════
  * DECOUPLED RISK AND STYLE
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ═══════════════════════════════════════════════════════════════════
  *
  * CRITICAL ARCHITECTURAL CHANGE:
  * Risk and Style are now INDEPENDENT dimensions:
@@ -193,17 +193,17 @@ async function writeStructuralAlert(params: {
  * - MEDIUM: 5-7% max session loss, 1.0:1 min R:R, 40% confidence penalty cap
  * - LOW: 2-4% max session loss, 1.2:1 min R:R, 30% confidence penalty cap
  *
- * TRADE STYLE (single-style platform â€” CCIP-2026-0427E-STYLE-CONSOLIDATION):
+ * TRADE STYLE (single-style platform — CCIP-2026-0427E-STYLE-CONSOLIDATION):
  * - MICRO_INTRADAY: TP1 = scalp partial, TP2 = intraday target
  *
  * Philosophy:
  * - Risk defines position size and loss tolerance
- * - Style is fixed at MICRO_INTRADAY â€” TP1/TP2 cover the full intraday duration spectrum
+ * - Style is fixed at MICRO_INTRADAY — TP1/TP2 cover the full intraday duration spectrum
  *
  * Default Style Selection (when user doesn't specify):
  * - Based on session context and time availability
  * - NOT based on risk mode
- * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ * ═══════════════════════════════════════════════════════════════════
  */
 
 export interface OmegaCouncilVotes {
@@ -220,14 +220,14 @@ export interface MarketContext {
   symbol: string;
   regime: string;      // bull/bear/side
   volatility: string;  // low/med/high
-  price: number;       // Last closed candle close â€” structural analysis reference
-  livePrice?: number;  // Live market mid price at snapshot build time â€” Alpha uses for entry planning
+  price: number;       // Last closed candle close — structural analysis reference
+  livePrice?: number;  // Live market mid price at snapshot build time — Alpha uses for entry planning
   /**
    * Average True Range with explicit timeframe tracking
    * Now uses typed ATRValue for SSOT compliance
    * See /src/types/atr.ts for details
    *
-   * âš ï¸ Always stored as price difference - convert to pips using: atrPips = atr / pipValue
+   * ⚠️ Always stored as price difference - convert to pips using: atrPips = atr / pipValue
    */
   atr: number | ATRValue; // Accept both during migration period
   atr20?: number | ATRValue;  // Short-term ATR (typically M5 or M15) for volatility regime detection
@@ -296,9 +296,9 @@ export interface AlphaDecision {
   regime_advisory?: RegimeSnapshot;
   conflictInfo?: ConflictInfo; // CCIP 2026-02-14: Omega conflict detection data from orchestrator
   entry_spec?: EntrySpec; // NEW: Alpha's explicit entry specification
-  entry_mode?: 'execute_now' | 'wait_pullback' | 'push_confirmation'; // Promoted from entry_spec for execution routing â€” SSOT: EntryMode from alpha-identity.ts
+  entry_mode?: 'execute_now' | 'wait_pullback' | 'push_confirmation'; // Promoted from entry_spec for execution routing — SSOT: EntryMode from alpha-identity.ts
   thesis?: string; // Trade thesis type (momentum_scalp, liquidity_sweep_reversal, etc.)
-  style_intent?: string; // Style intent (MICRO_INTRADAY) â€” CCIP-2026-0427E-STYLE-CONSOLIDATION
+  style_intent?: string; // Style intent (MICRO_INTRADAY) — CCIP-2026-0427E-STYLE-CONSOLIDATION
   execution_preference?: string; // Execution preference (IMMEDIATE, WAIT_PULLBACK, WAIT_CONFIRMATION)
   acceptable_profit_range?: { minUSD: number; idealUSD: number }; // Expected profit range
   entry_intent?: {
@@ -359,9 +359,9 @@ export interface AlphaDecision {
    * CCIP-2026-0410A / CCIP-2026-0327C: NO_TRADE transparency fields.
    *
    * execution_status: What category of outcome this decision represents.
-   *   EXECUTED â€” trade was taken (Alpha called BUY/SELL â€” no confidence gate exists)
-   *   NO_TRADE_GENUINE â€” Alpha said NO_TRADE (genuinely found no profitable structural edge)
-   *   NO_TRADE_LEAN â€” Alpha said NO_TRADE but had a directional lean
+   *   EXECUTED — trade was taken (Alpha called BUY/SELL — no confidence gate exists)
+   *   NO_TRADE_GENUINE — Alpha said NO_TRADE (genuinely found no profitable structural edge)
+   *   NO_TRADE_LEAN — Alpha said NO_TRADE but had a directional lean
    *
    * BLOCKED_BY_FLOOR is permanently retired. Alpha's confidence never blocks execution.
    * Alpha executes any trade he calls. The only valid non-execution outcome is Alpha's own NO_TRADE.
@@ -442,7 +442,7 @@ export interface AlphaDecision {
     tp2_omission_reason?: string | null;
     // M5 hierarchy
     m5_micro_leg_state?: string | null;
-    // Legacy fields (backward compat with stored records â€” never required in new schema)
+    // Legacy fields (backward compat with stored records — never required in new schema)
     Q1_trend_alignment?: string;
     Q2_structure_level?: string;
     Q3_prior_rejections?: string;
@@ -499,19 +499,19 @@ export interface AlphaDecision {
   /**
    * CCIP-2026-0420A: Alpha's structural justification for TP placement.
    * Extracted from the LLM response field of the same name.
-   * Format: "TP at [price] â€” [named zone/level]. ~[X] pips. R:R [X]:1."
+   * Format: "TP at [price] — [named zone/level]. ~[X] pips. R:R [X]:1."
    * Mandatory on BUY/SELL responses per output schema. Persisted to alpha_decisions for audit.
    */
   tp_structural_reference?: string;
   /**
    * CCIP-2026-0420A: Alpha's structural justification for SL placement.
    * Extracted from the LLM response field of the same name.
-   * Format: "[named level] â€” ~[X] pips from entry. Invalidation: [reasoning]."
+   * Format: "[named level] — ~[X] pips from entry. Invalidation: [reasoning]."
    * Mandatory on BUY/SELL responses per output schema. Persisted to alpha_decisions for audit.
    */
   sl_structural_reference?: string;
   /**
-   * CCIP-2026-0511B: M5 TP CONTRACT proof fields â€” mandatory evidence that TP
+   * CCIP-2026-0511B: M5 TP CONTRACT proof fields — mandatory evidence that TP
    * placement was anchored to M5 leg reality rather than H1/M15 structure or
    * round numbers. Extracted directly from Alpha's answer_sheet + top-level
    * response. The coordinator rejects output whose proof fields are missing or
@@ -553,14 +553,14 @@ export interface AlphaDecision {
    *
    * CCIP-ALPHA-GOV-001: When present, this value replaces the static 3.0x ATR base
    * in calculateDynamicMultipliers(). Alpha measures the structural distance to his
-   * chosen TP level and expresses it as an ATR multiple â€” this is Alpha's structural
+   * chosen TP level and expresses it as an ATR multiple — this is Alpha's structural
    * judgment, not a formula. Required on every BUY/SELL response.
    *
    * SSOT: AlphaOutputFormat.tp_multiplier_override in alpha-identity.ts.
    * This interface field mirrors it so the value survives the LLM parse boundary
    * and reaches calculateDynamicMultipliers() in alpha-omega-orchestrator.ts.
    *
-   * FALLBACK: [CCIP-ALPHA-GOV-001] absent â†’ static 3.0x ATR base (WARN logged).
+   * FALLBACK: [CCIP-ALPHA-GOV-001] absent → static 3.0x ATR base (WARN logged).
    */
   tp_multiplier_override?: number;
   /**
@@ -581,23 +581,23 @@ export interface AlphaDecision {
   /**
    * CCIP-2026-0415: Decision Origin Classification System.
    *
-   * Every NO_TRADE is self-documenting. This field records WHY the outcome is NO_TRADE â€”
+   * Every NO_TRADE is self-documenting. This field records WHY the outcome is NO_TRADE —
    * distinguishing Alpha's genuine judgment from system failures, infrastructure errors,
    * data outages, and system blocks on Alpha's actual BUY/SELL intent.
    *
-   * ALPHA_GENUINE          â€” Alpha searched, found no structural edge (real NO_TRADE)
-   * ALPHA_BLOCKED_GEOMETRY â€” Alpha found a trade; geometry validation blocked it
-   * ALPHA_BLOCKED_COMPLIANCE â€” Alpha found a trade; missing required field blocked it
-   * ALPHA_BLOCKED_SURVIVAL â€” Alpha found a trade; Omega-9 survival gate blocked it
-   * SYSTEM_DATA_MISSING    â€” Candle/structural data unavailable; Alpha could not reason
-   * SYSTEM_PARSE_FAILURE   â€” LLM response could not be parsed
-   * SYSTEM_DEGENERATE      â€” LLM returned abbreviated/empty output (both attempts)
-   * SYSTEM_TRUNCATED       â€” LLM hit token budget and response was cut off
-   * SYSTEM_NETWORK_FAILURE â€” Infrastructure/network error in coordinate()
-   * SYSTEM_FRESHNESS_BLOCK â€” Price data was stale; freshness gate blocked execution
-   * ENGINE_RISK_BLOCKED    â€” Risk manager blocked execution post-Alpha
-   * ENGINE_FEASIBILITY_BLOCKED â€” Goal feasibility blocked execution
-   * ENGINE_CAPACITY_BLOCKED â€” Concurrent trade limit reached
+   * ALPHA_GENUINE          — Alpha searched, found no structural edge (real NO_TRADE)
+   * ALPHA_BLOCKED_GEOMETRY — Alpha found a trade; geometry validation blocked it
+   * ALPHA_BLOCKED_COMPLIANCE — Alpha found a trade; missing required field blocked it
+   * ALPHA_BLOCKED_SURVIVAL — Alpha found a trade; Omega-9 survival gate blocked it
+   * SYSTEM_DATA_MISSING    — Candle/structural data unavailable; Alpha could not reason
+   * SYSTEM_PARSE_FAILURE   — LLM response could not be parsed
+   * SYSTEM_DEGENERATE      — LLM returned abbreviated/empty output (both attempts)
+   * SYSTEM_TRUNCATED       — LLM hit token budget and response was cut off
+   * SYSTEM_NETWORK_FAILURE — Infrastructure/network error in coordinate()
+   * SYSTEM_FRESHNESS_BLOCK — Price data was stale; freshness gate blocked execution
+   * ENGINE_RISK_BLOCKED    — Risk manager blocked execution post-Alpha
+   * ENGINE_FEASIBILITY_BLOCKED — Goal feasibility blocked execution
+   * ENGINE_CAPACITY_BLOCKED — Concurrent trade limit reached
    */
   decision_origin?: 'ALPHA_GENUINE' | 'ALPHA_BLOCKED_GEOMETRY' | 'ALPHA_BLOCKED_COMPLIANCE' | 'ALPHA_BLOCKED_SURVIVAL' | 'SYSTEM_DATA_MISSING' | 'SYSTEM_PAIR_NOT_READY' | 'SYSTEM_PARSE_FAILURE' | 'SYSTEM_DEGENERATE' | 'SYSTEM_TRUNCATED' | 'SYSTEM_NETWORK_FAILURE' | 'SYSTEM_FRESHNESS_BLOCK' | 'ENGINE_RISK_BLOCKED' | 'ENGINE_FEASIBILITY_BLOCKED' | 'ENGINE_CAPACITY_BLOCKED';
   /**
@@ -655,7 +655,7 @@ function logATRUsage(context: string, atr: number | ATRValue | undefined): void 
 /**
  * CCIP-2026-03-15: Parse Alpha's own estimated_duration_minutes output.
  * Alpha's field may be a number (e.g. 35) or a descriptive string (e.g. "20-35 minutes based on M5 ATR...").
- * Extract the first numeric value found. Alpha is SSOT for duration â€” no system calculation.
+ * Extract the first numeric value found. Alpha is SSOT for duration — no system calculation.
  */
 function parseAlphaDurationMinutes(raw: string | number | undefined): number {
   if (!raw) return 0;
@@ -811,7 +811,7 @@ class AlphaCoordinatorBrain {
 
       try {
         intelligenceSnapshot = await alphaIntelligenceAggregator.getFullIntelligenceSnapshot(userId, marketContext.symbol);
-        console.log('[Alpha Coordinator] ðŸ§  Loaded full intelligence snapshot');
+        console.log('[Alpha Coordinator] 🧠 Loaded full intelligence snapshot');
       } catch (error) {
         console.error('[Alpha Coordinator] Failed to load intelligence snapshot:', error);
       }
@@ -832,31 +832,31 @@ class AlphaCoordinatorBrain {
       if (goalContext) {
         alphaThoughtStream.emitAlphaRiskCheck(sessionId, userId, marketContext.symbol).catch(() => {});
       }
-    // Load platform streak context (non-blocking, observation only â€” CCIP-2026-0329A)
-    let streakContextLine = 'Platform streak context: no significant streak â€” platform is in a neutral execution phase.';
+    // Load platform streak context (non-blocking, observation only — CCIP-2026-0329A)
+    let streakContextLine = 'Platform streak context: no significant streak — platform is in a neutral execution phase.';
     try {
       const platformScore = await rewardEngine.loadPlatformScore();
       streakContextLine = buildStreakContext(platformScore);
-    } catch { /* Non-blocking â€” streak context is advisory only */ }
+    } catch { /* Non-blocking — streak context is advisory only */ }
 
     }
 
-    // Load platform streak context (observation only, non-blocking â€” CCIP-2026-0329A)
-    let streakContextLine = 'Platform streak context: no significant streak â€” platform is in a neutral execution phase.';
+    // Load platform streak context (observation only, non-blocking — CCIP-2026-0329A)
+    let streakContextLine = 'Platform streak context: no significant streak — platform is in a neutral execution phase.';
     try {
       const platformScore = await rewardEngine.loadPlatformScore();
       streakContextLine = buildStreakContext(platformScore);
     } catch {
-      // Non-blocking â€” default to neutral observation
+      // Non-blocking — default to neutral observation
     }
 
     // Parallelize all independent data fetches (bidirectional for dual-arena)
     // CCIP-2026-0506E FRESH-SCAN ISOLATION: The ai_trade_analysis historical query was
-    // removed from this pipeline. Prior trade outcomes must NEVER flow into Alpha's prompt â€”
+    // removed from this pipeline. Prior trade outcomes must NEVER flow into Alpha's prompt —
     // each scan must reason from live market data alone.
     // CCIP-2026-0512A RAW-DATA DOCTRINE: The rrSuccessTracker.getRecentPerformanceSummary()
     // call was excised here. That feed was surfacing win/loss aggregates, R:R success rates,
-    // best/worst performing setups, and SL stop-out warnings into every scan â€” a direct
+    // best/worst performing setups, and SL stop-out warnings into every scan — a direct
     // violation of the raw-data-only mandate. Alpha receives live market data only; trade
     // history is invisible to the live decision prompt. The service itself remains available
     // for dashboards/analytics but MUST NOT be called from the coordinator.
@@ -891,35 +891,35 @@ class AlphaCoordinatorBrain {
     ]);
 
     // CCIP-2026-0322A: Resolve monitor status from parallel fetch.
-    // CCIP-2026-0429A: Default to FALSE â€” Alpha's prompt must match what the downstream
+    // CCIP-2026-0429A: Default to FALSE — Alpha's prompt must match what the downstream
     // executor can deliver. Monitor-OFF users get execute_now only; the new
     // ALPHA_WANTS_WAIT_MONITOR_REQUIRED state surfaces deferred setups with an upgrade prompt.
     const entryMonitorActive = monitorPrefRaw?.entry_price_monitor_enabled === true;
 
     const entryModePromptSection = entryMonitorActive
-      ? `ENTRY MODE â€” TRIGGER-CLOSED-FIRST DECISION PROCESS (CCIP-2026-0505D ENTRY TIMING DISCIPLINE):
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+      ? `ENTRY MODE — TRIGGER-CLOSED-FIRST DECISION PROCESS (CCIP-2026-0505D ENTRY TIMING DISCIPLINE):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 GOVERNANCE RULE (CCIP-2026-0333): Every BUY or SELL response MUST include "entry_mode" as a TOP-LEVEL field
-in the JSON. Omitting entry_mode will BLOCK the trade â€” it is not optional, not nested, not skippable.
+in the JSON. Omitting entry_mode will BLOCK the trade — it is not optional, not nested, not skippable.
 Place it at the root of the JSON object, not inside entry_spec or any other sub-object.
 
 ENTRY MODE OPTIONS:
 
   "entry_mode": "execute_now"
-    â†’ The confirming candle has ALREADY CLOSED on the control TF AND price is still inside the zone.
-    â†’ You must be able to cite the closed trigger candle in your reasoning.
-    â†’ No wait_condition block required.
+    → The confirming candle has ALREADY CLOSED on the control TF AND price is still inside the zone.
+    → You must be able to cite the closed trigger candle in your reasoning.
+    → No wait_condition block required.
 
   "entry_mode": "wait_pullback"
-    â†’ Price extended, trigger forming, pending sweep, pending reclaim, anticipating reversal without
+    → Price extended, trigger forming, pending sweep, pending reclaim, anticipating reversal without
       a closed reversal candle yet, or any counter-momentum setup where the latest control-TF candle
       still prints in the opposing direction.
-    â†’ Include a wait_condition block with the named structural zone.
+    → Include a wait_condition block with the named structural zone.
 
   "entry_mode": "push_confirmation"
-    â†’ You require a candle CLOSE inside a specific zone before entry is confirmed.
-    â†’ Zone should be tight (1-3 pip width for FX, proportional for indices).
-    â†’ Include a wait_condition block.
+    → You require a candle CLOSE inside a specific zone before entry is confirmed.
+    → Zone should be tight (1-3 pip width for FX, proportional for indices).
+    → Include a wait_condition block.
 
 For wait_pullback or push_confirmation, include:
 {
@@ -933,16 +933,16 @@ For wait_pullback or push_confirmation, include:
 }
 
 REMINDER: "entry_mode" must be a top-level key in your JSON response.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”`
-      : `ENTRY MODE â€” MONITOR OFF (CCIP-2026-0513M):
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`
+      : `ENTRY MODE — MONITOR OFF (CCIP-2026-0513M):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 GOVERNANCE RULE (CCIP-2026-0333): Every BUY or SELL response MUST include "entry_mode" as a TOP-LEVEL field in the JSON.
 
 monitor_active=false for this scan. wait_pullback / push_confirmation outputs are recorded as
 monitor-required opportunities and surfaced to the user. The schema set is identical to monitor-on.
 
 REMINDER: "entry_mode" must be a top-level key in your JSON response.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”`;
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
 
     // CCIP-2026-0528B: Removed pre-scored Risk Score/Confidence verdicts and English
     // reasoning narrative. Alpha receives only raw position-sizing inputs.
@@ -958,7 +958,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
     } : null;
 
     // CCIP-2026-0512A RAW-DATA DOCTRINE: narrative conflictDescription and authority
-    // sentence removed. Raw conflict flags only â€” Alpha interprets.
+    // sentence removed. Raw conflict flags only — Alpha interprets.
     let conflictContext = '';
     if (conflictInfo && conflictInfo.hasConflict) {
       conflictContext = `\nOMEGA CONFLICT FLAGS: type=${conflictInfo.conflictType} severity=${conflictInfo.severity}\n`;
@@ -967,7 +967,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
     // CCIP-2026-0324A: Regime-Location Conflict Advisory
     // Computed deterministically from regime data before Alpha sees candles.
     // Injected as a named advisory Alpha must address in thesis_coherence_statement.
-    // This is informational â€” it does not block any trade. It ensures Alpha cannot
+    // This is informational — it does not block any trade. It ensures Alpha cannot
     // silently proceed on a location conflict without naming the override reason.
     let regimeLocationConflictAdvisory = '';
     {
@@ -1013,7 +1013,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
     // directly into Alpha's prompt, producing pattern-matched directional bias across
     // consecutive scans. Alpha must reason from live market structure alone.
 
-    // Build daily context â€” raw measurements only (CCIP-2026-03-20)
+    // Build daily context — raw measurements only (CCIP-2026-03-20)
     // No bias labels, no strategy guidance, no directional implications.
     let dailyNarrativeContext = '';
     if (dailyNarrative) {
@@ -1030,20 +1030,20 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       dailyNarrativeContext += `asian_low_swept=${dailyNarrative.liquiditySweeps.asianLowSwept} asian_high_swept=${dailyNarrative.liquiditySweeps.asianHighSwept} daily_high_tested=${dailyNarrative.liquiditySweeps.dailyHighTested} daily_low_tested=${dailyNarrative.liquiditySweeps.dailyLowTested}\n`;
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // PHASE 1: MICRO-REGIME CLASSIFICATION
     //
     // CCIP-2026-0401-REGIME-SSOT:
     // The classifier returns one of two result types:
-    //   'classified'  â€” dynamic Supabase baseline >=20 samples; full regime
+    //   'classified'  — dynamic Supabase baseline >=20 samples; full regime
     //                   label + direction is injected into the Alpha prompt.
-    //   'live_only'   â€” no baseline yet; raw computed indicators only.
+    //   'live_only'   — no baseline yet; raw computed indicators only.
     //                   No regime label, no direction verdict is injected.
     //                   Alpha reads the live numbers directly.
     //
     // ELIMINATION OF FALLBACK: static_fallback thresholds are gone. No
     // neutral_ranging label will ever be synthetically injected into a prompt.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     let microRegimeContext = '';
     let regimeResult: MicroRegimeResult | null = null;
 
@@ -1082,34 +1082,34 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
 
         if (regimeResult) {
           if (regimeResult.type === 'classified') {
-            // Dynamic baseline confirmed â€” full regime classification is reliable.
+            // Dynamic baseline confirmed — full regime classification is reliable.
             console.log(`[Alpha Coordinator] Micro-Regime: ${regimeResult.regime} | Direction: ${regimeResult.direction} | Confidence: ${regimeResult.confidence}% | Samples: ${regimeResult.thresholds.sampleCount}`);
 
             // CCIP-2026-0512A RAW-DATA DOCTRINE: Regime label, direction verdict, and
             // classification confidence removed. Alpha receives the raw indicator readings
             // and the baseline percentile thresholds and interprets them himself.
             microRegimeContext = `\nLIVE MARKET INDICATORS (vs ${regimeResult.thresholds.sampleCount}-sample ${marketContext.symbol} ${regimeSessionCtx.sessionName ?? ''} baseline):\n`;
-            microRegimeContext += `â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n`;
+            microRegimeContext += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
             microRegimeContext += `Raw sensor readings and baseline percentile thresholds:\n`;
             microRegimeContext += `  ATR Expansion: ${regimeResult.indicators.atrExpansion.toFixed(2)}x (top-30%>${regimeResult.thresholds.atrExpansionP70.toFixed(2)}, top-15%>${regimeResult.thresholds.atrExpansionP85.toFixed(2)}, bottom-30%<${regimeResult.thresholds.atrExpansionP30.toFixed(2)})\n`;
             microRegimeContext += `  EMA50 Displacement: ${regimeResult.indicators.emaDisplacement.toFixed(2)}% (p80=${regimeResult.thresholds.emaDisplacementP80.toFixed(2)}, p90=${regimeResult.thresholds.emaDisplacementP90.toFixed(2)}, p95=${regimeResult.thresholds.emaDisplacementP95.toFixed(2)})\n`;
             microRegimeContext += `  RSI: ${regimeResult.indicators.rsi.toFixed(0)}\n`;
             microRegimeContext += `  Volume Ratio (recent5 / prior5): ${regimeResult.indicators.volumeRatio.toFixed(2)}x\n`;
             microRegimeContext += `  Range Compression: ${regimeResult.indicators.rangeCompression.toFixed(2)}x (bottom-20%<${regimeResult.thresholds.rangeCompressionP20.toFixed(2)}, bottom-35%<${regimeResult.thresholds.rangeCompressionP35.toFixed(2)})\n`;
-            microRegimeContext += `â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n`;
+            microRegimeContext += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
           } else {
-            // live_only â€” no dynamic baseline. Inject raw computed indicator
+            // live_only — no dynamic baseline. Inject raw computed indicator
             // values from live candles. No regime label. No direction verdict.
-            console.log(`[Alpha Coordinator] Micro-Regime: live_only (no baseline yet â€” ${regimeResult.sampleCount} samples) | ATR:${regimeResult.indicators.atrExpansion.toFixed(2)}x EMA:${regimeResult.indicators.emaDisplacement.toFixed(2)}% RSI:${regimeResult.indicators.rsi.toFixed(0)}`);
+            console.log(`[Alpha Coordinator] Micro-Regime: live_only (no baseline yet — ${regimeResult.sampleCount} samples) | ATR:${regimeResult.indicators.atrExpansion.toFixed(2)}x EMA:${regimeResult.indicators.emaDisplacement.toFixed(2)}% RSI:${regimeResult.indicators.rsi.toFixed(0)}`);
 
-            microRegimeContext = `\nLIVE MARKET INDICATORS (computed from current candle data â€” no prior baseline for this symbol+session yet):\n`;
-            microRegimeContext += `â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n`;
+            microRegimeContext = `\nLIVE MARKET INDICATORS (computed from current candle data — no prior baseline for this symbol+session yet):\n`;
+            microRegimeContext += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
             microRegimeContext += `  ATR Expansion ratio (current ATR vs 20-period average): ${regimeResult.indicators.atrExpansion.toFixed(2)}x\n`;
             microRegimeContext += `  EMA50 Displacement (price distance from EMA50 as % of EMA): ${regimeResult.indicators.emaDisplacement.toFixed(2)}%\n`;
             microRegimeContext += `  RSI(14): ${regimeResult.indicators.rsi.toFixed(0)}\n`;
             microRegimeContext += `  Volume Ratio (recent5 / prior5): ${regimeResult.indicators.volumeRatio.toFixed(2)}x\n`;
             microRegimeContext += `  Range Compression (recent 5-candle avg range vs prior 15): ${regimeResult.indicators.rangeCompression.toFixed(2)}x\n`;
-            microRegimeContext += `â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n`;
+            microRegimeContext += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
           }
         }
       } catch (error) {
@@ -1117,13 +1117,13 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       }
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // PHASE 2: LIQUIDITY SWEEP FACT EXTRACTION
     //
     // CCIP-2026-0320-LIA: This phase extracts raw measurable facts from
     // Omega-8 sweep detection. No verdicts, no interpretations, no guidance.
     // Alpha reads the sensor output and draws his own conclusions.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     let sweepFacts: LiquiditySweepFacts | null = null;
     let liquidityIntentContext = '';
 
@@ -1156,8 +1156,8 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
           const sweepTypeCode = sweepFacts.sweep_type === 'high' ? 1 : sweepFacts.sweep_type === 'low' ? -1 : 0;
           console.log(`[Alpha Coordinator] Sweep facts extracted: sweep_type_code=${sweepTypeCode} | extreme @ ${sweepFacts.sweep_extreme_price.toFixed(priceDecimals)} | BOS:${sweepFacts.has_bos} | ${sweepFacts.candles_since_sweep} candles ago | wick:body ${sweepFacts.wick_to_body_ratio.toFixed(2)} | vol ratio ${sweepFacts.volume_ratio.toFixed(2)}x`);
 
-          liquidityIntentContext = `\nLIQUIDITY SWEEP SENSOR DATA (Omega-8 observation â€” raw measurements only):\n`;
-          liquidityIntentContext += `â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n`;
+          liquidityIntentContext = `\nLIQUIDITY SWEEP SENSOR DATA (Omega-8 observation — raw measurements only):\n`;
+          liquidityIntentContext += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
           liquidityIntentContext += `sweep_type_code: ${sweepTypeCode}\n`;
           liquidityIntentContext += `Candles since sweep: ${sweepFacts.candles_since_sweep}\n`;
           liquidityIntentContext += `Sweep wick extreme: ${sweepFacts.sweep_extreme_price.toFixed(priceDecimals)}\n`;
@@ -1170,26 +1170,26 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
           liquidityIntentContext += `equal_highs_count: ${sweepFacts.equal_highs_count}\n`;
           liquidityIntentContext += `equal_lows_count: ${sweepFacts.equal_lows_count}\n`;
           liquidityIntentContext += `fvg_in_sweep_direction: ${sweepFacts.fvg_present_in_sweep_direction ? 1 : 0}\n`;
-          liquidityIntentContext += `â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n`;
+          liquidityIntentContext += `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
         }
       } catch (error) {
         console.error('[Alpha Coordinator] Failed to extract sweep facts:', error);
       }
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // PHASE 2B: MOMENTUM TRAJECTORY ANALYSIS (CCIP-2026-0421-MTL)
     //
-    // Pure computation â€” no LLM calls, no external requests.
+    // Pure computation — no LLM calls, no external requests.
     // Runs over raw candles already in memory. Advisory-only context
-    // for Alpha â€” does NOT gate, score, or restrict any trade decision.
+    // for Alpha — does NOT gate, score, or restrict any trade decision.
     //
     // Every phase contains a hunt. This tells Alpha WHAT KIND of hunt
     // is available, not whether to hunt.
     //
     // Supports: SCALP, MICRO_INTRADAY, INTRADAY
-    // Sessions: Asian, London, NY, Overlap, Dead â€” all supported
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // Sessions: Asian, London, NY, Overlap, Dead — all supported
+    // ═══════════════════════════════════════════════════════════════════
     let momentumTrajectoryContext = '';
 
     if (fullCandles && fullCandles.length >= 10) {
@@ -1221,9 +1221,9 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       }
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // PHASE 5: MULTI-TIMEFRAME PATTERN INTELLIGENCE
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     let patternIntelligence: PatternIntelligenceResult | null = null;
     let patternContext = '';
     {
@@ -1234,7 +1234,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       }
       try {
         // CCIP-2026-0513J SEALED-PROMPT DOCTRINE: pattern analysis is direction-agnostic.
-        // tradeDirection is a cache-key/audit-only sentinel â€” formatForAlphaPrompt emits
+        // tradeDirection is a cache-key/audit-only sentinel — formatForAlphaPrompt emits
         // pure raw geometry (pattern types + price levels) and does not consume the
         // direction-conditional supports/opposes flags. This keeps the prompt symmetric
         // for buy/sell hypotheses; the prior hardcoded 'long' was a directional injection.
@@ -1251,7 +1251,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
           utcHour: new Date().getUTCHours(),
         });
 
-        console.log(`[Alpha Coordinator] ðŸ“Š Pattern Analysis Complete:`, {
+        console.log(`[Alpha Coordinator] 📊 Pattern Analysis Complete:`, {
           htfIntent: patternIntelligence.intentAnalysis.htf.intent,
           mtfIntent: patternIntelligence.intentAnalysis.mtf.intent,
           ltfIntent: patternIntelligence.intentAnalysis.ltf.intent,
@@ -1263,7 +1263,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
         // Format for LLM prompt
         patternContext = '\n' + multiTimeframePatternIntelligence.formatForAlphaPrompt(patternIntelligence);
 
-        // CCIP 2026-03: Hard gate â€” Alpha requires all three MTF layers to reason correctly.
+        // CCIP 2026-03: Hard gate — Alpha requires all three MTF layers to reason correctly.
         // If any layer is below minimum, log the gap. The gate below enforces this.
         const dc = patternIntelligence.dataCompleteness;
         if (!dc.htfComplete || !dc.mtfComplete || !dc.ltfComplete) {
@@ -1279,11 +1279,11 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       }
     }
 
-    // CCIP 2026-03: MTF data gate â€” Alpha cannot reason about structure without candle data.
+    // CCIP 2026-03: MTF data gate — Alpha cannot reason about structure without candle data.
     // patternIntelligence === null means the entire PHASE 5 threw (e.g., DB outage).
     // Incomplete layers in dataCompleteness mean retries failed to fill the required minimum.
     if (patternIntelligence === null) {
-      console.error('[Alpha Coordinator] MTF_PATTERN_FETCH_FAILED: Pattern analysis returned null â€” NO_TRADE');
+      console.error('[Alpha Coordinator] MTF_PATTERN_FETCH_FAILED: Pattern analysis returned null — NO_TRADE');
       return {
         action: 'NO_TRADE',
         decision: 'NO_TRADE',
@@ -1298,7 +1298,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
     {
       const dc = patternIntelligence.dataCompleteness;
       if (!dc.htfComplete && !dc.mtfComplete) {
-        console.error('[Alpha Coordinator] MTF_PATTERN_DATA_ABSENT: Both HTF and MTF layers have insufficient data â€” NO_TRADE');
+        console.error('[Alpha Coordinator] MTF_PATTERN_DATA_ABSENT: Both HTF and MTF layers have insufficient data — NO_TRADE');
         return {
           action: 'NO_TRADE',
           decision: 'NO_TRADE',
@@ -1312,17 +1312,17 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       }
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // CCIP-2026-0510J â€” HUNT_READINESS_GATE REMOVED
+    // ═══════════════════════════════════════════════════════════════════
+    // CCIP-2026-0510J — HUNT_READINESS_GATE REMOVED
     // The readiness monitor is now a PARALLEL ADVISORY channel (armed/not_ready).
-    // Alpha's pre-filter is never gated by it. Alpha always scans â€” finding
+    // Alpha's pre-filter is never gated by it. Alpha always scans — finding
     // missed opportunities and golden nuggets remains Alpha's sovereign job.
     // The readiness advisory exists only to tell the user when to manually scan.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
 
     // CCIP-2026-0424C: Fetch Alpha's own recent execution drift for this symbol/style
     // and inject into the prompt so Alpha self-calibrates stop sizing against observed
-    // fill behavior. Pure reasoning feedback â€” not a gate.
+    // fill behavior. Pure reasoning feedback — not a gate.
     let huntContextForPrompt: {
       recentDrift?: {
         symbol: string;
@@ -1361,10 +1361,10 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
         };
       }
     } catch {
-      // Drift history unavailable â€” proceed without it (non-blocking, pure feedback)
+      // Drift history unavailable — proceed without it (non-blocking, pure feedback)
     }
 
-    // CCIP-2026-0510B â€” Past-outcome feedback injections removed.
+    // CCIP-2026-0510B — Past-outcome feedback injections removed.
     // Alpha is a live in-the-moment reasoner. Past-trade outcomes (recent performance,
     // reasoning health watchers, dynamic tier targets, winning patterns, postmortems)
     // caused Alpha to anchor on stale situations rather than improve live decisions.
@@ -1426,7 +1426,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
     // CCIP-FIX: sweepContextForStop declared at function scope so it is accessible
     // inside the sweepZoneDirective closure at line ~1222, outside the stop-calc block.
     let sweepContextForStop: SweepContext | undefined;
-    // CCIP-FIX: Hoisted to function scope â€” referenced in ATR legend at line ~2236/2249/2252-2254,
+    // CCIP-FIX: Hoisted to function scope — referenced in ATR legend at line ~2236/2249/2252-2254,
     // which is outside the stop-calc block { } that closes at line ~1058.
     let atrForStopLoss: number = 0;
     let preferredAtrField: string = 'atr';
@@ -1441,7 +1441,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       const entryPrice = marketContext.livePrice ?? marketContext.price;
 
       // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform.
-      // MICRO_INTRADAY â†’ M5 ATR (atr). Entry is M5, ATR matches entry timeframe.
+      // MICRO_INTRADAY → M5 ATR (atr). Entry is M5, ATR matches entry timeframe.
       preferredAtrField = 'atr';
       const preferredAtrRaw = marketContext[preferredAtrField as keyof typeof marketContext] as number | import('../types/atr').ATRValue | undefined;
       const preferredAtrValue = extractATRValue(preferredAtrRaw);
@@ -1452,12 +1452,12 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
         console.log(`[Alpha Coordinator] [Stop ATR Selection] ${tradeStyle}: using ${preferredAtrField} ATR=${atrForStopLoss.toFixed(5)}${preferredTf ? ` (${preferredTf})` : ''}`);
       } else {
         atrForStopLoss = extractATRValue(marketContext.atr);
-        console.warn(`[Alpha Coordinator] [Stop ATR Selection] ${tradeStyle}: preferred ATR field ${preferredAtrField} unavailable â€” falling back to marketContext.atr`);
+        console.warn(`[Alpha Coordinator] [Stop ATR Selection] ${tradeStyle}: preferred ATR field ${preferredAtrField} unavailable — falling back to marketContext.atr`);
       }
       logATRUsage('Stop-Loss calculation', preferredAtrRaw ?? marketContext.atr);
 
       // Build sweep context from Omega-8 for sweep-aware stop placement (SSOT)
-      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform â€” applies to MICRO_INTRADAY.
+      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform — applies to MICRO_INTRADAY.
       if (
         votes.omega8?.sweep_details &&
         votes.omega8.sweep_details.type !== 'none' &&
@@ -1493,18 +1493,18 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
 
       // CCIP-2026-03-18 ALPHA AUTHORITY: The sweep calculator may return a repositioned
       // anchor (sweepAwareAdjustment.applied = true). This anchor is presented to Alpha
-      // as a RECOMMENDATION â€” Alpha retains full placement authority. Logged for
+      // as a RECOMMENDATION — Alpha retains full placement authority. Logged for
       // governance diagnostics only. No coordinator-side enforcement occurs.
       if (buyStopAnchor.sweepAwareAdjustment?.applied) {
-        console.log(`[Alpha Coordinator] [SL Anchor Advisory] BUY sweep-informed anchor: ATR ${buyStopAnchor.sweepAwareAdjustment.originalStopPips.toFixed(1)}p â†’ sweep-clear ${buyStopAnchor.stopLossPips.toFixed(1)}p (extreme @ ${buyStopAnchor.sweepAwareAdjustment.sweepExtremePrice.toFixed(5)}). Presented as advisory to Alpha.`);
+        console.log(`[Alpha Coordinator] [SL Anchor Advisory] BUY sweep-informed anchor: ATR ${buyStopAnchor.sweepAwareAdjustment.originalStopPips.toFixed(1)}p → sweep-clear ${buyStopAnchor.stopLossPips.toFixed(1)}p (extreme @ ${buyStopAnchor.sweepAwareAdjustment.sweepExtremePrice.toFixed(5)}). Presented as advisory to Alpha.`);
       }
       if (sellStopAnchor.sweepAwareAdjustment?.applied) {
-        console.log(`[Alpha Coordinator] [SL Anchor Advisory] SELL sweep-informed anchor: ATR ${sellStopAnchor.sweepAwareAdjustment.originalStopPips.toFixed(1)}p â†’ sweep-clear ${sellStopAnchor.stopLossPips.toFixed(1)}p (extreme @ ${sellStopAnchor.sweepAwareAdjustment.sweepExtremePrice.toFixed(5)}). Presented as advisory to Alpha.`);
+        console.log(`[Alpha Coordinator] [SL Anchor Advisory] SELL sweep-informed anchor: ATR ${sellStopAnchor.sweepAwareAdjustment.originalStopPips.toFixed(1)}p → sweep-clear ${sellStopAnchor.stopLossPips.toFixed(1)}p (extreme @ ${sellStopAnchor.sweepAwareAdjustment.sweepExtremePrice.toFixed(5)}). Presented as advisory to Alpha.`);
       }
       console.log(`[Alpha Coordinator] Stop Anchors: BUY SL=${buyStopAnchor.stopLossPrice.toFixed(5)} (${buyStopAnchor.stopLossPips.toFixed(1)}p) | SELL SL=${sellStopAnchor.stopLossPrice.toFixed(5)} (${sellStopAnchor.stopLossPips.toFixed(1)}p)`);
     }
 
-    // âœ… FEASIBILITY RESOLVER (SSOT) - Runs BEFORE constraint generation
+    // ✅ FEASIBILITY RESOLVER (SSOT) - Runs BEFORE constraint generation
     // Validates if requested style/risk is feasible given current market conditions
     let feasibilityResult = null;
     let resolvedPlan = null;
@@ -1527,8 +1527,8 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
         });
       }
 
-      console.log(`[Alpha Coordinator] ðŸ” Feasibility Check: ${requestedStyle} style with ${riskMode.toUpperCase()} risk on ${assetClass}`);
-      console.log(`[Alpha Coordinator] ðŸ“Š Market ATR: ${atrValue.toFixed(5)} (${atrPercent.toFixed(3)}%)`);
+      console.log(`[Alpha Coordinator] 🔍 Feasibility Check: ${requestedStyle} style with ${riskMode.toUpperCase()} risk on ${assetClass}`);
+      console.log(`[Alpha Coordinator] 📊 Market ATR: ${atrValue.toFixed(5)} (${atrPercent.toFixed(3)}%)`);
 
       // Derive envelope-based TP ceiling for the feasibility RR check.
       // The execution envelope encodes the correct TP max per asset class per style.
@@ -1580,9 +1580,9 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       }
 
       if (feasibilityResult.status === 'ADJUSTED') {
-        console.log('[Alpha Coordinator] âš™ï¸ Auto-adjustments applied:');
+        console.log('[Alpha Coordinator] ⚙️ Auto-adjustments applied:');
         feasibilityResult.adjustments.forEach(adj => {
-          console.log(`  â€¢ ${adj.field}: ${adj.from} â†’ ${adj.to} (${adj.reason})`);
+          console.log(`  • ${adj.field}: ${adj.from} → ${adj.to} (${adj.reason})`);
         });
       }
 
@@ -1610,7 +1610,7 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       const sessionContext = calculateSessionContext();
       console.log(`[Alpha Coordinator] Session Context: ${sessionContext.sessionName} (${sessionContext.sessionTimeRemainingMinutes}min remaining)`);
 
-      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform â€” internal DB key is 'micro'.
+      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform — internal DB key is 'micro'.
       // CCIP (2026-02-18): Dynamic Wall Calibration
       // Run BEFORE generateDualArenaWalls to adapt the ATR multiplier and TP floor
       // to live market conditions. Walls breathe with the market instead of blocking
@@ -1630,12 +1630,12 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
       });
 
       if (wallCalibration.wasCalibrated) {
-        console.log(`[Alpha Coordinator] [WallCalibration] ${marketContext.symbol}: ATR multiplier ${wallCalibration.originalAtrMultiple}x â†’ ${wallCalibration.calibratedAtrMultiple}x (${wallCalibration.calibrationReason})`);
+        console.log(`[Alpha Coordinator] [WallCalibration] ${marketContext.symbol}: ATR multiplier ${wallCalibration.originalAtrMultiple}x → ${wallCalibration.calibratedAtrMultiple}x (${wallCalibration.calibrationReason})`);
       }
 
       // Merge calibrated plan with any existing resolvedPlan.
       // Precedence: resolvedPlan (from feasibility resolver) takes priority over
-      // calibration for tpMaxAtrMultiple â€” the feasibility resolver already did
+      // calibration for tpMaxAtrMultiple — the feasibility resolver already did
       // its own analysis. If no resolvedPlan exists, calibration provides the base.
       //
       // CCIP-2026-03-10: Pass calibratedEnvelopeTpMinPips from WallCalibrationEngine
@@ -1694,16 +1694,16 @@ REMINDER: "entry_mode" must be a top-level key in your JSON response.
     const styleEnvelope = getExecutionEnvelope(tradeStyle);
     const promptAssetClass = getAssetClass(marketContext.symbol) as EnvelopeAssetClass;
 
-    // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform â€” only MICRO_INTRADAY.
-    // CCIP-2026-0521C: CONTEXTUAL AUTHORITY â€” no timeframe hierarchy imposed.
+    // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform — only MICRO_INTRADAY.
+    // CCIP-2026-0521C: CONTEXTUAL AUTHORITY — no timeframe hierarchy imposed.
     // Alpha synthesizes all timeframes freely. SL/TP placed at M5 precision.
     const styleIdentityPrompt = `
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 STYLE: MICRO_INTRADAY
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SL/TP precision: M5. Directional decision: synthesize ALL timeframes (M5, M15, H1, D1).
-Record m5_move_phase, m5_atr_traveled, m5_micro_leg_state in the JSON response â€” these are audit fields.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+Record m5_move_phase, m5_atr_traveled, m5_micro_leg_state in the JSON response — these are audit fields.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
 
     if (buyStopAnchor && sellStopAnchor) {
@@ -1715,7 +1715,7 @@ Record m5_move_phase, m5_atr_traveled, m5_micro_leg_state in the JSON response �
       // CCIP-2026-03-18 ALPHA AUTHORITY: SL anchors are presented to Alpha as-is from the
       // stop calculator. The coordinator MUST NOT pre-modify anchor values to comply with
       // wall minimums. If the ATR-derived anchor is below the wall minimum that is
-      // information Alpha can see and act on â€” not a pre-decision correction.
+      // information Alpha can see and act on — not a pre-decision correction.
       // Accountability requires Alpha's SL to be exactly what Alpha chose,
       // not what the coordinator silently lifted it to before Alpha saw the data.
 
@@ -1726,7 +1726,7 @@ Record m5_move_phase, m5_atr_traveled, m5_micro_leg_state in the JSON response �
       // Omega-8 sweep data directly and decides his own SL placement from structure.
       //
       // buyAnchorPips/buyAnchorPrice/sellAnchorPips/sellAnchorPrice extraction also
-      // removed â€” those values are not injected into the prompt anywhere.
+      // removed — those values are not injected into the prompt anywhere.
       //
       // CCIP-2026-0421 (ALPHA SL SOVEREIGNTY) continued:
       // Pre-computed SL anchor prices removed from the prompt entirely.
@@ -1734,10 +1734,10 @@ Record m5_move_phase, m5_atr_traveled, m5_micro_leg_state in the JSON response �
       // REMOVED:
       //   IF LONG SL Anchor: [price] (Xp, X.XXx ATR)
       //   IF SHORT SL Anchor: [price] (Xp, X.XXx ATR)
-      //   sweepZoneDirective â€” "The SL anchor above was computed to clear the swept zone..."
+      //   sweepZoneDirective — "The SL anchor above was computed to clear the swept zone..."
       //
       // ROOT CAUSE: Showing Alpha a pre-computed SL anchor price is equivalent to telling
-      // him where to place the stop. He anchors to it â€” and when the structural level he
+      // him where to place the stop. He anchors to it — and when the structural level he
       // identifies happens to sit closer than the anchor, he either follows the anchor (wrong)
       // or produces a tighter SL that gets blocked (the Gold scalp failure).
       //
@@ -1757,9 +1757,9 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
 `;
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // REGIME-BASED THESIS CACHING INTEGRATION
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // Generate regime signature from market context
     const regimeSignature = extractRegimeSignature(
       marketContext.symbol,
@@ -1789,32 +1789,32 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
         // and validation instructions removed. Replaying a cached verdict into the
         // prompt is interpretation injection. Alpha re-reasons from the live raw
         // sensor payload below. The cache remains as a cost-avoidance optimization
-        // on the infrastructure side only â€” nothing about the prior decision is
+        // on the infrastructure side only — nothing about the prior decision is
         // surfaced back into the prompt body.
         cachedThesisPrompt = '';
         console.log(`[Alpha Coordinator] Cached thesis available (${ageMinutes}min old), raw briefing attached for validation`);
       }
     } catch (error) {
       // Cache miss or error - will generate fresh
-      console.log('[Alpha Coordinator] ðŸ’­ No cached thesis - will generate fresh');
+      console.log('[Alpha Coordinator] 💭 No cached thesis - will generate fresh');
       cachedThesis = null;
     }
 
-    // CCIP-2026-0427E-STYLE-CONSOLIDATION: M5 SCALP-only validation block removed â€”
+    // CCIP-2026-0427E-STYLE-CONSOLIDATION: M5 SCALP-only validation block removed —
     // single-style platform, M5 is the primary entry lens (not a validation layer).
     const m5ContextPrompt = '';
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // PRIMARY TIMEFRAME CANDLE CONTEXT â€” CCIP-2026-0427E-STYLE-CONSOLIDATION
+    // ═══════════════════════════════════════════════════════════════════
+    // PRIMARY TIMEFRAME CANDLE CONTEXT — CCIP-2026-0427E-STYLE-CONSOLIDATION
     // SSOT: MarketDataService is the single authority for candle data
     // Single-style platform: MICRO_INTRADAY entry=M5 (30 candles), direction=M15, context=H1.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     const styleName = getDisplayNameFromStyle(tradeStyle);
     const primaryTfConfig = { timeframe: 'M5', label: 'M5', candleCount: 30 } as const;
 
     let primaryTfCandlePrompt = '';
     let microIntradayMovePhaseContext = '';
-    // M15 direction data for MICRO_INTRADAY â€” hoisted so the move phase block
+    // M15 direction data for MICRO_INTRADAY — hoisted so the move phase block
     // (inside the primary candle try block) can reference these values.
     let m15DirectionPromptMicro = '';
     let m15SwingHighMicro = 0;
@@ -1829,7 +1829,7 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
 
       if (!primaryCandles || primaryCandles.length < 5) {
         // CCIP-2026-0513F-M5-PRIMARY-HIERARCHY: M5 is the battlefield where SL/TP
-        // live. Missing M5 data is a hard fail â€” Alpha cannot reason about an
+        // live. Missing M5 data is a hard fail — Alpha cannot reason about an
         // entry he cannot see. This is the ONLY hard timeframe gate under 0513F.
         console.error(`[Alpha Coordinator] M5_DATA_MISSING: primary M5 candles unavailable for ${styleName}. Returning NO_TRADE.`);
         if (userId && sessionId) {
@@ -1840,7 +1840,7 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
             style: tradeStyle,
             ruleType: 'M5_DATA_MISSING',
             direction: '',
-            detailsText: `M5 primary timeframe candle data unavailable for ${styleName}. Found ${primaryCandles?.length ?? 0} candles (need â‰¥5). M5 is the battlefield; cannot proceed.`,
+            detailsText: `M5 primary timeframe candle data unavailable for ${styleName}. Found ${primaryCandles?.length ?? 0} candles (need ≥5). M5 is the battlefield; cannot proceed.`,
           });
         }
         return {
@@ -1868,11 +1868,11 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
           return `${i + 1}|${dir}|${c.open.toFixed(pipInfo.decimalPlaces)}|${c.high.toFixed(pipInfo.decimalPlaces)}|${c.low.toFixed(pipInfo.decimalPlaces)}|${c.close.toFixed(pipInfo.decimalPlaces)}|${bodyPips.toFixed(1)}|${upperWick.toFixed(1)}|${lowerWick.toFixed(1)}`;
         });
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         // EMA CONTEXT: Compute EMA20, EMA50, EMA200 on primary TF closes.
         // Uses the same calculateEMA used throughout the codebase (SSOT).
         // Provides direct pip-distance values so Alpha has concrete numbers.
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         const primaryCloses = recentPrimary.map(c => c.close);
         const ema20Val = primaryCloses.length >= 20 ? calculateEMA(primaryCloses, 20) : (primaryCloses.length >= 5 ? calculateEMA(primaryCloses, primaryCloses.length) : 0);
         const ema50Val = primaryCloses.length >= 50 ? calculateEMA(primaryCloses, 50) : (primaryCloses.length >= 5 ? calculateEMA(primaryCloses, Math.min(50, primaryCloses.length)) : 0);
@@ -1885,7 +1885,7 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
         const priceAboveEma50 = ema50Val > 0 && currentPx > ema50Val;
         const priceAboveEma200 = ema200Val > 0 && currentPx > ema200Val;
         const ema20AboveEma50 = ema20Val > 0 && ema50Val > 0 && ema20Val > ema50Val;
-        // CCIP-2026-0513K-COORDINATOR-PROMPT-SEALING: emit symmetric Â±1/0/-1 codes.
+        // CCIP-2026-0513K-COORDINATOR-PROMPT-SEALING: emit symmetric ±1/0/-1 codes.
         // ema_stack_known=false signals UNKNOWN (insufficient EMA data); when known,
         // +1 = aligned up, -1 = aligned down, 0 = mixed.
         const emaStackKnown = ema20Val > 0 && ema50Val > 0;
@@ -1936,24 +1936,24 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
         // invalidation point without being shown pre-computed SL anchor prices or
         // "INSIDE/BELOW the wick range" framing.
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         // MICRO_INTRADAY M5 WINDOW DISPLACEMENT & SWEEP READINGS
         // CCIP-2026-0528B: Fixed move_phase_code to measure TRUE window
         // displacement (high-to-price and price-to-low) instead of resetting
         // on every opposing candle during consolidation. Previous algorithm
-        // used last_candle_body direction to find swing origin â€” a single
+        // used last_candle_body direction to find swing origin — a single
         // green candle in consolidation would reset measurement to "fresh"
         // even after a 100+ pip displacement.
         //
         // New approach: measure displacement from WINDOW EXTREMES. This is
-        // honest â€” Alpha sees how far price has traveled within the visible
+        // honest — Alpha sees how far price has traveled within the visible
         // window regardless of micro-consolidation candle colors.
         //
         //   move_phase_code: 0=fresh (<0.75x ATR), 1=developing (0.75-1.5x), 2=exhausted (>1.5x)
         //   last_candle_body: +1 (last candle closed up), -1 (closed down), 0 (flat)
         //   sweep_of_high_detected / sweep_of_low_detected: raw booleans
         //   sweep_reversal_confirmed: bool (subsequent candles printed in reclaim direction)
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         if (atrForStopLoss > 0) {
           const m5AtrPips = (atrForStopLoss / pipInfo.pipValue);
 
@@ -1992,7 +1992,7 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
 
           const movePhaseCode = atrTraveledFinal < 0.75 ? 0 : atrTraveledFinal < 1.5 ? 1 : 2;
 
-          // Sweep detection â€” symmetric raw flags. No directional verdict labels.
+          // Sweep detection — symmetric raw flags. No directional verdict labels.
           let sweepOfHighDetected = false;
           let sweepOfLowDetected = false;
           let sweepCandlesAgo = 0;
@@ -2025,17 +2025,17 @@ noise_floor: ${noiseFloorPips.toFixed(1)} pips
           }
 
           // most_recent_extreme_break_code: +1 if a low was the most recent
-          // extreme broken (sweep_of_low â†’ BUY-favored reclaim setup), -1 if a
-          // high was the most recent extreme broken (sweep_of_high â†’ SELL-favored
+          // extreme broken (sweep_of_low → BUY-favored reclaim setup), -1 if a
+          // high was the most recent extreme broken (sweep_of_high → SELL-favored
           // reclaim setup), 0 if no sweep detected. This is the raw polarity
           // anchor Alpha needs to reconcile his exhaustion read against.
           const mostRecentExtremeBreakCode = sweepOfLowDetected ? 1 : sweepOfHighDetected ? -1 : 0;
 
           microIntradayMovePhaseContext = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-M5 WINDOW DISPLACEMENT & SWEEP READINGS (${marketContext.symbol}) â€” RAW
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+M5 WINDOW DISPLACEMENT & SWEEP READINGS (${marketContext.symbol}) — RAW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 m5_atr_pips=${m5AtrPips.toFixed(1)}
 window_high_to_price_pips=${distFromWindowHighPips.toFixed(1)}
 window_high_to_price_atr=${windowHighAtrMultiple.toFixed(2)}
@@ -2054,12 +2054,12 @@ sweep_of_low_detected=${sweepOfLowDetected}
 sweep_candles_ago=${sweepCandlesAgo}
 sweep_reversal_confirmed=${sweepReversalConfirmed}
 most_recent_extreme_break_code=${mostRecentExtremeBreakCode}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
           console.log(`[Alpha Coordinator] M5 phase_code=${movePhaseCode} high_dist=${distFromWindowHighPips.toFixed(1)}p(${windowHighAtrMultiple.toFixed(2)}x) low_dist=${distFromWindowLowPips.toFixed(1)}p(${windowLowAtrMultiple.toFixed(2)}x) max_disp=${atrTraveledFinal.toFixed(2)}x sweep_high=${sweepOfHighDetected} sweep_low=${sweepOfLowDetected}`);
         }
 
-        // CCIP-2026-0527A: EMA SIGNAL DENSITY FIX. Previously 6 correlated Â±1 codes
+        // CCIP-2026-0527A: EMA SIGNAL DENSITY FIX. Previously 6 correlated ±1 codes
         // (price_vs_ema20, price_vs_ema50, price_vs_ema200, ema_stack, ema20_vs_ema50,
         // ema20_slope) created compound vote-weight bias during pullbacks. Now consolidated
         // into a single weighted composite score (-1.0 to +1.0) plus raw EMA prices for
@@ -2070,7 +2070,7 @@ most_recent_extreme_break_code=${mostRecentExtremeBreakCode}
         const ema20VsEma50Code = (ema20Val > 0 && ema50Val > 0) ? (ema20AboveEma50 ? 1 : -1) : 0;
 
         // Weighted composite: EMA20 position (40%), EMA50 position (25%),
-        // EMA20 vs EMA50 alignment (20%), slope (15%). EMA200 excluded â€” not
+        // EMA20 vs EMA50 alignment (20%), slope (15%). EMA200 excluded — not
         // meaningful on 30 M5 candles (only 2.5h of data).
         let emaCompositeNumerator = 0;
         let emaCompositeDenominator = 0;
@@ -2089,10 +2089,10 @@ ${primaryTfConfig.label} EMA CONTEXT:
 
         primaryTfCandlePrompt = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-${primaryTfConfig.label} CANDLES (${marketContext.symbol}) â€” 30 candles, newest last
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-CANDLE FORMAT (columnar, pipe-delimited, oldestâ†’newest): i|dir|O|H|L|C|body_p|upW_p|loW_p
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${primaryTfConfig.label} CANDLES (${marketContext.symbol}) — 30 candles, newest last
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CANDLE FORMAT (columnar, pipe-delimited, oldest→newest): i|dir|O|H|L|C|body_p|upW_p|loW_p
 - i: index (1=oldest). dir: UP/DN/FLAT. O/H/L/C: OHLC prices. body_p: body size in pips. upW_p/loW_p: upper/lower wick in pips.
 - body_p, upW_p, loW_p are raw pip measurements.
 
@@ -2110,7 +2110,7 @@ ${primaryTfConfig.label} CANDLE READINGS (last 2 candles):
 - engulfed_prior_low=${primaryBOSBear}
 - prominent_lower_wick=${primarySweepWickBull}
 - prominent_upper_wick=${primarySweepWickBear}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
         console.log(`[Alpha Coordinator] ${primaryTfConfig.label} Primary TF: ${recentPrimary.length} candles, ${consecutiveSameDir} consecutive same-dir, range ${tfRangePips.toFixed(1)} pips`);
       }
@@ -2118,26 +2118,26 @@ ${primaryTfConfig.label} CANDLE READINGS (last 2 candles):
       console.warn(`[Alpha Coordinator] ${primaryTfConfig.label} primary TF candles unavailable (non-blocking):`, error instanceof Error ? error.message : 'Unknown');
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // HTF DIRECTION TIMEFRAME CANDLES â€” CCIP-2026-0427E-STYLE-CONSOLIDATION
+    // ═══════════════════════════════════════════════════════════════════
+    // HTF DIRECTION TIMEFRAME CANDLES — CCIP-2026-0427E-STYLE-CONSOLIDATION
     // Single-style platform: MICRO_INTRADAY uses H1 as direction TF (validates M5 entry direction).
     // GOVERNANCE: Missing direction TF data = hard NO_TRADE (MTF_DATA_MISSING)
     // Alpha cannot reason about direction without direction TF data.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     const htfConfig = { timeframe: 'H1', label: 'H1', candleCount: 10 } as const;
 
     let htfCandlePrompt = '';
 
     {
       if (marketContext._h1_excluded_stale) {
-        console.warn(`[Alpha Coordinator] H1 EXCLUDED â€” stale data flagged by orchestrator freshness gate. Proceeding on M5 + M15 only.`);
+        console.warn(`[Alpha Coordinator] H1 EXCLUDED — stale data flagged by orchestrator freshness gate. Proceeding on M5 + M15 only.`);
         htfCandlePrompt = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${htfConfig.label} CANDLES (${marketContext.symbol})
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-${htfConfig.label} candles excluded â€” data staleness detected by freshness gate. Data unavailable â€” non-blocking.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${htfConfig.label} candles excluded — data staleness detected by freshness gate. Data unavailable — non-blocking.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
       } else {
       try {
@@ -2145,17 +2145,17 @@ ${htfConfig.label} candles excluded â€” data staleness detected by freshnes
         const htfCandles = await mds.getCandles(marketContext.symbol, htfConfig.timeframe, htfConfig.candleCount);
 
         if (!htfCandles || htfCandles.length < 5) {
-          // CCIP-2026-0513F-M5-PRIMARY-HIERARCHY: H1 is background context only â€”
+          // CCIP-2026-0513F-M5-PRIMARY-HIERARCHY: H1 is background context only —
           // never authority over an active M5 leg. Missing H1 data is a soft
           // advisory, NOT an execution gate. Alpha proceeds on M5 + M15.
           console.warn(`[Alpha Coordinator] H1 background context unavailable for ${styleName} (non-blocking under 0513F). Found ${htfCandles?.length ?? 0} candles.`);
           htfCandlePrompt = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${htfConfig.label} CANDLES (${marketContext.symbol})
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-${htfConfig.label} candles unavailable. Data unavailable â€” non-blocking.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${htfConfig.label} candles unavailable. Data unavailable — non-blocking.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
         } else {
         const recentHtf = htfCandles.slice(0, htfConfig.candleCount).reverse();
@@ -2183,7 +2183,7 @@ ${htfConfig.label} candles unavailable. Data unavailable â€” non-blocking.
 
         const lastHtfCandle = recentHtf[recentHtf.length - 1];
         const prevHtfCandle = recentHtf.length >= 2 ? recentHtf[recentHtf.length - 2] : lastHtfCandle;
-        // CCIP-2026-0513K-COORDINATOR-PROMPT-SEALING: symmetric Â±1/0/-1 code.
+        // CCIP-2026-0513K-COORDINATOR-PROMPT-SEALING: symmetric ±1/0/-1 code.
         const htfCloseVsPrevCode = lastHtfCandle.close > prevHtfCandle.close ? 1 : lastHtfCandle.close < prevHtfCandle.close ? -1 : 0;
 
         let htfConsecutive = 1;
@@ -2194,7 +2194,7 @@ ${htfConfig.label} candles unavailable. Data unavailable â€” non-blocking.
           else break;
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         // HTF STRUCTURAL EVIDENCE COMPUTATION (CCIP 2026-03-03, Alpha Authority)
         //
         // GOVERNANCE: Alpha is the sole trading decision authority (coordinator-alpha.ts
@@ -2209,7 +2209,7 @@ ${htfConfig.label} candles unavailable. Data unavailable â€” non-blocking.
         // The deterministic engines compute the facts. Alpha reasons about them.
         //
         // SSOT: This module owns HTF candle computation. Alpha owns the decision.
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         const htfBOSBull = recentHtf.length >= 2 && lastHtfCandle.close > recentHtf[recentHtf.length - 2].high;
         const htfBOSBear = recentHtf.length >= 2 && lastHtfCandle.close < recentHtf[recentHtf.length - 2].low;
         const htfSweepWickBull = recentHtf.slice(-2).some(c => {
@@ -2230,10 +2230,10 @@ ${htfConfig.label} candles unavailable. Data unavailable â€” non-blocking.
 
         htfCandlePrompt = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${htfConfig.label} CANDLES (${marketContext.symbol})
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-FORMAT (columnar, oldestâ†’newest): i|dir|O|H|L|C|body_p|upW_p|loW_p
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FORMAT (columnar, oldest→newest): i|dir|O|H|L|C|body_p|upW_p|loW_p
 
 i|dir|O|H|L|C|body_p|upW_p|loW_p
 ${htfLines.join('\n')}
@@ -2248,7 +2248,7 @@ ${htfConfig.label} RAW READINGS (last ${htfConfig.candleCount} candles):
 - engulfed_prior_low=${htfBOSBear}
 - prominent_lower_wick=${htfSweepWickBull}
 - prominent_upper_wick=${htfSweepWickBear}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
         console.log(`[Alpha Coordinator] ${htfConfig.label} Direction TF: ${recentHtf.length} candles, close_vs_prev=${htfCloseVsPrevCode}, range ${htfRangePips.toFixed(1)} pips`);
         }
@@ -2256,33 +2256,33 @@ ${htfConfig.label} RAW READINGS (last ${htfConfig.candleCount} candles):
         console.warn(`[Alpha Coordinator] H1 background context fetch failed for ${styleName} (non-blocking under 0513F):`, error instanceof Error ? error.message : 'Unknown');
         htfCandlePrompt = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${htfConfig.label} CANDLES (${marketContext.symbol})
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-${htfConfig.label} candle fetch failed. Data unavailable â€” non-blocking.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${htfConfig.label} candle fetch failed. Data unavailable — non-blocking.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
       }
       }
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // CCIP-2026-0427E-STYLE-CONSOLIDATION: H4 background block (INTRADAY-only) removed.
     const h4BackgroundPrompt = '';
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // CCIP-2026-0511E: m5SubConfirmationPrompt deleted. Its 10-candle M5 fetch
     // duplicated primaryTfCandlePrompt's 30-candle M5 window. BOS and sweep-wick
     // evidence is now computed inline in primaryTfCandlePrompt from the same
     // 30-candle window (primaryBOSBull/Bear, primarySweepWickBull/Bear). Zero
-    // information loss â€” Alpha sees a wider M5 view with identical structural flags.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // information loss — Alpha sees a wider M5 view with identical structural flags.
+    // ═══════════════════════════════════════════════════════════════════
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // M15 DIRECTION CANDLES â€” CCIP-2026-0427E-STYLE-CONSOLIDATION
+    // ═══════════════════════════════════════════════════════════════════
+    // M15 DIRECTION CANDLES — CCIP-2026-0427E-STYLE-CONSOLIDATION
     // Single-style platform: MICRO_INTRADAY = M5 (entry) + M15 (direction) + H1 (control).
     // Non-blocking advisory.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     {
       try {
         const mds = MarketDataService.getInstance();
@@ -2300,14 +2300,14 @@ ${htfConfig.label} candle fetch failed. Data unavailable â€” non-blocking.
             const lowerWick = (Math.min(c.open, c.close) - c.low) / pipInfo.pipValue;
             const totalRange = (c.high - c.low) / pipInfo.pipValue;
             const bodyRatio = totalRange > 0 ? Math.round((bodyPips / totalRange) * 100) : 0;
-            // CCIP-2026-0513M-SEALED-COORDINATOR: symmetric Â±1/0/-1 wick-bias code.
+            // CCIP-2026-0513M-SEALED-COORDINATOR: symmetric ±1/0/-1 wick-bias code.
             const wbCode = upperWick > lowerWick * 1.5 ? 1 : lowerWick > upperWick * 1.5 ? -1 : 0;
             return `${i + 1}|${dir}|${c.open.toFixed(pipInfo.decimalPlaces)}|${c.high.toFixed(pipInfo.decimalPlaces)}|${c.low.toFixed(pipInfo.decimalPlaces)}|${c.close.toFixed(pipInfo.decimalPlaces)}|${bodyPips.toFixed(1)}|${upperWick.toFixed(1)}|${lowerWick.toFixed(1)}|${bodyRatio}|${wbCode}`;
           });
 
           const lastM15Dir = recentM15Dir[recentM15Dir.length - 1];
           const prevM15Dir = recentM15Dir.length >= 2 ? recentM15Dir[recentM15Dir.length - 2] : lastM15Dir;
-          // CCIP-2026-0513K-COORDINATOR-PROMPT-SEALING: symmetric Â±1/0/-1 code.
+          // CCIP-2026-0513K-COORDINATOR-PROMPT-SEALING: symmetric ±1/0/-1 code.
           const m15CloseVsPrevCode = lastM15Dir.close > prevM15Dir.close ? 1 : lastM15Dir.close < prevM15Dir.close ? -1 : 0;
           const lastM15DirBody = Math.abs(lastM15Dir.close - lastM15Dir.open) / pipInfo.pipValue;
           const lastM15DirUpperWick = (lastM15Dir.high - Math.max(lastM15Dir.open, lastM15Dir.close)) / pipInfo.pipValue;
@@ -2339,14 +2339,14 @@ ${htfConfig.label} candle fetch failed. Data unavailable â€” non-blocking.
             return body > 0 && wick / body >= 1.5;
           });
 
-          // CCIP-2026-0512B-MTF-LAYER-CONTRACT: raw data only â€” no narrative framing,
+          // CCIP-2026-0512B-MTF-LAYER-CONTRACT: raw data only — no narrative framing,
           // no verdict labels, no directional teachings.
           m15DirectionPromptMicro = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 M15 CANDLES (${marketContext.symbol})
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-FORMAT (columnar, oldestâ†’newest): i|dir|O|H|L|C|body_p|upW_p|loW_p|ratio|wb  â€” ratio=body% of range, wb=+1 upper / -1 lower / 0 balanced.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FORMAT (columnar, oldest→newest): i|dir|O|H|L|C|body_p|upW_p|loW_p|ratio|wb  — ratio=body% of range, wb=+1 upper / -1 lower / 0 balanced.
 
 i|dir|O|H|L|C|body_p|upW_p|loW_p|ratio|wb
 ${m15DirLines.join('\n')}
@@ -2361,75 +2361,75 @@ M15 RAW READINGS (last ${recentM15Dir.length} candles):
 - engulfed_prior_low=${m15DirBOSBear}
 - prominent_lower_wick=${m15DirSweepWickBull}
 - prominent_upper_wick=${m15DirSweepWickBear}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
           console.log(`[Alpha Coordinator] M15 Direction (MICRO_INTRADAY): ${recentM15Dir.length} candles, close_vs_prev=${m15CloseVsPrevCode}, BOS_BULL=${m15DirBOSBull} BOS_BEAR=${m15DirBOSBear}, High=${m15SwingHighMicro.toFixed(pipInfo.decimalPlaces)} Low=${m15SwingLowMicro.toFixed(pipInfo.decimalPlaces)}`);
         } else {
           m15DirectionPromptMicro = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-M15 CANDLES (${marketContext.symbol}) â€” DATA UNAVAILABLE
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-M15 candles unavailable (${m15DirCandles?.length ?? 0} found, need â‰¥5). Data unavailable â€” non-blocking.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+M15 CANDLES (${marketContext.symbol}) — DATA UNAVAILABLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+M15 candles unavailable (${m15DirCandles?.length ?? 0} found, need ≥5). Data unavailable — non-blocking.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
           console.warn(`[Alpha Coordinator] M15 direction data insufficient for MICRO_INTRADAY (${m15DirCandles?.length ?? 0} candles)`);
         }
       } catch (error) {
         m15DirectionPromptMicro = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-M15 CANDLES (${marketContext.symbol}) â€” FETCH ERROR
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-M15 candle fetch failed. Data unavailable â€” non-blocking.
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+M15 CANDLES (${marketContext.symbol}) — FETCH ERROR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+M15 candle fetch failed. Data unavailable — non-blocking.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
         console.warn('[Alpha Coordinator] M15 direction fetch failed for MICRO_INTRADAY (non-blocking):', error instanceof Error ? error.message : 'Unknown');
       }
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // M15 SUB-CONFIRMATION (INTRADAY ONLY â€” precision entry layer)
+    // ═══════════════════════════════════════════════════════════════════
+    // M15 SUB-CONFIRMATION (INTRADAY ONLY — precision entry layer)
     // Mirrors the M5 sub-confirmation pattern for MICRO_INTRADAY.
-    // INTRADAY: H1 is the primary TF. M15 is the precision entry layer â€”
+    // INTRADAY: H1 is the primary TF. M15 is the precision entry layer —
     // it defines WHEN to pull the trigger on an H1-level setup.
     // Missing M15 data is NON-BLOCKING (advisory, not a gate).
     // Alpha retains full decision authority. If data is unavailable,
     // Alpha is informed and must use wait_pullback until M15 confirms.
     // SSOT: MarketDataService is the single authority for candle data
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // CCIP-2026-0427E-STYLE-CONSOLIDATION: INTRADAY M15 sub-confirmation block removed â€”
+    // ═══════════════════════════════════════════════════════════════════
+    // CCIP-2026-0427E-STYLE-CONSOLIDATION: INTRADAY M15 sub-confirmation block removed —
     // single-style platform (MICRO_INTRADAY) does not run an INTRADAY branch.
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // M15 STRUCTURAL REFERENCE (SCALP ONLY â€” advisory, non-blocking)
-    // CCIP-2026-02-19: SCALP trades play out over 15-60 minutes â€” the M15
+    // ═══════════════════════════════════════════════════════════════════
+    // M15 STRUCTURAL REFERENCE (SCALP ONLY — advisory, non-blocking)
+    // CCIP-2026-02-19: SCALP trades play out over 15-60 minutes — the M15
     // timeframe governs where price stalls or reverses within that window.
     // Alpha must know M15 trend and nearest S/R to place scalp TPs correctly.
     // This is NOT a controlling TF gate (no MTF_DATA_MISSING block).
     // Missing M15 data is non-blocking. Present data is advisory context.
     // SSOT: MarketDataService is the single authority for candle data
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // CCIP-2026-0427E-STYLE-CONSOLIDATION: SCALP M15 structural reference removed â€”
+    // ═══════════════════════════════════════════════════════════════════
+    // CCIP-2026-0427E-STYLE-CONSOLIDATION: SCALP M15 structural reference removed —
     // single-style platform (MICRO_INTRADAY) does not run a SCALP branch.
     const m15ReferencePrompt = '';
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // H1 CAMPAIGN CONTEXT (SCALP ONLY â€” advisory, non-blocking)
+    // ═══════════════════════════════════════════════════════════════════
+    // H1 CAMPAIGN CONTEXT (SCALP ONLY — advisory, non-blocking)
     // CCIP 2026-03: SCALP trades play out within the M15 swing, but that
     // swing exists inside an H1 campaign. Alpha needs to know whether the
     // H1 bias supports or opposes the M5 scalp direction, and where the
     // H1 EMA stack and swing structure sit relative to current price.
     //
-    // This is advisory â€” NOT a controlling timeframe gate. Missing H1 data
+    // This is advisory — NOT a controlling timeframe gate. Missing H1 data
     // does not block a scalp. Present data enriches Alpha's Q1 reasoning.
     // SSOT: MarketDataService is the single authority for candle data
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // CCIP-2026-0427E-STYLE-CONSOLIDATION: SCALP H1 campaign context removed â€”
+    // ═══════════════════════════════════════════════════════════════════
+    // CCIP-2026-0427E-STYLE-CONSOLIDATION: SCALP H1 campaign context removed —
     // single-style platform (MICRO_INTRADAY) does not run a SCALP branch.
     const h1CampaignPrompt = '';
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // D1 PREVIOUS DAY CONTEXT (ALL STYLES)
     // CCIP 2026-02-19: Previous day high/low are institutional reference
     // levels. All styles must account for PDH/PDL as liquidity magnets.
@@ -2439,7 +2439,7 @@ M15 candle fetch failed. Data unavailable â€” non-blocking.
     // MICRO_INTRADAY/INTRADAY framing: Full structural authority reference.
     //
     // SSOT: MarketDataService is the single authority for candle data
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     let d1ContextPrompt = '';
     try {
       const mds = MarketDataService.getInstance();
@@ -2465,12 +2465,12 @@ M15 candle fetch failed. Data unavailable â€” non-blocking.
         const distToPDH = Math.abs(currentPrice - prevDayHigh) / pipInfo.pipValue;
         const distToPDL = Math.abs(currentPrice - prevDayLow) / pipInfo.pipValue;
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         // CCIP-2026-0511E: PWH/PWL (W1 fetch) deleted. Weekly levels rarely
         // fired within 10-pip relevance window for MICRO_INTRADAY entries;
         // PDH/PDL + round numbers provide sufficient institutional reference.
         // Saves ~150 tokens/call + one MarketDataService round-trip.
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         // ROUND NUMBERS: Compute nearest round price levels for TP path audit.
         // For FX pairs: major round = 00-pip (X.XX00), minor round = 50-pip (X.XX50).
         // For indices/metals: nearest 100 and 50 levels.
@@ -2514,7 +2514,7 @@ M15 candle fetch failed. Data unavailable â€” non-blocking.
         const nearPDL = distToPDL < prevDayRange * 0.05;
 
         // CCIP-2026-0512B-MTF-LAYER-CONTRACT: Build raw D1 columnar table
-        // (oldestâ†’newest), symmetric with H1 and M15 layers. Alpha reads raw
+        // (oldest→newest), symmetric with H1 and M15 layers. Alpha reads raw
         // OHLC + wick structure himself without verdict narratives.
         const d1AscCandles = [...d1Candles].reverse();
         const d1Lines: string[] = [];
@@ -2530,10 +2530,10 @@ M15 candle fetch failed. Data unavailable â€” non-blocking.
 
         d1ContextPrompt = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 D1 CANDLES (${marketContext.symbol})
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-FORMAT (columnar, oldestâ†’newest): i|dir|O|H|L|C|body_p|upW_p|loW_p
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FORMAT (columnar, oldest→newest): i|dir|O|H|L|C|body_p|upW_p|loW_p
 
 i|dir|O|H|L|C|body_p|upW_p|loW_p
 ${d1Lines.join('\n')}
@@ -2552,7 +2552,7 @@ D1 RAW READINGS:
 - near_PDH=${nearPDH}
 - near_PDL=${nearPDL}
 ${roundNumbersBlock}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
         console.log(`[Alpha Coordinator] D1 raw readings: PDH=${prevDayHigh.toFixed(pipInfo.decimalPlaces)} PDL=${prevDayLow.toFixed(pipInfo.decimalPlaces)} range=${prevDayRange.toFixed(1)}p pos=${pricePositionInPDRange}%`);
       }
@@ -2560,28 +2560,28 @@ ${roundNumbersBlock}
       console.warn('[Alpha Coordinator] D1 context unavailable (non-blocking):', error instanceof Error ? error.message : 'Unknown');
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // M1 PRICE ACTION CONTEXT (MICRO_INTRADAY + INTRADAY ONLY)
-    // M1 TIMING DATA â€” ALL STYLES (non-blocking)
+    // M1 TIMING DATA — ALL STYLES (non-blocking)
     // SCALP:          M1 is the precision entry timing layer. M5 is primary (structure + TP).
     //                 M1 shows Alpha exactly WHERE on the M5 leg to pull the trigger.
     //                 20 M1 candles = 20 minutes of sub-M5 price action.
     // MICRO_INTRADAY: M1 is timing refinement. M5 is primary.
     // INTRADAY:       M1 is timing refinement. M15 is primary.
     // SSOT: MarketDataService is the single authority for candle data.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════════════════════
     // CCIP-2026-0511E: m1MicroContextPrompt deleted. M1 data duplicated
     // primary M5 timing signal; pulled ~400 tokens/call with no brain lift.
     // Alpha's M5 primary window (30 candles) already provides sufficient
     // timing refinement via primaryBOSBull/Bear + primarySweepWickBull/Bear.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // IM SIGNAL CONTEXT: Pre-computed per-symbol intelligence from the
     // session_intelligence_data table. Applies to ALL trade styles.
-    // Advisory only â€” Alpha retains full decision authority.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // Advisory only — Alpha retains full decision authority.
+    // ═══════════════════════════════════════════════════════════════════
     // CCIP-2026-0513J SEALED-PROMPT DOCTRINE: IM signal emitted as RAW numerics only.
     // No "Directional Bias: SELL" verdict text. Alpha receives the raw pair score and
     // a symmetric +1/0/-1 direction code; he reasons about its meaning himself.
@@ -2604,17 +2604,17 @@ INTELLIGENCE_MONITOR_RAW (${marketContext.symbol}): dir_code:${dirCode} pair_sco
       }
     }
 
-    // CCIP-2026-0427E-STYLE-CONSOLIDATION: SCALP intelligence prompt removed â€”
+    // CCIP-2026-0427E-STYLE-CONSOLIDATION: SCALP intelligence prompt removed —
     // single-style platform (MICRO_INTRADAY) does not run a SCALP branch.
     const scalpIntelligencePrompt = '';
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-    // ATR FIELD LEGEND â€” Transparency block for Alpha
+    // ═══════════════════════════════════════════════════════════════════
+    // ATR FIELD LEGEND — Transparency block for Alpha
     // Alpha uses ATR-based move stage diagnosis and SL sizing throughout.
     // This block makes the ATR field mapping explicit so Alpha knows
     // WHICH timeframe's ATR is being referenced in each calculation.
     // SSOT: styleAtrMap (line ~994) is the authoritative field mapping.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     const pipInfoForLegend = getCurrencyPipInfo(marketContext.symbol);
     const atr20Value = extractATRValue(marketContext.atr20 as unknown as number | import('../types/atr').ATRValue | undefined);
     const atrValue = extractATRValue(marketContext.atr);
@@ -2624,57 +2624,57 @@ INTELLIGENCE_MONITOR_RAW (${marketContext.symbol}): dir_code:${dirCode} pair_sco
     const atr100Pips = atr100Value > 0 ? (atr100Value / pipInfoForLegend.pipValue).toFixed(1) : 'N/A';
     const activeAtrPips = atrForStopLoss > 0 ? (atrForStopLoss / pipInfoForLegend.pipValue).toFixed(1) : 'N/A';
 
-    // CCIP-2026-0427E-STYLE-CONSOLIDATION: ATR legend simplified â€” single-style platform (MICRO_INTRADAY).
+    // CCIP-2026-0427E-STYLE-CONSOLIDATION: ATR legend simplified — single-style platform (MICRO_INTRADAY).
     void atr20Pips;
     void atr100Pips;
     const atrLegendPrompt = `
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-MARKET DATA LEGEND â€” ATR FIELD REFERENCE (${marketContext.symbol})
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MARKET DATA LEGEND — ATR FIELD REFERENCE (${marketContext.symbol})
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 When you reference "ATR" in move stage diagnosis, structural space requirements, and SL sizing, you are referring to the ACTIVE ATR (M5-based, 14-period).
 
-  marketContext.atr = MICRO_INTRADAY ATR (14-period, M5-based) â€” current: ${atrPips} pips
+  marketContext.atr = MICRO_INTRADAY ATR (14-period, M5-based) — current: ${atrPips} pips
 
-ACTIVE ATR for this session (MICRO_INTRADAY): ${activeAtrPips} pips â€” this is your baseline ATR (using ${preferredAtrField} field)
+ACTIVE ATR for this session (MICRO_INTRADAY): ${activeAtrPips} pips — this is your baseline ATR (using ${preferredAtrField} field)
 
 MOVE_PHASE_THRESHOLDS_PIPS (for move stage calculations from swing origin):
   phase_0_max=${atrForStopLoss > 0 ? ((atrForStopLoss * 0.75) / pipInfoForLegend.pipValue).toFixed(1) : 'N/A'}
   phase_1_max=${atrForStopLoss > 0 ? ((atrForStopLoss * 1.5) / pipInfoForLegend.pipValue).toFixed(1) : 'N/A'}
   active_atr_pips=${activeAtrPips}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 `;
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // CCIP-2026-03-16A: REASONING ORDER GOVERNANCE
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // The prompt is assembled in a deliberate cognitive sequence:
     //
-    // LAYER 1 â€” IDENTITY & FRAMEWORK: Who Alpha is and how to decide.
+    // LAYER 1 — IDENTITY & FRAMEWORK: Who Alpha is and how to decide.
     //   styleIdentityPrompt, atrLegendPrompt, PROFESSIONAL REASONING CONTRACT
     //
-    // LAYER 2 â€” MACRO INTELLIGENCE: Market state BEFORE raw candles.
+    // LAYER 2 — MACRO INTELLIGENCE: Market state BEFORE raw candles.
     //   Market Intelligence Briefing (Omega votes), advisory context,
     //   daily narrative, micro-regime, liquidity intent, pattern intelligence,
     //   conflict context, risk context, advanced patterns.
     //   Rationale: Alpha must form the macro context BEFORE interpreting
-    //   individual candles â€” this mirrors how professional analysts work
-    //   (top-down: macro â†’ structure â†’ entry).
+    //   individual candles — this mirrors how professional analysts work
+    //   (top-down: macro → structure → entry).
     //
-    // LAYER 3 â€” Q7 CONFLUENCE SCORING RUBRIC: Scoring instructions BEFORE
+    // LAYER 3 — Q7 CONFLUENCE SCORING RUBRIC: Scoring instructions BEFORE
     //   the evidence that must be scored. Alpha knows what to look for before
     //   reading the data, not after.
     //
-    // LAYER 4 â€” RAW CANDLE EVIDENCE: Candle data interpreted through the
+    // LAYER 4 — RAW CANDLE EVIDENCE: Candle data interpreted through the
     //   macro lens and Q7 rubric already established above.
     //   Includes SL directive immediately after candle data (SL placement
     //   requires structural context, not pre-knowledge of the anchor).
     //
-    // LAYER 5 â€” OUTPUT SYNTHESIS GATE: Explicit reconciliation step
+    // LAYER 5 — OUTPUT SYNTHESIS GATE: Explicit reconciliation step
     //   BEFORE the JSON schema forces early commitment. Alpha must
     //   resolve contradictions before producing output.
     //
-    // LAYER 6 â€” OUTPUT SCHEMA: JSON template.
+    // LAYER 6 — OUTPUT SCHEMA: JSON template.
     //
     // SSOT: This ordering is the ONLY authoritative reasoning sequence.
     //       Any change to this order is a CCIP governance event.
@@ -2684,20 +2684,20 @@ MOVE_PHASE_THRESHOLDS_PIPS (for move stage calculations from swing origin):
     //   The prompt was ~18,000 tokens causing LLM latency to exceed the 45s abort
     //   window under infrastructure load. This compression targets ~8,000-10,000 tokens.
     //   Changes made (SSOT-compliant, zero performance degradation):
-    //   1. REMOVED duplicate Layer 3 Q7 rubric from user prompt â€” already in system prompt
+    //   1. REMOVED duplicate Layer 3 Q7 rubric from user prompt — already in system prompt
     //      (getAlphaSystemPromptForStyle in alpha-identity.ts). Zero data loss.
-    //   2. REMOVED duplicate output schema from user prompt â€” already in system prompt.
+    //   2. REMOVED duplicate output schema from user prompt — already in system prompt.
     //      User prompt now contains a single-line schema reference only.
-    //   3. REMOVED ratio:% and wick_bias: from all 7 candle line builders â€” these are
+    //   3. REMOVED ratio:% and wick_bias: from all 7 candle line builders — these are
     //      derivable by Alpha from the OHLC and body/wicks values already present.
     //      Candle counts are UNCHANGED (SCALP=15 M5 + 20 M1, etc.).
     //   4. COMPRESSED Market Intelligence Briefing from ~12 verbose multi-line sections
     //      to ~7 compact single-line sections. All data fields preserved.
     //   The system prompt (cached by OpenAI) holds all static instructional content.
     //   The user prompt holds only dynamic per-symbol market data.
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
 
-    // CCIP-2026-0318A-ADVISORY: Opportunity-Seeker Mandate â€” replaces CCIP-2026-0317A "capital
+    // CCIP-2026-0318A-ADVISORY: Opportunity-Seeker Mandate — replaces CCIP-2026-0317A "capital
     // preservation" philosophy. Alpha's standard is finding and executing the best available
     // opportunity every scan cycle. An ACCEPTABLE setup with structural basis and correct RR
     // is a valid trade. NOT executing on a valid setup is a scan failure.
@@ -2707,7 +2707,7 @@ MOVE_PHASE_THRESHOLDS_PIPS (for move stage calculations from swing origin):
 
     // CCIP-2026-0330-PAIR-PERSONALITY: Instrument awareness injection (LAYER 1).
     // Placed before macro intelligence so Alpha reads the pair's behavioral character
-    // before interpreting any candle data. This is not a rule or gate â€” it is the
+    // before interpreting any candle data. This is not a rule or gate — it is the
     // professional trader's internalized knowledge of the instrument they are analyzing.
     // SSOT: src/config/pair-personalities.ts
     const pairPersonalityContext = getPairPersonalityContext(marketContext.symbol, tradeStyle);
@@ -2717,24 +2717,24 @@ ${pairPersonalityContext}
 ${cachedThesisPrompt}
 ${atrLegendPrompt}
 SCAN CONTEXT
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${streakContextLine}
 
-SCHEMA NOTE â€” "confidence" is an integer 1-99 representing your genuine probability estimate that this trade wins. Output a DIFFERENT number for each trade based on your actual conviction. This same number goes in trade_geometry.probability.
-SCHEMA NOTE â€” "win_probability" is an integer 1-99: your honest estimate that this exact trade reaches TP before SL. It is required on every response, including setups you would not take; it is never 0 or a placeholder.
+SCHEMA NOTE — "confidence" is an integer 1-99 representing your genuine probability estimate that this trade wins. Output a DIFFERENT number for each trade based on your actual conviction. This same number goes in trade_geometry.probability.
+SCHEMA NOTE — "win_probability" is an integer 1-99: your honest estimate that this exact trade reaches TP before SL. It is required on every response, including setups you would not take; it is never 0 or a placeholder.
 
 HARD BLOCK CONDITIONS (the only conditions that produce NO_TRADE automatically):
 ${ALPHA_IDENTITY.LEGITIMATE_BLOCK_CONDITIONS.map(c => `- ${c}`).join('\n')}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-LAYER 2 â€” MACRO INTELLIGENCE (Read before candles)
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LAYER 2 — MACRO INTELLIGENCE (Read before candles)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 MARKET INTELLIGENCE BRIEFING:
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${briefing.briefingText}
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ${conflictContext}${regimeLocationConflictAdvisory}${advisoryContext}${riskContext}${dailyNarrativeContext}${microRegimeContext}${liquidityIntentContext}${momentumTrajectoryContext}${patternContext}${intelligenceContext}${imSignalContext}${goalContextText}${liquidityContext}${constraintsText}
 
@@ -2743,9 +2743,9 @@ EXECUTION ANCHORS:
 - vol_ratio_atr20_atr100=${volatilityRegime.ratio.toFixed(2)}
 - min_sl_pips=${getMinSlDistancePips(marketContext.symbol).toFixed(1)}
 
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
-LAYER 4 â€” RAW CANDLE EVIDENCE (Interpret through macro lens above)
-â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LAYER 4 — RAW CANDLE EVIDENCE (Interpret through macro lens above)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${m5ContextPrompt}
 ${primaryTfCandlePrompt}
 ${htfCandlePrompt}
@@ -2768,9 +2768,9 @@ SL distance < minimum = hard-blocked. TP distance < SL distance = geometry inval
 
 ${entryModePromptSection}
 
-My answer_sheet is an audit trail. I fill every field honestly â€” what I see informs my confidence. My action and trade_confidence are always my own judgment.
+My answer_sheet is an audit trail. I fill every field honestly — what I see informs my confidence. My action and trade_confidence are always my own judgment.
 
-Return PURE JSON only â€” all required fields from the schema in my system prompt must be present.`;
+Return PURE JSON only — all required fields from the schema in my system prompt must be present.`;
 
     // Emit final progress thought before LLM call (this is the 6.3s phase)
     if (sessionId && userId) {
@@ -2779,19 +2779,19 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       });
     }
 
-    // CCIP-2026-0511H â€” SINGLE-PASS DUAL-REASONING ARBITER.
+    // CCIP-2026-0511H — SINGLE-PASS DUAL-REASONING ARBITER.
     //
     // Replaces CCIP-2026-0510A (dual-advocate, 3 LLM calls per symbol) with a
     // single-pass arbiter that internally reasons both BUY and SELL cases before
     // committing to a direction. The reasoning obligations live in alpha-identity.ts
     // and are enforced structurally by the schema (buy_case_reasoning,
     // sell_case_reasoning, case_comparison, winning_direction, why_losing_case_rejected).
-    // Alpha still audits both sides â€” the audit is now inside his own head, not
+    // Alpha still audits both sides — the audit is now inside his own head, not
     // distributed across two gpt-4o-mini calls.
     //
     // Why this is reasoning-preserving (and not a constraint removal):
     //   - Alpha's own prompt mandates the internal dual audit.
-    //   - The schema REQUIRES the five dual-reasoning fields â€” missing any of them
+    //   - The schema REQUIRES the five dual-reasoning fields — missing any of them
     //     is a transport-layer rejection.
     //   - trade_geometry / contradicting_evidence / thesis_survival_argument /
     //     conviction_after_challenge remain mandatory answer_sheet keys.
@@ -2804,7 +2804,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
     //
     // Why wall-clock drops ~2/3:
     //   - 3 LLM calls per symbol -> 1 LLM call per symbol.
-    //   - At 2-wide concurrency, 9 symbols = 5 waves Ã— ~22s = ~110s total,
+    //   - At 2-wide concurrency, 9 symbols = 5 waves × ~22s = ~110s total,
     //     comfortably within the council timeout.
     const buildAlphaMessages = () => {
       return [
@@ -2828,22 +2828,22 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // reasoning that Alpha's identity demands.
       //
       // COST AWARENESS (SSOT: llm-token-tracker.ts PRICING):
-      // gpt-4o-mini: $0.15/1M input, $0.60/1M output â†’ ~$0.0036/scan at 21k avg input tokens
-      // gpt-4o:      $2.50/1M input, $10.00/1M output â†’ ~$0.055/scan at 21k avg input tokens
+      // gpt-4o-mini: $0.15/1M input, $0.60/1M output → ~$0.0036/scan at 21k avg input tokens
+      // gpt-4o:      $2.50/1M input, $10.00/1M output → ~$0.055/scan at 21k avg input tokens
       // Prompt compression target (CCIP-2026-0317A): reduce input to ~10k-12k tokens via
       // the professional reasoning contract rewrite, bringing effective cost to ~$0.03/scan.
       //
-      // TOKEN BUDGET â€” CCIP-2026-0502A (replaces CCIP-2026-0406B):
+      // TOKEN BUDGET — CCIP-2026-0502A (replaces CCIP-2026-0406B):
       // CCIP-2026-0406B set max_tokens=2000 after raising from 1500 to accommodate
       // post-upgrade reasoning depth. Stages 11-16 (CCIP-2026-0501D/E/F) injected new
       // prompt blocks (Dynamic Tier Targets, Winning-Pattern Signals, Repeated-Drift
       // Escalation, Auto-Tuned Watchers, Pair-Personality Drift) that expanded both the
       // prompt surface and Alpha's required reasoning output. Production evidence
       // (2026-05-02): XAUUSD/MICRO_INTRADAY hit finish_reason=length at 2000, truncating
-      // stopLoss/takeProfit (last fields in JSON schema). Raise max_tokens 2000 â†’ 3000.
+      // stopLoss/takeProfit (last fields in JSON schema). Raise max_tokens 2000 → 3000.
       //
       // INVARIANT: If finish_reason === 'length' fires, TOKEN_BUDGET_EXCEEDED surfaces.
-      //   Raise max_tokens if that fires â€” production data justifies current ceiling.
+      //   Raise max_tokens if that fires — production data justifies current ceiling.
       // CCIP-2026-0510L: Pinned to gpt-4o-2024-08-06 because OpenAI Structured
       // Outputs (response_format.json_schema.strict=true) requires this dated
       // alias or newer. The plain 'gpt-4o' alias can resolve to an older model
@@ -2862,7 +2862,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       symbol: marketContext.symbol,
       // CCIP-2026-0510L: Bind Alpha's output shape at the transport layer.
       // OpenAI will refuse responses missing any of the 10 mandatory audit
-      // keys â€” this is Alpha's I/O contract made structural, not a new gate.
+      // keys — this is Alpha's I/O contract made structural, not a new gate.
       // SSOT: src/config/alpha-output-schema.ts.
       response_format: ALPHA_RESPONSE_FORMAT
     };
@@ -2872,7 +2872,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       let response = await openAIClient.chat(buildAlphaMessages(), alphaCallOptions);
 
       // MODEL-SWITCH-2026-11-29: silent shadow comparison (gpt-6.1-terra). Fire-and-forget,
-      // logged only â€” never awaited, never used for the decision, trades or notifications.
+      // logged only — never awaited, never used for the decision, trades or notifications.
       try {
         fireAlphaShadowComparison({
           symbol: marketContext.symbol,
@@ -2891,10 +2891,10 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         // Shadow must never affect Alpha.
       }
 
-      // CCIP-TIMEOUT-FIX-2026-03-12: Token usage logging is audit-only â€” converted to
+      // CCIP-TIMEOUT-FIX-2026-03-12: Token usage logging is audit-only — converted to
       // fire-and-forget. A slow Supabase INSERT here should never block trade decision
       // delivery. The OpenAI call already returned; any post-LLM latency is pure overhead.
-      // CCIP-2026-0317A: model updated to gpt-4o â€” logging must match SSOT in llm-token-tracker.ts
+      // CCIP-2026-0317A: model updated to gpt-4o — logging must match SSOT in llm-token-tracker.ts
       llmTokenTracker.logUsage({
         brainName: 'Alpha',
         model: ALPHA_MODEL,
@@ -2948,7 +2948,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         //
         // NEW GATE (two independent triggers):
         //   1. Token floor: completion_tokens < 600 AND action === NO_TRADE
-        //      (same as before â€” abbreviated NO_TRADE is always degenerate)
+        //      (same as before — abbreviated NO_TRADE is always degenerate)
         //   2. Incomplete finish: finish_reason !== 'stop' AND finish_reason !== 'length'
         //      (finish_reason=null or unknown means the response was aborted mid-stream)
         //      Note: finish_reason='length' is handled separately by the TOKEN_BUDGET_EXCEEDED gate below.
@@ -2968,7 +2968,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         // misclassifying good Alpha judgment as infrastructure failure.
         //
         // NEW APPROACH: For NO_TRADE, validate by content (does it have substance?).
-        //   - Genuine NO_TRADE: has no_trade_statement â‰¥50 chars OR reasoning â‰¥60 chars OR directional_lean present
+        //   - Genuine NO_TRADE: has no_trade_statement ≥50 chars OR reasoning ≥60 chars OR directional_lean present
         //   - Degenerate NO_TRADE: < 200 tokens AND fails all content checks (empty stub)
         // For BUY/SELL: keep 600-token floor (abbreviated BUY/SELL is still always degenerate)
         let isShortNoTrade = false;
@@ -2984,7 +2984,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           const looksGenuine = hasSubstantiveStatement || hasSubstantiveReasoning || hasLean;
           isShortNoTrade = completionTokens < 200 && !looksGenuine;
           if (!isShortNoTrade && completionTokens < 600) {
-            console.log(`[Alpha Raw Response] CCIP-DEGENERATE v3: NO_TRADE for ${marketContext.symbol} has ${completionTokens} tokens â€” content-based validation PASSED (genuine). Skipping retry.`);
+            console.log(`[Alpha Raw Response] CCIP-DEGENERATE v3: NO_TRADE for ${marketContext.symbol} has ${completionTokens} tokens — content-based validation PASSED (genuine). Skipping retry.`);
           }
         } else if (!isNoTradeResponse && typeof completionTokens === 'number') {
           isShortNoTrade = completionTokens < 600;
@@ -3050,7 +3050,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
                 reasoning: `SCAN_FAILURE: Alpha returned abbreviated reasoning on both the initial scan and the retry for ${marketContext.symbol}. ` +
                   `Initial: ${completionTokens} tokens, finish_reason=${initialFinishReason}. ` +
                   `Retry: ${retryCompletionTokens} tokens, finish_reason=${retryFinishReason}. ` +
-                  `This is an infrastructure failure â€” the LLM is not performing genuine analysis. ` +
+                  `This is an infrastructure failure — the LLM is not performing genuine analysis. ` +
                   `This is NOT a market decision. The scan should be retried on the next cycle.`,
                 omega_summary: '',
                 risk_pct: 0,
@@ -3062,10 +3062,10 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           }
         }
       } catch {
-        // Non-fatal â€” raw log instrumentation must never block decision flow
+        // Non-fatal — raw log instrumentation must never block decision flow
       }
 
-      // CCIP (2026-03-06): Detect response truncation â€” if finish_reason is 'length',
+      // CCIP (2026-03-06): Detect response truncation — if finish_reason is 'length',
       // the LLM was cut off before completing its JSON. stopLoss and takeProfit appear
       // at the END of the response schema and are the first fields lost to truncation.
       // This is a prompt-compliance failure, not a market decision. Log it loudly and
@@ -3081,16 +3081,16 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           stopLoss: marketContext.price,
           takeProfit: marketContext.price,
           confidence: 0,
-          reasoning: `NOT ENOUGH TOKENS â€” Alpha's response was cut off before the trade structure could be written. This is a system configuration issue, not a market decision. The token budget needs to be raised.`,
+          reasoning: `NOT ENOUGH TOKENS — Alpha's response was cut off before the trade structure could be written. This is a system configuration issue, not a market decision. The token budget needs to be raised.`,
           omega_summary: '',
           risk_pct: 0,
           decision_origin: 'SYSTEM_TRUNCATED' as const,
         };
       }
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // CCIP-REJECT-THESIS-2026-03-08: PRE-CHECK FOR PLAIN-TEXT REJECTION
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // GOVERNANCE: Alpha's prompt instructs it to ALWAYS return JSON.
       // However, as a defensive fallback we detect legacy plain-text
       // REJECT_THESIS responses BEFORE calling sanitizeAndParse.
@@ -3111,7 +3111,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         if (isRejection) {
           console.warn(`[Alpha Coordinator] CCIP-REJECT-THESIS: Alpha returned plain-text rejection (prompt compliance gap). Treating as reasoned NO_TRADE. Reason: ${rejectionReason.substring(0, 120)}`);
         } else {
-          console.log('[Alpha Coordinator] CCIP-REJECT-THESIS: Alpha returned plain-text ACCEPTED_THESIS â€” rewriting to JSON NO_TRADE for consistency');
+          console.log('[Alpha Coordinator] CCIP-REJECT-THESIS: Alpha returned plain-text ACCEPTED_THESIS — rewriting to JSON NO_TRADE for consistency');
         }
 
         // Rewrite the plain-text response as a valid JSON NO_TRADE decision.
@@ -3124,7 +3124,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           thesis_rejection_reason: rejectionReason,
           reasoning: isRejection
             ? `REJECT_THESIS: ${rejectionReason}`
-            : 'Cached thesis accepted â€” no new trade entry at this time',
+            : 'Cached thesis accepted — no new trade entry at this time',
           confidence: 15,
           trade_confidence: 15,
           stopLoss: 0,
@@ -3151,15 +3151,15 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         );
       }
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // EXTRACT AND CACHE MARKET THESIS
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       let parsedJSON: any = {};
       try {
-        // âœ… SSOT FIX: Use centralized sanitizer
+        // ✅ SSOT FIX: Use centralized sanitizer
         parsedJSON = sanitizeAndParse(content, 'alpha market thesis');
 
-        // Extract market thesis status â€” new JSON field (primary) and legacy text search (fallback)
+        // Extract market thesis status — new JSON field (primary) and legacy text search (fallback)
         const thesisStatus = parsedJSON.thesis_status || '';
         const rawThesisText = parsedJSON.marketThesis || parsedJSON.reasoning;
         const marketThesisText = typeof rawThesisText === 'string' ? rawThesisText : '';
@@ -3170,7 +3170,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           const rejectionReason = parsedJSON.thesis_rejection_reason || '';
           console.log(`[Alpha Coordinator] Cached thesis rejected${rejectionReason ? `: ${rejectionReason.substring(0, 80)}` : ''}`);
         } else if (cachedThesis && thesisAccepted) {
-          console.log('[Alpha Coordinator] Cached thesis accepted â€” proceeding with current analysis');
+          console.log('[Alpha Coordinator] Cached thesis accepted — proceeding with current analysis');
         } else if (!cachedThesis && marketThesisText && (parsedJSON.action === 'BUY' || parsedJSON.action === 'SELL')) {
           // CCIP-2026-0330-CACHE-SOVEREIGNTY: Only cache directional theses.
           // NO_TRADE decisions (action = 'NO_TRADE' or NEUTRAL directionBias) must NOT be cached.
@@ -3183,7 +3183,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           // Previously called getAlphaThesis() here (re-entrant), which hit the
           // warm in-memory local cache immediately and returned without executing the
           // DB write closure. Result: zero DB writes since GPT-4o upgrade (CCIP-2026-0317A).
-          // Fix: call cacheThesis() directly â€” the dedicated write-only path that bypasses
+          // Fix: call cacheThesis() directly — the dedicated write-only path that bypasses
           // the cache lookup and writes directly to alpha_market_thesis_cache.
           await sharedIntelligenceCoordinator.cacheThesis(
             marketContext.symbol,
@@ -3253,7 +3253,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       }
 
       // MODEL-SWITCH-2026-11-29: carry Alpha's win estimate (schema-required) onto the decision so it is
-      // persisted with it (alpha-learning-tracker â†’ alpha_decisions.market_context.alpha_win_probability).
+      // persisted with it (alpha-learning-tracker → alpha_decisions.market_context.alpha_win_probability).
       try {
         const parsedWin = JSON.parse(content)?.win_probability;
         decision.win_probability = typeof parsedWin === 'number' ? parsedWin : null;
@@ -3262,12 +3262,12 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       }
 
       // CCIP-2026-0511H: Dual-advocate architecture collapsed. Alpha now audits
-      // BUY and SELL cases internally within a single arbiter call â€” see
+      // BUY and SELL cases internally within a single arbiter call — see
       // alpha-output-schema.ts buy_case_reasoning / sell_case_reasoning /
       // case_comparison / winning_direction fields. The legacy advocate_briefs
       // slot is no longer populated.
 
-      // DUAL-ARENA WALL CHECK â€” Pure binary pass/fail enforcement
+      // DUAL-ARENA WALL CHECK — Pure binary pass/fail enforcement
       // CCIP (2026-02-17): Walls are physics. Alpha's values are NEVER auto-adjusted.
       // If Alpha proposes values outside walls, the trade is blocked. Period.
       // Alpha must learn to propose correct values within the arena boundaries.
@@ -3287,7 +3287,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // to 1 decimal place. A tolerance of 0.15 pips absorbs this combined rounding gap
       // without meaningfully relaxing the wall constraints for any asset class.
       // Applies to ALL styles (SCALP, MICRO_INTRADAY, INTRADAY, SWING).
-      const WALL_COMPARISON_EPSILON = 0.15; // pips â€” absorbs two-sided floating-point rounding
+      const WALL_COMPARISON_EPSILON = 0.15; // pips — absorbs two-sided floating-point rounding
       if (decision.action !== 'NO_TRADE' && dualArenaWalls) {
         decision.arena_chosen = decision.action === 'BUY' ? 'LONG' : 'SHORT';
         const arena = decision.action === 'BUY' ? dualArenaWalls.long : dualArenaWalls.short;
@@ -3298,7 +3298,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         // Alpha's SL and TP values are NEVER modified after Alpha decides.
         // The coordinator's sole remaining veto power is Omega-9 (mathematical impossibility).
         //
-        // Rationale: If the coordinator moves Alpha's SL or TP â€” even to a "better" value â€”
+        // Rationale: If the coordinator moves Alpha's SL or TP — even to a "better" value —
         // the post-trade accountability chain is broken. We cannot attribute a failed trade
         // to Alpha's decision if the coordinator silently corrected it. Alpha must own every
         // price level in the database, exactly as Alpha chose it.
@@ -3323,7 +3323,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         decision.wall_violations = wallAdvisories;
 
         if (wallAdvisories.length > 0) {
-          console.log(`[Alpha Coordinator] [Wall Diagnostics] Alpha placed outside expected envelope (advisory â€” no veto): ${wallAdvisories.join('; ')}`);
+          console.log(`[Alpha Coordinator] [Wall Diagnostics] Alpha placed outside expected envelope (advisory — no veto): ${wallAdvisories.join('; ')}`);
           logViolation({
             violationType: 'ALPHA_WALL_ADVISORY',
             symbol: marketContext.symbol,
@@ -3361,12 +3361,12 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         decision.sweepFacts = sweepFacts;
       }
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // CCIP-2026-0510L: SINGLE-SHOT SCHEMA REPAIR LOOP
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // Belt-and-suspenders for the primary defense (response_format.json_schema
       // on the arbiter call). In normal operation OpenAI refuses to return a
-      // response missing any of the 10 mandatory audit keys â€” the strict schema
+      // response missing any of the 10 mandatory audit keys — the strict schema
       // handles it at the transport layer. But if the API ever drifts, the
       // dated-model alias is bumped, or a caller forgets to attach the schema,
       // this loop fires ONE repair request with a minimal "fill the missing
@@ -3374,8 +3374,8 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       //
       // If the repair call also returns incomplete, we fall through to the
       // CCIP-2026-0508C HARD GATE which rewrites to NO_TRADE. The repair loop
-      // is strictly recovery â€” it cannot weaken the audit contract.
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // is strictly recovery — it cannot weaken the audit contract.
+      // ═══════════════════════════════════════════════════════════════════
       try {
         const missingAfterParse = detectMissingAuditKeys(decision as unknown);
         if (missingAfterParse.length > 0) {
@@ -3388,9 +3388,9 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             ? Math.round((primaryCached / primaryPrompt) * 100)
             : 0;
 
-          // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+          // ═══════════════════════════════════════════════════════════════
           // CCIP-2026-0511U: REPAIR GATED ON TRADE-DECISION COMPLETENESS
-          // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+          // ═══════════════════════════════════════════════════════════════
           // Under the 60s Netlify hard ceiling, firing a second LLM round-
           // trip for every symbol whose primary response lacks audit
           // extras (contradictions_*, hypothesis_*, Q_SWEEP_MAP_DIRECTION,
@@ -3401,7 +3401,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           // The primary trade decision (action + entry + stopLoss +
           // takeProfit + thesis + confidence_tier) is authoritative on
           // its own. Audit-extras from CCIP-2026-0508C / 0510A are
-          // governance telemetry â€” valuable but NOT required for the
+          // governance telemetry — valuable but NOT required for the
           // trade itself. If the primary response has a complete trade
           // decision, we accept it, log the missing audit keys for
           // governance, and skip the repair call.
@@ -3409,7 +3409,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           // Repair fires ONLY when the trade decision itself is
           // structurally incomplete (no action, or action is BUY/SELL
           // without entry/SL/TP).
-          // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+          // ═══════════════════════════════════════════════════════════════
           const dForGate = decision as Record<string, unknown>;
           const actionVal =
             typeof dForGate.action === 'string'
@@ -3470,7 +3470,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             `[Alpha Coordinator] CCIP-2026-0510L SCHEMA_REPAIR: ${missingAfterParse.length} mandatory audit keys missing ` +
             `after primary Alpha response for ${marketContext.symbol}. Missing=${missingAfterParse.join(',')}. ` +
             `finish_reason=${primaryFinishReason ?? 'n/a'} prompt_tokens=${primaryPrompt} completion_tokens=${primaryCompletion} ` +
-            `cache_hit=${primaryCachePct}%. Trade decision incomplete â€” requesting single-shot repair.`
+            `cache_hit=${primaryCachePct}%. Trade decision incomplete — requesting single-shot repair.`
           );
 
           // CCIP-2026-0511M: Persist incident telemetry (fire-and-forget).
@@ -3606,7 +3606,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           }
         }
       } catch (repairLoopErr) {
-        // CCIP-2026-0511U: Short-circuit signal â€” expected, not an error.
+        // CCIP-2026-0511U: Short-circuit signal — expected, not an error.
         if (
           repairLoopErr instanceof Error &&
           repairLoopErr.message === '__CCIP_0511U_REPAIR_SKIPPED__'
@@ -3617,9 +3617,9 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         }
       }
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-      // CCIP-2026-0518A: MANDATORY AUDIT FIELDS â€” HARD GATE
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
+      // CCIP-2026-0518A: MANDATORY AUDIT FIELDS — HARD GATE
+      // ═══════════════════════════════════════════════════════════════════
       // This is an OUTPUT-SCHEMA COMPLETENESS GATE, not new trading logic.
       // Alpha's prompt mandates a devil's advocate stress-test and a
       // contradiction reconciliation ledger. If any mandatory field is
@@ -3640,11 +3640,11 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       //   11. rr_profitability_check (PROFITABLE | MARGINAL | UNPROFITABLE)
       //
       // Direction-integrity cross-checks (hard-block):
-      //   A. trade_geometry.direction !== action â†’ reject
-      //   B. conviction_after_challenge=false + execute_now â†’ reject
+      //   A. trade_geometry.direction !== action → reject
+      //   B. conviction_after_challenge=false + execute_now → reject
       //   C. Q_SWEEP_RECLAIM_STATUS contains NO_RECLAIM / wait_pullback text
-      //      while entry_mode=execute_now â†’ reject
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      //      while entry_mode=execute_now → reject
+      // ═══════════════════════════════════════════════════════════════════
       try {
         const asRaw = (decision as Record<string, unknown>).answer_sheet as
           | Record<string, unknown>
@@ -3683,7 +3683,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           }
         }
 
-        // CCIP-2026-0518A: Devil's advocate â€” contradicting_evidence must be non-empty array
+        // CCIP-2026-0518A: Devil's advocate — contradicting_evidence must be non-empty array
         const contradictingEvidence = pickField('contradicting_evidence');
         if (!Array.isArray(contradictingEvidence) || contradictingEvidence.length === 0) {
           missing.push('contradicting_evidence');
@@ -3769,7 +3769,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           }
         }
 
-        // â”€â”€â”€ CCIP-2026-0513G: TP1 PARTIAL-VALUE CONTRADICTION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ─── CCIP-2026-0513G: TP1 PARTIAL-VALUE CONTRADICTION ──────────
         // Phantom partial: TP1 worth less than 35% of risk while
         // tp1_omitted=false is geometry that closes the trade on spread
         // alone. Either widen TP1 to a real intermediate destination or
@@ -3786,7 +3786,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           );
         }
 
-        // â”€â”€â”€ CCIP-2026-0513H: M5 ENTRY-SHARPNESS CONTRADICTIONS â”€â”€â”€â”€â”€â”€â”€â”€
+        // ─── CCIP-2026-0513H: M5 ENTRY-SHARPNESS CONTRADICTIONS ────────
         // DULL entries route through wait_pullback / push_confirmation;
         // MAE forecasts above 45% of risk cannot coexist with execute_now.
         const sharpnessCheck = pickField('entry_sharpness_check');
@@ -3802,7 +3802,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           );
         }
 
-        // â”€â”€â”€ CCIP-2026-0517A: RR ARITHMETIC CONSISTENCY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ─── CCIP-2026-0517A: RR ARITHMETIC CONSISTENCY ──────────────────
         // Cross-validates Alpha's claimed rr_planned_ratio against the
         // reward_pips and risk_pips from trade_geometry. If Alpha
         // hallucinated the arithmetic, this catches it.
@@ -3824,15 +3824,15 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             // CCIP-2026-0517B: Hard RR floor 1.0 for ALL entry modes
             if (computedRR < 1.0) {
               invalid.push(
-                `RR_GEOMETRY_CONTRADICTION: actual_rr=${computedRR.toFixed(3)}<1.0 â€” risk (${riskPips.toFixed(2)} pips) exceeds reward (${rewardPips.toFixed(2)} pips). Geometry repair will be attempted.`
+                `RR_GEOMETRY_CONTRADICTION: actual_rr=${computedRR.toFixed(3)}<1.0 — risk (${riskPips.toFixed(2)} pips) exceeds reward (${rewardPips.toFixed(2)} pips). Geometry repair will be attempted.`
               );
             }
           }
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         // CCIP-2026-0511Z: LEDGER INTEGRITY OVERRIDE (narrow semantic scope)
-        // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ───────────────────────────────────────────────────────────────────
         // Q1-Q12 presence is now enforced at the transport layer by
         // alpha-output-schema.ts (strict-mode JSON Schema). OpenAI will not
         // return a response to the coordinator with missing Q-fields, so the
@@ -3845,11 +3845,11 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         //   2. contradictions_unresolved_count > 0 while ledger claims true
         //
         // Entry mode choices (wait_pullback, push_confirmation) are NOT
-        // downgrades â€” they are Alpha's legitimate timing preference. This
+        // downgrades — they are Alpha's legitimate timing preference. This
         // block never touches entry_mode and never forces low_quality for a
         // clean-audit directional call. Only a ledger INTEGRITY failure
         // overrides confidence.
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         const unresolvedResolved =
           typeof unresolvedCount === 'number' && unresolvedCount === 0;
         const ledgerIntegrityOK = unresolvedResolved;
@@ -3890,7 +3890,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           dMut.decision_origin = 'SYSTEM_LEDGER_INTEGRITY_OVERRIDE';
 
           // Note: entry_mode is NOT forced here. If Alpha chose wait_pullback
-          // or push_confirmation, that choice stands â€” it's his timing
+          // or push_confirmation, that choice stands — it's his timing
           // preference, not a system override.
 
           console.info(
@@ -3900,20 +3900,20 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
         // missing/invalid arrays remain populated by the upper 10-field
         // presence gate for audit visibility, but no longer drive a
-        // downgrade â€” schema-layer enforcement guarantees presence on every
+        // downgrade — schema-layer enforcement guarantees presence on every
         // accepted response.
         if (missing.length > 0 || invalid.length > 0) {
           console.warn(
-            `[Alpha Coordinator] CCIP-2026-0511Z audit diagnostics (non-blocking) â€” missing=[${missing.join(',')}] invalid=[${invalid.join(' | ')}]`
+            `[Alpha Coordinator] CCIP-2026-0511Z audit diagnostics (non-blocking) — missing=[${missing.join(',')}] invalid=[${invalid.join(' | ')}]`
           );
         }
 
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         // CCIP-2026-0521A: RR GEOMETRY AUDIT (replaces 0517B repair gate)
-        // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // ───────────────────────────────────────────────────────────────────
         // Alpha owns his geometry per Autonomy Doctrine. Sub-1.0 RR is
         // flagged for audit/learning but NEVER modified by infrastructure.
-        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ═══════════════════════════════════════════════════════════════════
         if (isDirectional && decision.entry && decision.stopLoss && decision.takeProfit) {
           const rrRiskDist = Math.abs(decision.entry - decision.stopLoss);
           const rrRewardDist = Math.abs(decision.takeProfit - decision.entry);
@@ -3928,7 +3928,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             console.warn(
               `[Alpha Coordinator] CCIP-2026-0521A: ${marketContext.symbol} sub-1.0 RR=${rrActual.toFixed(3)} ` +
               `(risk=${rrRiskDist.toFixed(5)}, reward=${rrRewardDist.toFixed(5)}). ` +
-              `Geometry preserved â€” Alpha owns his output.`
+              `Geometry preserved — Alpha owns his output.`
             );
 
             import('../lib/supabase').then(({ supabase }) => {
@@ -3990,7 +3990,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           },
         }).catch(() => {});
         console.warn(
-          `[Alpha Coordinator] CCIP-2026-0324C: LIQUIDITY_SWEEP_READ_OMITTED â€” sweep data was present ` +
+          `[Alpha Coordinator] CCIP-2026-0324C: LIQUIDITY_SWEEP_READ_OMITTED — sweep data was present ` +
           `(type=${sweepFacts.sweep_type}, BOS=${sweepFacts.has_bos}) but liquidity_sweep_read is absent. ` +
           `Symbol=${marketContext.symbol}.`
         );
@@ -4019,7 +4019,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           invalidationPoint: patternIntelligence.invalidationPoint,
           warnings: patternIntelligence.intentAnalysis.conflictWarnings,
         };
-        console.log('[Alpha Coordinator] âœ… Pattern intelligence attached to decision');
+        console.log('[Alpha Coordinator] ✅ Pattern intelligence attached to decision');
       }
 
       // Log Alpha's stop placement vs anchor (Enhanced Stop Tracking)
@@ -4030,28 +4030,28 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         const deviation = alphaSLPips - anchorSLPips;
         const deviationPercent = (deviation / anchorSLPips) * 100;
 
-        console.log('[Alpha Stop Analysis] â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
+        console.log('[Alpha Stop Analysis] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
         console.log(`[Stop Anchor]  Provided: ${stopLossAnchor.stopLossPrice.toFixed(5)} (${anchorSLPips.toFixed(1)} pips, ${stopLossAnchor.atrMultiplier.toFixed(2)}x ATR)`);
         console.log(`[Alpha Choice] Chose:    ${decision.stopLoss.toFixed(5)} (${alphaSLPips.toFixed(1)} pips)`);
 
         if (Math.abs(deviationPercent) < 5) {
-          console.log(`[Validation]   âœ… ACCEPTED ANCHOR (deviation: ${deviationPercent.toFixed(1)}%)`);
+          console.log(`[Validation]   ✅ ACCEPTED ANCHOR (deviation: ${deviationPercent.toFixed(1)}%)`);
         } else if (deviation > 0) {
-          console.log(`[Validation]   â¬†ï¸  WIDENED by ${Math.abs(deviation).toFixed(1)} pips (+${deviationPercent.toFixed(1)}%)`);
+          console.log(`[Validation]   ⬆️  WIDENED by ${Math.abs(deviation).toFixed(1)} pips (+${deviationPercent.toFixed(1)}%)`);
         } else {
-          console.log(`[Validation]   â¬‡ï¸  TIGHTENED by ${Math.abs(deviation).toFixed(1)} pips (${deviationPercent.toFixed(1)}%)`);
+          console.log(`[Validation]   ⬇️  TIGHTENED by ${Math.abs(deviation).toFixed(1)} pips (${deviationPercent.toFixed(1)}%)`);
         }
 
         // Check if within profile range
         if (alphaSLPips < stopLossAnchor.profileMinPips) {
-          console.log(`[Validation]   âš ï¸  BELOW profile minimum (${stopLossAnchor.profileMinPips} pips) - risky`);
+          console.log(`[Validation]   ⚠️  BELOW profile minimum (${stopLossAnchor.profileMinPips} pips) - risky`);
         } else if (alphaSLPips > stopLossAnchor.profileMaxPips) {
-          console.log(`[Validation]   âš ï¸  ABOVE profile maximum (${stopLossAnchor.profileMaxPips} pips) - too wide`);
+          console.log(`[Validation]   ⚠️  ABOVE profile maximum (${stopLossAnchor.profileMaxPips} pips) - too wide`);
         } else {
-          console.log(`[Validation]   âœ… Within profile range (${stopLossAnchor.profileMinPips}-${stopLossAnchor.profileMaxPips} pips)`);
+          console.log(`[Validation]   ✅ Within profile range (${stopLossAnchor.profileMinPips}-${stopLossAnchor.profileMaxPips} pips)`);
         }
 
-        console.log('[Alpha Stop Analysis] â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
+        console.log('[Alpha Stop Analysis] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       }
 
       decision.omega_summary = this.generateOmegaSummary(votes);
@@ -4096,16 +4096,16 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
       // Omega-9 validation (final safety check) - skip for WAIT since we're not executing yet
       if (decision.action !== 'NO_TRADE') {
-        console.log('[Alpha Coordinator] â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
-        console.log('[Alpha Coordinator] ðŸ“‹ ALPHA\'S DECISION (Before Omega-9):');
+        console.log('[Alpha Coordinator] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('[Alpha Coordinator] 📋 ALPHA\'S DECISION (Before Omega-9):');
         console.log(`[Alpha Coordinator]   Action: ${decision.action}`);
         console.log(`[Alpha Coordinator]   Entry: ${decision.entry.toFixed(5)}`);
         console.log(`[Alpha Coordinator]   Stop Loss: ${decision.stopLoss.toFixed(5)}`);
         console.log(`[Alpha Coordinator]   Take Profit: ${decision.takeProfit.toFixed(5)}`);
         console.log(`[Alpha Coordinator]   Confidence: ${decision.confidence}%`);
         console.log(`[Alpha Coordinator]   R:R Ratio: ${(Math.abs(decision.takeProfit - decision.entry) / Math.abs(decision.entry - decision.stopLoss)).toFixed(2)}`);
-        console.log('[Alpha Coordinator] â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
-        console.log('[Alpha Coordinator] ðŸ›¡ï¸ Running Omega-9 validation (Mathematical Safety Only)...');
+        console.log('[Alpha Coordinator] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('[Alpha Coordinator] 🛡️ Running Omega-9 validation (Mathematical Safety Only)...');
 
         const omega9Input: Omega9Input = {
           alphaDecision: decision,
@@ -4127,14 +4127,14 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
         // Recalculate stop quality now that we have Omega-9 results
         const finalStopQuality = this.calculateStopQualityScore(votes.omega8, validation);
-        console.log(`[Alpha Coordinator] ðŸ›¡ï¸ Final Stop Quality: ${finalStopQuality.score}/100`);
+        console.log(`[Alpha Coordinator] 🛡️ Final Stop Quality: ${finalStopQuality.score}/100`);
 
         // Omega-9 hard block - CANNOT BE OVERRIDDEN
         if (!validation.pass) {
-          console.log('[Alpha Coordinator] â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
+          console.log('[Alpha Coordinator] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
           console.log('[Alpha Coordinator] OMEGA-9 HARD BLOCK');
           console.log(`[Alpha Coordinator] Reason: ${validation.reasoning}`);
-          console.log('[Alpha Coordinator] â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”');
+          console.log('[Alpha Coordinator] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
           return {
             action: 'NO_TRADE',
             decision: 'NO_TRADE',
@@ -4177,10 +4177,10 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       console.log('[Alpha Coordinator] Reasoning:', decision.reasoning);
       console.log('[Alpha Coordinator] Omega Summary:', decision.omega_summary);
 
-      // â”€â”€â”€ NO_TRADE AUDIT LOG (CCIP-2026-0422B) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ─── NO_TRADE AUDIT LOG (CCIP-2026-0422B) ───────────────────────────────
       // Surfaces Alpha's full structured reasoning for every NO_TRADE so it can
       // be audited in the console without querying the database. This is the
-      // single most important diagnostic log â€” it reveals WHY Alpha passed.
+      // single most important diagnostic log — it reveals WHY Alpha passed.
       if (decision.action === 'NO_TRADE') {
         const auditNoTradeStatement: string = (decision as any).no_trade_statement || '';
         const auditConfidenceTier: string = (decision as any).confidence_tier || 'unknown';
@@ -4198,7 +4198,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         try {
           const rawParsed = (decision as any)._rawParsed;
           if (rawParsed) {
-            // NO_TRADE JSON is flat â€” answer_sheet only exists in BUY/SELL responses.
+            // NO_TRADE JSON is flat — answer_sheet only exists in BUY/SELL responses.
             // Read top-level first (NO_TRADE path), fall back to answer_sheet (BUY/SELL path).
             const src = rawParsed.answer_sheet ?? rawParsed;
             auditSweepReclaimStatus = src.sweep_reclaim_status || src.Q_SWEEP_RECLAIM_STATUS || 'NOT_PRESENT';
@@ -4211,7 +4211,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         } catch { /* rawParsed unavailable */ }
 
         console.log(
-          `[Alpha NO_TRADE AUDIT] â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•\n` +
+          `[Alpha NO_TRADE AUDIT] ════════════════════════════════════════\n` +
           `  Symbol:              ${marketContext.symbol}\n` +
           `  Confidence Tier:     ${auditConfidenceTier}\n` +
           `  Directional Lean:    ${auditDirectionalLean} (lean_confidence: ${auditLeanConfidence})\n` +
@@ -4222,15 +4222,15 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           `  Q_TRAPPED_FUEL:      ${auditQTrappedFuel}\n` +
           `  Q_PRICED_IN:         ${auditQPricedIn}\n` +
           `  Q4B Participant:     ${auditQ4B}\n` +
-          `  No-Trade Statement:\n    ${(auditNoTradeStatement || '(MISSING â€” governance violation)').replace(/\n/g, '\n    ')}\n` +
-          `â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•`
+          `  No-Trade Statement:\n    ${(auditNoTradeStatement || '(MISSING — governance violation)').replace(/\n/g, '\n    ')}\n` +
+          `════════════════════════════════════════════════════════════════`
         );
       }
-      // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      // ─────────────────────────────────────────────────────────────────────────
 
       // CCIP-2026-0333: Fail-loud governance for missing/generic no_trade_statement.
       // Alpha's output is the sole authority. If Alpha did not produce a substantive
-      // no_trade_statement, the audit trail persists NULL â€” the system never invents text.
+      // no_trade_statement, the audit trail persists NULL — the system never invents text.
       if (decision.action === 'NO_TRADE') {
         const noTradeStatement: string = (decision as any).no_trade_statement || '';
         const wordCount = noTradeStatement.trim().split(/\s+/).filter(Boolean).length;
@@ -4246,7 +4246,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           /wait.{0,20}(till|until|for).{0,20}(next|another).{0,20}(cycle|scan)|check back later/i.test(noTradeStatement);
         if (hasVagueDeferral) {
           console.warn(
-            `[CCIP-2026-0422C] DIRECTIONAL_LEAN_WITHOUT_PRICE_ZONE â€” ` +
+            `[CCIP-2026-0422C] DIRECTIONAL_LEAN_WITHOUT_PRICE_ZONE — ` +
             `Alpha has ${directionalLean} (lean_confidence: ${leanConfidence}) but used a vague deferral phrase. ` +
             `no_trade_statement must name a specific price level and trigger event. ` +
             `Symbol=${marketContext.symbol}. Governance violation logged.`
@@ -4286,7 +4286,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             }
           }).catch(() => {});
           console.warn(
-            `[CCIP-2026-0333] NO_TRADE_STATEMENT_MISSING_OR_GENERIC â€” ` +
+            `[CCIP-2026-0333] NO_TRADE_STATEMENT_MISSING_OR_GENERIC — ` +
             `Alpha produced NO_TRADE without a substantive structural explanation. ` +
             `Symbol=${marketContext.symbol}, confidence=${decision.confidence}. ` +
             `Persisting NULL. Governance violation logged.`
@@ -4334,7 +4334,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             vwap = sumVolume > 0 ? sumTypicalPrice / sumVolume : undefined;
 
             if (vwap) {
-              console.log(`[Alpha Coordinator] ðŸ“Š Calculated VWAP: ${vwap.toFixed(5)} from ${candleSlice.length} candles`);
+              console.log(`[Alpha Coordinator] 📊 Calculated VWAP: ${vwap.toFixed(5)} from ${candleSlice.length} candles`);
             }
           }
 
@@ -4349,31 +4349,31 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
           if (entryIntent) {
             decision.entry_intent = entryIntent;
-            console.log(`[Alpha Coordinator] ðŸŽ¯ Entry intent: ${entryIntent.intent_type} (${entryIntent.urgency})`);
+            console.log(`[Alpha Coordinator] 🎯 Entry intent: ${entryIntent.intent_type} (${entryIntent.urgency})`);
 
             // Log adaptive zone details if available
             if (entryIntent.zone_type && entryIntent.micro_regime_used) {
-              console.log(`[Alpha Coordinator] ðŸŽ¯ Adaptive Zones: ${entryIntent.zone_type.toUpperCase()} zone for ${entryIntent.micro_regime_used} regime`);
+              console.log(`[Alpha Coordinator] 🎯 Adaptive Zones: ${entryIntent.zone_type.toUpperCase()} zone for ${entryIntent.micro_regime_used} regime`);
               console.log(`[Alpha Coordinator]    Primary Zone: ${entryIntent.primary_zone_min?.toFixed(5)} - ${entryIntent.primary_zone_max?.toFixed(5)}`);
               console.log(`[Alpha Coordinator]    Secondary Zone: ${entryIntent.secondary_zone_min?.toFixed(5)} - ${entryIntent.secondary_zone_max?.toFixed(5)}`);
               console.log(`[Alpha Coordinator]    Reachability: ${entryIntent.zone_reachability_distance_pips?.toFixed(2)} pips from current price`);
               console.log(`[Alpha Coordinator]    Position Size: ${((entryIntent.position_size_multiplier || 1.0) * 100).toFixed(0)}% of standard size`);
               if (entryIntent.zone_downgrade_applied) {
-                console.log(`[Alpha Coordinator]    âš ï¸ Zone downgraded due to reachability constraints`);
+                console.log(`[Alpha Coordinator]    ⚠️ Zone downgraded due to reachability constraints`);
               }
             }
 
             // Log entry quality violations
             if (entryIntent.quality_violations && entryIntent.quality_violations.length > 0) {
-              console.log(`[Alpha Coordinator] ðŸ›¡ï¸ Entry Quality Assessment:`);
+              console.log(`[Alpha Coordinator] 🛡️ Entry Quality Assessment:`);
               entryIntent.quality_violations.forEach(violation => {
-                const emoji = violation.severity === 'BLOCK' ? 'ðŸš«' : violation.severity === 'WARN' ? 'âš ï¸' : 'ðŸ“‰';
+                const emoji = violation.severity === 'BLOCK' ? '🚫' : violation.severity === 'WARN' ? '⚠️' : '📉';
                 console.log(`[Alpha Coordinator]   ${emoji} ${violation.rule}: ${violation.reason}`);
-                console.log(`[Alpha Coordinator]      â†’ Suggested: ${violation.suggestedAction}`);
+                console.log(`[Alpha Coordinator]      → Suggested: ${violation.suggestedAction}`);
               });
 
               if (entryIntent.adjusted_by_quality_rules) {
-                console.log(`[Alpha Coordinator] âœ… Entry parameters adjusted by quality rules`);
+                console.log(`[Alpha Coordinator] ✅ Entry parameters adjusted by quality rules`);
               }
             }
           }
@@ -4414,13 +4414,13 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       ]);
 
       const parts: string[] = [];
-      parts.push('ðŸ“Š PLATFORM INTELLIGENCE (Collective Learning from All Users):');
+      parts.push('📊 PLATFORM INTELLIGENCE (Collective Learning from All Users):');
 
       if (symbolIntel && symbolIntel.total_trades_platform_wide >= 30) {
         parts.push(`${symbol}: ${symbolIntel.total_trades_platform_wide} trades platform-wide | WR: ${symbolIntel.platform_win_rate.toFixed(1)}% | PF: ${symbolIntel.platform_profit_factor.toFixed(2)}`);
 
         if (symbolIntel.intelligence_quality_score >= 70) {
-          parts.push(`âœ… High-quality intelligence (Score: ${symbolIntel.intelligence_quality_score})`);
+          parts.push(`✅ High-quality intelligence (Score: ${symbolIntel.intelligence_quality_score})`);
         }
       } else {
         parts.push(`${symbol}: Limited platform data (new symbol or low volume)`);
@@ -4441,7 +4441,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       return parts.join('\n');
     } catch (error) {
       console.error('[Alpha] Error fetching platform intelligence:', error);
-      return 'ðŸ“Š Platform intelligence unavailable';
+      return '📊 Platform intelligence unavailable';
     }
   }
 
@@ -4483,7 +4483,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       if (responseTrimmed.startsWith('REJECT_THESIS') || responseTrimmed.startsWith('ACCEPTED_THESIS')) {
         const isRejection = responseTrimmed.startsWith('REJECT_THESIS');
         const reason = isRejection ? responseTrimmed.replace(/^REJECT_THESIS[:\s]*/i, '').trim() : '';
-        console.warn(`[Alpha Coordinator] parseDecision received plain-text thesis response â€” converting to NO_TRADE. type=${isRejection ? 'REJECT' : 'ACCEPT'}`);
+        console.warn(`[Alpha Coordinator] parseDecision received plain-text thesis response — converting to NO_TRADE. type=${isRejection ? 'REJECT' : 'ACCEPT'}`);
         return {
           action: 'NO_TRADE',
           decision: 'NO_TRADE',
@@ -4491,13 +4491,13 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           stopLoss: currentPrice,
           takeProfit: currentPrice,
           confidence: 15,
-          reasoning: isRejection ? `REJECT_THESIS: ${reason}` : 'Cached thesis accepted â€” no new entry',
+          reasoning: isRejection ? `REJECT_THESIS: ${reason}` : 'Cached thesis accepted — no new entry',
           omega_summary: '',
           risk_pct: 0
         };
       }
 
-      // âœ… SSOT FIX: Use centralized sanitizer (handles markdown, comment removal, and JSON extraction)
+      // ✅ SSOT FIX: Use centralized sanitizer (handles markdown, comment removal, and JSON extraction)
       // Step 1: Remove JavaScript-style comments before sanitization
       let cleaned = response
         .replace(/\/\/[^\n]*/g, '')           // Remove single-line comments
@@ -4516,19 +4516,19 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       }
 
       // CCIP-2026-0333: action is NON-NEGOTIABLE. Alpha must always return BUY, SELL, or NO_TRADE.
-      // A missing action is a prompt compliance failure â€” fail loudly.
+      // A missing action is a prompt compliance failure — fail loudly.
       if (!parsed.action) {
-        console.error(`[CCIP-2026-0333] MISSING_ACTION â€” Alpha returned a valid JSON response for ${marketContext?.symbol} but omitted the action field entirely. Prompt compliance failure.`);
+        console.error(`[CCIP-2026-0333] MISSING_ACTION — Alpha returned a valid JSON response for ${marketContext?.symbol} but omitted the action field entirely. Prompt compliance failure.`);
         throw new Error(`[CCIP-2026-0333] Alpha response missing required 'action' field. Prompt compliance failure.`);
       }
       let action = parsed.action;
       if (!['BUY', 'SELL', 'NO_TRADE'].includes(action)) {
-        console.error(`[CCIP-2026-0333] INVALID_ACTION "${action}" â€” Alpha returned an unrecognised action for ${marketContext?.symbol}. Expected BUY | SELL | NO_TRADE. Prompt compliance failure.`);
+        console.error(`[CCIP-2026-0333] INVALID_ACTION "${action}" — Alpha returned an unrecognised action for ${marketContext?.symbol}. Expected BUY | SELL | NO_TRADE. Prompt compliance failure.`);
         throw new Error(`[CCIP-2026-0333] Alpha returned invalid action "${action}". Expected BUY | SELL | NO_TRADE.`);
       }
 
       // CCIP-2026-0528A: Alpha now outputs confidence as a direct integer (1-99).
-      // Fallback chain: top-level confidence â†’ trade_geometry.probability â†’ (100 - failure_probability) â†’ 50.
+      // Fallback chain: top-level confidence → trade_geometry.probability → (100 - failure_probability) → 50.
       const rawConfidence = typeof parsed.confidence === 'number' ? parsed.confidence : null;
       const tradeGeomProbRaw = parsed?.answer_sheet?.trade_geometry?.probability;
       const failureProbRaw = parsed?.answer_sheet?.failure_probability;
@@ -4557,12 +4557,12 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         `(source: ${typeof rawConfidence === 'number' ? `top-level=${rawConfidence}` : typeof tradeGeomProb === 'number' ? `trade_geometry.probability=${tradeGeomProb}` : typeof failureProbRaw === 'number' ? `100-failure_probability=${failureProbRaw}` : 'default_50'})`
       );
 
-      // CCIP-2026-0422H: Alpha sovereignty â€” no rescue, no conversion, no sentinel injection.
+      // CCIP-2026-0422H: Alpha sovereignty — no rescue, no conversion, no sentinel injection.
       //
       // Alpha follows a sequential decision process:
-      //   1. Can I execute NOW?       â†’ BUY/SELL + execute_now
-      //   2. Can I set a wait intent? â†’ BUY/SELL + wait_pullback/push_confirmation
-      //   3. Only if BOTH fail        â†’ NO_TRADE
+      //   1. Can I execute NOW?       → BUY/SELL + execute_now
+      //   2. Can I set a wait intent? → BUY/SELL + wait_pullback/push_confirmation
+      //   3. Only if BOTH fail        → NO_TRADE
       //
       // Alpha's decision stands unmodified. NO_TRADE stays NO_TRADE.
       // BUY/SELL passes through with Alpha's own entry/stopLoss/takeProfit.
@@ -4576,21 +4576,21 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // CCIP-2026-0319A (Fix 2): entry_mode is only valid for BUY/SELL decisions.
       // CCIP-2026-0333: entry_mode is a routing decision (immediate vs. monitored).
       // Alpha must explicitly declare execution intent for BUY/SELL.
-      // If Alpha omits entry_mode, this is a prompt compliance failure â€” block the trade.
+      // If Alpha omits entry_mode, this is a prompt compliance failure — block the trade.
       // For NO_TRADE, strip any hallucinated entry_mode to undefined.
-      // CCIP-2026-0323A: let (not const) â€” Q10 FORCED guard may correct execute_now â†’ wait_pullback
+      // CCIP-2026-0323A: let (not const) — Q10 FORCED guard may correct execute_now → wait_pullback
       let entryMode: string | undefined;
       // Re-read action after CCIP-2026-0415A corrections above
       const correctedAction = (parsed.action as string | undefined) ?? action;
       if (correctedAction !== action) {
-        // 0415A changed the action â€” update the local binding so all downstream
+        // 0415A changed the action — update the local binding so all downstream
         // code (entry_mode parse, NO_TRADE early-return, trade object assembly) sees the correction.
         (parsed as Record<string, unknown>).action = correctedAction;
       }
       if (correctedAction === 'NO_TRADE') {
         entryMode = undefined;
       } else if (!parsed.entry_mode && !parsed.entry_spec?.entry_mode) {
-        // CCIP-2026-0428A: Alpha omitted entry_mode â€” was previously a hard block (ALPHA_BLOCKED_COMPLIANCE).
+        // CCIP-2026-0428A: Alpha omitted entry_mode — was previously a hard block (ALPHA_BLOCKED_COMPLIANCE).
         // Changed to advisory + default to execute_now. The intent is clear from action=BUY/SELL;
         // blocking the trade silently discards a valid Alpha decision.
         logViolation({
@@ -4608,7 +4608,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           }
         }).catch(() => {});
         console.warn(
-          `[CCIP-2026-0428A] MISSING_ENTRY_MODE â€” Alpha returned ${correctedAction} for ${marketContext.symbol} without entry_mode. ` +
+          `[CCIP-2026-0428A] MISSING_ENTRY_MODE — Alpha returned ${correctedAction} for ${marketContext.symbol} without entry_mode. ` +
           `Defaulting to execute_now (was: hard block). Violation logged.`
         );
         entryMode = 'execute_now';
@@ -4622,7 +4622,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // says "wait" but the structured field says "execute_now", execution previously
       // ignored the prose. This reconciliation reads Alpha's own stated intent from
       // the prose and downgrades execute_now to match it. This is not a constraint
-      // on Alpha â€” it is obedience to what Alpha already wrote.
+      // on Alpha — it is obedience to what Alpha already wrote.
       if (correctedAction !== 'NO_TRADE' && entryMode === 'execute_now') {
         const answerSheet = parsed.answer_sheet ?? {};
         const proseFields = [
@@ -4674,22 +4674,22 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             }
           }).catch(() => {});
           console.warn(
-            `[CCIP-2026-0505G] ANSWER_SHEET_RECONCILIATION â€” ${marketContext.symbol} ${correctedAction}: ` +
+            `[CCIP-2026-0505G] ANSWER_SHEET_RECONCILIATION — ${marketContext.symbol} ${correctedAction}: ` +
             `Alpha emitted entry_mode=execute_now but prose said "${trigger}". ` +
-            `Downgrading execute_now â†’ ${reconciledTo}. Obeying Alpha's stated intent.`
+            `Downgrading execute_now → ${reconciledTo}. Obeying Alpha's stated intent.`
           );
           entryMode = reconciledTo;
         }
       }
 
-      // CCIP-2026-0333: Structural anchor validation â€” fail-loud, no synthesis.
+      // CCIP-2026-0333: Structural anchor validation — fail-loud, no synthesis.
       // If Alpha omits the anchor field, log a governance violation and preserve Alpha's
       // output as-is. The system must never substitute a field Alpha did not provide.
       const isAnchorVague = (s: string | null | undefined): boolean =>
         !s || s.trim().length < 10 ||
         ['null', 'n/a', 'required', 'none'].some(bad => s.trim().toLowerCase().includes(bad));
 
-      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform â€” only MICRO_INTRADAY anchor check applies.
+      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform — only MICRO_INTRADAY anchor check applies.
       if (action !== 'NO_TRADE') {
         const raw = typeof parsed.m5_structural_confirmation === 'string'
           ? parsed.m5_structural_confirmation.trim()
@@ -4703,11 +4703,11 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             blocked: false,
             errorDetails: { style: 'MICRO_INTRADAY', field: 'm5_structural_confirmation', value: raw ?? null, sessionId: goalContext?.sessionId ?? null }
           }).catch(() => {});
-          console.warn(`[CCIP-2026-0333] MICRO_INTRADAY_NO_M5_ANCHOR: Alpha omitted m5_structural_confirmation for ${marketContext.symbol}. Proceeding on Alpha confidence â€” violation logged.`);
+          console.warn(`[CCIP-2026-0333] MICRO_INTRADAY_NO_M5_ANCHOR: Alpha omitted m5_structural_confirmation for ${marketContext.symbol}. Proceeding on Alpha confidence — violation logged.`);
         }
       }
 
-      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform â€” MICRO_INTRADAY uses TP1 + TP2 (multi-TP).
+      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform — MICRO_INTRADAY uses TP1 + TP2 (multi-TP).
       const isMultiTpStyle = true;
       if (action !== 'NO_TRADE' && isMultiTpStyle) {
         const tm = parsed.trade_management;
@@ -4716,7 +4716,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           (tm.trail_method === undefined && tm.tp1_close_percent === undefined);
 
         if (managementIsVague) {
-          console.warn(`[Alpha Coordinator] ${tradeStyle}_NO_TRADE_MANAGEMENT: Alpha did not provide trade_management plan. Trade proceeds on Alpha confidence â€” management plan advisory only.`);
+          console.warn(`[Alpha Coordinator] ${tradeStyle}_NO_TRADE_MANAGEMENT: Alpha did not provide trade_management plan. Trade proceeds on Alpha confidence — management plan advisory only.`);
         } else {
           console.log(`[Alpha Coordinator] ${tradeStyle} trade_management confirmed: tp1_close=${tm.tp1_close_percent}% trail=${tm.trail_method}`);
         }
@@ -4725,7 +4725,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // CCIP 2026-03-03: Validate move_stage keyword appears in reasoning for all trade decisions.
       // Alpha must explicitly diagnose the move stage (FRESH/DEVELOPING/EXHAUSTED) as part of
       // its reasoning. If it's missing, the position sizing and R:R decisions lack structural basis.
-      // This is a WARNING check â€” does not block the trade but flags shallow reasoning.
+      // This is a WARNING check — does not block the trade but flags shallow reasoning.
       if (action !== 'NO_TRADE') {
         const reasoning = typeof parsed.reasoning === 'string' ? parsed.reasoning.toLowerCase() : '';
         const marketNarrative = typeof parsed.market_narrative === 'string' ? parsed.market_narrative.toLowerCase() : '';
@@ -4847,7 +4847,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           const alphaSlVsAtr = answerSheet.sl_distance_vs_m5_atr_ratio;
 
           if (typeof alphaSLPips === 'number' && Math.abs(alphaSLPips - computedSLPips) / computedSLPips > 0.2) {
-            console.warn(`[Alpha Coordinator] CCIP-2026-0518B: sl_distance_pips corrected ${alphaSLPips.toFixed(1)} â†’ ${computedSLPips.toFixed(1)} (${symbol})`);
+            console.warn(`[Alpha Coordinator] CCIP-2026-0518B: sl_distance_pips corrected ${alphaSLPips.toFixed(1)} → ${computedSLPips.toFixed(1)} (${symbol})`);
             answerSheet.sl_distance_pips = Math.round(computedSLPips * 10) / 10;
           } else if (!alphaSLPips) {
             answerSheet.sl_distance_pips = Math.round(computedSLPips * 10) / 10;
@@ -4855,7 +4855,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
           if (computedSlVsAtr > 0) {
             if (typeof alphaSlVsAtr === 'number' && Math.abs(alphaSlVsAtr - computedSlVsAtr) / computedSlVsAtr > 0.2) {
-              console.warn(`[Alpha Coordinator] CCIP-2026-0518B: sl_distance_vs_m5_atr_ratio corrected ${alphaSlVsAtr.toFixed(2)} â†’ ${computedSlVsAtr.toFixed(2)} (${symbol})`);
+              console.warn(`[Alpha Coordinator] CCIP-2026-0518B: sl_distance_vs_m5_atr_ratio corrected ${alphaSlVsAtr.toFixed(2)} → ${computedSlVsAtr.toFixed(2)} (${symbol})`);
               answerSheet.sl_distance_vs_m5_atr_ratio = Math.round(computedSlVsAtr * 100) / 100;
             } else if (!alphaSlVsAtr) {
               answerSheet.sl_distance_vs_m5_atr_ratio = Math.round(computedSlVsAtr * 100) / 100;
@@ -4867,15 +4867,15 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // CCIP-2026-0328B: Q10 and Q11 entry mode corrections REMOVED.
       // Alpha has full authority over entry_mode. Q10_entry_conviction=FORCED and
       // Q11_zone_entry_quality=DEEP_ZONE are audit observations that Alpha already
-      // prices into his reasoning â€” code must not override his output.
+      // prices into his reasoning — code must not override his output.
       // If Alpha self-assessed FORCED or DEEP_ZONE and still chose execute_now,
       // that is his professional judgment and must stand as issued.
       // LEGITIMATE_BLOCK_CONDITIONS in alpha-identity.ts governs all hard stops.
       if ((action === 'BUY' || action === 'SELL') && answerSheet?.Q10_entry_conviction === 'FORCED' && entryMode === 'execute_now') {
-        console.log(`[Alpha Coordinator] CCIP-2026-0328B: Q10=FORCED + execute_now â€” advisory observation logged. Alpha's entry_mode stands as issued. Symbol=${symbol}.`);
+        console.log(`[Alpha Coordinator] CCIP-2026-0328B: Q10=FORCED + execute_now — advisory observation logged. Alpha's entry_mode stands as issued. Symbol=${symbol}.`);
       }
       if ((action === 'BUY' || action === 'SELL') && answerSheet?.Q11_zone_entry_quality === 'DEEP_ZONE' && entryMode === 'execute_now') {
-        console.log(`[Alpha Coordinator] CCIP-2026-0328B: Q11=DEEP_ZONE + execute_now â€” advisory observation logged. Alpha's entry_mode stands as issued. Symbol=${symbol}.`);
+        console.log(`[Alpha Coordinator] CCIP-2026-0328B: Q11=DEEP_ZONE + execute_now — advisory observation logged. Alpha's entry_mode stands as issued. Symbol=${symbol}.`);
       }
 
       // CCIP-2026-0406A: resolvedEntryMode declared here (before CCIP-0402A block that references it).
@@ -4891,11 +4891,11 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       //
       // Alpha's own prompt defines the rule:
       //   "The absence of a fired trigger supports wait_pullback or push_confirmation
-      //    â€” it does not produce NO_TRADE."
+      //    — it does not produce NO_TRADE."
       // The inverse is equally true: execute_now requires a fired trigger (Q6 named event).
       // If Alpha answers Q6=NONE_YET but sets entry_mode=execute_now, those two outputs
       // are internally contradictory. Alpha acknowledged no event has fired, yet routed
-      // the trade as an immediate market order â€” exactly what happened on the USDJPY loss
+      // the trade as an immediate market order — exactly what happened on the USDJPY loss
       // (2026-04-02, trade 685d0c91) where price ran 25 pips against entry from tick 1.
       //
       // This is NOT an override of Alpha's trading judgment. Alpha self-documented the
@@ -4905,7 +4905,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // entry monitor detects the trigger condition he implicitly needed.
       //
       // SSOT: coordinator-alpha.ts is the sole parse boundary for LLM output.
-      // This correction must live here â€” not in the executor or live engine.
+      // This correction must live here — not in the executor or live engine.
       if (
         (action === 'BUY' || action === 'SELL') &&
         answerSheet?.Q6_entry_trigger?.toUpperCase() === 'NONE_YET' &&
@@ -4914,7 +4914,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         console.warn(
           `[Alpha Coordinator] CCIP-2026-0402A: Q6=NONE_YET + execute_now CONFLICT detected. ` +
           `Alpha acknowledged no trigger has fired but selected immediate execution. ` +
-          `Downgrading entry_mode from execute_now â†’ wait_pullback per Alpha's own rule. ` +
+          `Downgrading entry_mode from execute_now → wait_pullback per Alpha's own rule. ` +
           `Thesis/direction/levels/confidence unchanged. Symbol=${symbol}.`
         );
         resolvedEntryMode = 'wait_pullback';
@@ -4939,7 +4939,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // CCIP-2026-0513N: Q8D weekly narrative deleted entirely. Alpha receives raw D1
       // candles + daily narrative; he does not pre-classify the week in English. The
       // prior conflict gate (CCIP-2026-0324D) was an infrastructure-level direction
-      // check on a verdict label Alpha was forced to populate â€” both the field and
+      // check on a verdict label Alpha was forced to populate — both the field and
       // the gate are removed under the Sealed-Prompt Doctrine.
 
       // CCIP-2026-0324C: Moved to coordinate() after parseDecision() returns,
@@ -4951,7 +4951,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // Q5_failure_probability is within 15 points of trade_confidence. However, the prompt
       // rule is self-enforced and cannot catch all hallucinations. This post-LLM check
       // verifies the numeric relationship directly and logs when the gap is dangerously narrow
-      // (â‰¤ 10 points) without a coherence statement â€” suggesting Alpha may have failed to
+      // (≤ 10 points) without a coherence statement — suggesting Alpha may have failed to
       // price the failure risk into its stated confidence.
       //
       // Action: advisory violation log only. Trade is NOT blocked or modified.
@@ -4994,7 +4994,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         const q7judgment = answerSheet.Q7_confluence_judgment.toLowerCase();
         const q7DeclaresNoTrade = q7judgment.includes('does not meet') || q7judgment.includes('no_trade') || q7judgment.includes('decision: no_trade');
         if (q7DeclaresNoTrade) {
-          console.warn(`[Alpha Coordinator] Q7 advisory note: action=${action} but Q7 judgment text contains no-trade language. Alpha's action field is authoritative â€” not downgrading. Q7: "${answerSheet.Q7_confluence_judgment}"`);
+          console.warn(`[Alpha Coordinator] Q7 advisory note: action=${action} but Q7 judgment text contains no-trade language. Alpha's action field is authoritative — not downgrading. Q7: "${answerSheet.Q7_confluence_judgment}"`);
         }
       }
 
@@ -5012,7 +5012,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // It carries the exact zone Alpha wants monitored, the invalidation price, Alpha's stated
       // reasoning for deferring, and an estimated wait time. All four fields are passed downstream
       // to AlphaTradeExecutor so they become the primary source for entry intent creation.
-      // intent_mode is intentionally NOT extracted here â€” the executor derives it from entry_mode.
+      // intent_mode is intentionally NOT extracted here — the executor derives it from entry_mode.
       const rawWaitCondition = parsed.wait_condition;
       const waitCondition: AlphaDecision['wait_condition'] =
         rawWaitCondition &&
@@ -5036,7 +5036,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // CCIP-2026-0328B: Wait condition synthesis and entry mode downgrade REMOVED.
       // Alpha has full authority over entry_mode and wait_condition. If Alpha chose
       // wait_pullback or push_confirmation without supplying a wait_condition zone,
-      // that is his decision â€” he may have intend a market-order at the zone level
+      // that is his decision — he may have intend a market-order at the zone level
       // using his structural reference. Code must not synthesise zones or downgrade
       // his mode. The executor will handle a missing wait_condition gracefully.
       // SSOT: coordinator-alpha.ts passes Alpha's output as-is. No synthesis.
@@ -5044,13 +5044,13 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
       if (resolvedWaitCondition) {
         console.log(
-          `[Alpha Coordinator] wait_condition parsed: zone=${resolvedWaitCondition.target_entry_zone_min}â€“${resolvedWaitCondition.target_entry_zone_max} ` +
+          `[Alpha Coordinator] wait_condition parsed: zone=${resolvedWaitCondition.target_entry_zone_min}–${resolvedWaitCondition.target_entry_zone_max} ` +
           `invalidation=${resolvedWaitCondition.invalidation_price} ` +
           `est_wait=${resolvedWaitCondition.expected_wait_minutes ?? 'unspecified'}min`
         );
       } else if (resolvedEntryMode === 'wait_pullback' || resolvedEntryMode === 'push_confirmation') {
         console.warn(
-          `[Alpha Coordinator] CCIP-2026-0404A: entry_mode="${resolvedEntryMode}" without wait_condition â€” deferred entry has no monitoring zone. Executor will attempt zone inference from SL/TP geometry. Symbol=${symbol}.`
+          `[Alpha Coordinator] CCIP-2026-0404A: entry_mode="${resolvedEntryMode}" without wait_condition — deferred entry has no monitoring zone. Executor will attempt zone inference from SL/TP geometry. Symbol=${symbol}.`
         );
         logViolation({
           violationType: 'WAIT_CONDITION_MISSING_ON_DEFERRED_ENTRY',
@@ -5070,23 +5070,23 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       //
       // The prior backstop (CCIP-2026-0324B) converted wait_pullback to execute_now
       // when the zone appeared to be on the "wrong side" of current price. This was
-      // a trading judgment override â€” Alpha may have a valid reason to set a zone
+      // a trading judgment override — Alpha may have a valid reason to set a zone
       // above current price for a BUY (e.g. breakout confirmation, push confirmation).
       // Code must not infer "wrong side" from geometric position alone.
       //
       // If Alpha's zone is genuinely unreachable, the entry monitor will log it as
-      // expired without triggering. That is the correct silent failure mode â€” not
+      // expired without triggering. That is the correct silent failure mode — not
       // a code-level override that silently changes his entry_mode.
       //
       // SSOT: Alpha's entry_mode and wait_condition are passed downstream unchanged.
       // alpha-identity.ts LEGITIMATE_BLOCK_CONDITIONS is the exhaustive gate registry.
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // CCIP-2026-0427H-IN-ZONE-COLLAPSE: SSOT geometric consistency rule.
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       //
       // INVARIANT: A wait whose target zone is already satisfied by current price
-      // is geometrically not a wait â€” it is an immediate execution.
+      // is geometrically not a wait — it is an immediate execution.
       //
       // This is NOT a trading-judgment override of Alpha's entry_mode. It is
       // enforcement of internal SSOT consistency between two fields Alpha
@@ -5117,7 +5117,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           console.warn(
             `[Alpha Coordinator] CCIP-2026-0427H-IN-ZONE-COLLAPSE: wait zone already satisfied. ` +
             `currentPrice=${livePrice} inside zone ${zoneMin}-${zoneMax}. ` +
-            `Converting entry_mode=${resolvedEntryMode} â†’ execute_now and stripping wait_condition. Symbol=${symbol}.`
+            `Converting entry_mode=${resolvedEntryMode} → execute_now and stripping wait_condition. Symbol=${symbol}.`
           );
           logViolation({
             violationType: 'IN_ZONE_WAIT_PULLBACK_COLLAPSE',
@@ -5145,11 +5145,11 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // fields that Alpha already accounts for in his reasoning. Code must not
       // second-guess Alpha's entry_mode by inferring a contradiction from two text
       // fields. If Alpha says execute_now on a breakout setup, that is his judgment.
-      // Advisory observation only â€” no modification to entry_mode or wait_condition.
+      // Advisory observation only — no modification to entry_mode or wait_condition.
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // CCIP-2026-0319C: execute_now MUST NOT propagate wait_condition downstream.
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       //
       // INVARIANT: wait_condition is advisory context for deferred entries only.
       // When entry_mode resolves to execute_now (immediate market order), any
@@ -5160,7 +5160,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // WHY: An execute_now decision that also carries a wait_condition was previously
       // misrouted to MONITORED mode by the secondary routing layer. The routing layer
       // saw wait_condition != null and treated it as a deferral signal, creating an
-      // entry_intent that was never fulfilled â€” a silent trade failure.
+      // entry_intent that was never fulfilled — a silent trade failure.
       //
       // FIX: Coordinator is the SSOT authority. Strip wait_condition on execute_now
       // so no downstream consumer can be confused by its presence.
@@ -5177,7 +5177,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       //
       // The prior gate (CCIP-2026-0319B) converted wait_pullback/push_confirmation
       // to NO_TRADE when the entry monitor was disabled. This was a trading judgment
-      // override â€” Alpha chose to wait at a specific zone. That is his decision.
+      // override — Alpha chose to wait at a specific zone. That is his decision.
       //
       // Alpha is already informed of the monitor status via entryMonitorStatusLine
       // injected into his briefing. If the monitor is offline, Alpha reads that
@@ -5190,9 +5190,9 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // SSOT: entryMonitorStatusLine (injected into prompt) is the only monitor-status
       // signal Alpha needs. The override gate is not on LEGITIMATE_BLOCK_CONDITIONS.
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // CALCULATE RISK PERCENTAGE (SSOT)
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // Risk percentage calculation priority:
       // 1. LLM response (if provided)
       // 2. Goal context risk percentage (dollar risk / balance)
@@ -5202,24 +5202,24 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       if (parsed.risk_pct !== undefined && parsed.risk_pct > 0) {
         // LLM provided risk percentage
         riskPct = parsed.risk_pct;
-        console.log(`[Alpha Coordinator] ðŸ“Š Risk: ${riskPct.toFixed(2)}% (from LLM)`);
+        console.log(`[Alpha Coordinator] 📊 Risk: ${riskPct.toFixed(2)}% (from LLM)`);
       } else if (goalContext?.riskPercent) {
         // Use goal context risk percentage
         riskPct = goalContext.riskPercent;
-        console.log(`[Alpha Coordinator] ðŸ“Š Risk: ${riskPct.toFixed(2)}% (from goal context)`);
+        console.log(`[Alpha Coordinator] 📊 Risk: ${riskPct.toFixed(2)}% (from goal context)`);
       } else {
         // Use risk mode defaults
         const riskDefaults = { low: 0.5, medium: 1.0, high: 2.0 };
         riskPct = riskDefaults[riskMode];
-        console.log(`[Alpha Coordinator] ðŸ“Š Risk: ${riskPct.toFixed(2)}% (${riskMode} mode default)`);
+        console.log(`[Alpha Coordinator] 📊 Risk: ${riskPct.toFixed(2)}% (${riskMode} mode default)`);
       }
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // PHASE 4: NARRATIVE COHERENCE VALIDATION
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       let narrativeValidation: NarrativeValidation | null = null;
       // CCIP-2026-0514H-CONFIDENCE-SSOT: `confidence` carries the continuous
-      // band-spread value. The tier midpoint is no longer the persisted scalar â€”
+      // band-spread value. The tier midpoint is no longer the persisted scalar —
       // `confidence_tier` (text) + `confidence` (continuous) are the SSOT pair.
       let adjustedConfidence = tradeConfidenceContinuous;
 
@@ -5232,24 +5232,24 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       }
 
       // If NO_TRADE, return simple response
-      // CCIP-2026-0415A: Use correctedAction here â€” 0415A may have upgraded action from NO_TRADE â†’ BUY/SELL.
+      // CCIP-2026-0415A: Use correctedAction here — 0415A may have upgraded action from NO_TRADE → BUY/SELL.
       if (correctedAction === 'NO_TRADE') {
         // CCIP (2026-03-07): Reasoned NO_TRADE (LLM completed successfully) must carry confidence >= 10
         // so governance can distinguish it from a system-failure NO_TRADE (confidence === 0).
         // A system failure is: data missing, parse error, wall violation, hard block before LLM.
         // A reasoned rejection is: LLM evaluated the market and found no edge.
-        // The governance alert fires on NO_TRADE && confidence === 0 â€” that must remain reserved
+        // The governance alert fires on NO_TRADE && confidence === 0 — that must remain reserved
         // for genuine infrastructure failures only.
         const reasonedConfidence = Math.max(10, Math.min(100, tradeConfidence));
         // CCIP-2026-0319A (Fix 2): entry_mode is unconditionally undefined for NO_TRADE.
         if (parsed.entry_mode !== undefined && parsed.entry_mode !== null) {
           console.warn(
             `[Alpha Coordinator] NO_TRADE_ENTRY_STRIPPED: LLM returned entry_mode="${parsed.entry_mode}" and/or wait_condition on a NO_TRADE decision. ` +
-            `Both fields stripped. Symbol=${symbol}. This indicates prompt non-compliance â€” review CCIP-2026-0319A.`
+            `Both fields stripped. Symbol=${symbol}. This indicates prompt non-compliance — review CCIP-2026-0319A.`
           );
         }
         // CCIP-2026-0327C: Extract directional lean fields from Alpha's NO_TRADE response.
-        // These are purely diagnostic â€” never used for execution routing.
+        // These are purely diagnostic — never used for execution routing.
         const rawLean = parsed.directional_lean as string | undefined;
         const directionalLean: 'BUY_LEAN' | 'SELL_LEAN' | 'NEUTRAL' =
           rawLean === 'BUY_LEAN' || rawLean === 'SELL_LEAN' ? rawLean : 'NEUTRAL';
@@ -5263,7 +5263,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
         // CCIP-2026-0332A: Include no_trade_statement in the returned decision object so
         // downstream consumers (alpha-learning-tracker.ts logDecision) can persist it to
-        // alpha_decisions. Previously this was parsed but discarded â€” NULL was propagating
+        // alpha_decisions. Previously this was parsed but discarded — NULL was propagating
         // to the database, a governance violation. The governance check below enforces non-null.
         const noTradeStatementRaw: string = parsed.no_trade_statement || '';
 
@@ -5282,7 +5282,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           style_intent: styleIntent || undefined,
           execution_preference: executionPreference || undefined,
           acceptable_profit_range: acceptableProfitRange || undefined,
-          // entry_mode intentionally omitted â€” NO_TRADE decisions have no execution mode
+          // entry_mode intentionally omitted — NO_TRADE decisions have no execution mode
           entry_spec: {
             entry_quality_score: entryQualityScore,
             entry_mode: undefined,
@@ -5295,11 +5295,11 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           // CCIP-2026-0413-CONFIDENCE-TEXT: Pass the original text tier through so the database
           // and UI can display what Alpha actually said (not just the derived number).
           confidence_tier: confidenceTier || undefined,
-          // CCIP-2026-0332A: Audit fields â€” governance check below enforces non-null
+          // CCIP-2026-0332A: Audit fields — governance check below enforces non-null
           no_trade_statement: noTradeStatementRaw || undefined,
           // CCIP-2026-0404A: Validate block_reason against LEGITIMATE_BLOCK_CONDITIONS + NO_EDGE.
           // An unrecognised block_reason indicates Alpha invented a reason not in the approved list.
-          // Advisory only â€” the NO_TRADE decision stands, but the violation is logged.
+          // Advisory only — the NO_TRADE decision stands, but the violation is logged.
           block_reason: (() => {
             const rawBlockReason = parsed.block_reason;
             if (!rawBlockReason) return undefined;
@@ -5317,7 +5317,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             }
             return rawBlockReason;
           })(),
-          // CCIP-2026-0415: This is Alpha's genuine judgment â€” he searched and found no edge.
+          // CCIP-2026-0415: This is Alpha's genuine judgment — he searched and found no edge.
           decision_origin: 'ALPHA_GENUINE' as const,
           // CCIP-2026-0422B: Raw parsed response attached for audit log upstream to read
           // answer_sheet fields (Q_SWEEP_RECLAIM_STATUS, Q_TRAPPED_FUEL, Q12) without
@@ -5335,7 +5335,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // SCALP: Alpha returns "takeProfit" (single TP target)
       // MICRO_INTRADAY/INTRADAY: Alpha returns "tp1" (conservative) and "tp2" (full target)
       // CCIP-2026-0333: entry is NON-NEGOTIABLE for BUY/SELL. If Alpha omits it, block the trade.
-      // Alpha must always provide an explicit entry price â€” never substitute with currentPrice.
+      // Alpha must always provide an explicit entry price — never substitute with currentPrice.
       let entry: number;
       if (parsed.entry === null || parsed.entry === undefined || typeof parsed.entry !== 'number' || isNaN(parsed.entry) || parsed.entry <= 0) {
         logViolation({
@@ -5351,7 +5351,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
             entryType: typeof parsed.entry,
           },
         }).catch(() => {});
-        console.error(`[CCIP-2026-0333] MISSING_ENTRY_PRICE â€” Alpha returned ${correctedAction} for ${symbol} without a valid entry. entry=${parsed.entry}. Trade BLOCKED.`);
+        console.error(`[CCIP-2026-0333] MISSING_ENTRY_PRICE — Alpha returned ${correctedAction} for ${symbol} without a valid entry. entry=${parsed.entry}. Trade BLOCKED.`);
         return {
           action: 'NO_TRADE',
           decision: 'NO_TRADE',
@@ -5359,7 +5359,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           stopLoss: currentPrice,
           takeProfit: currentPrice,
           confidence: 0,
-          reasoning: `GOVERNANCE_BLOCK: Alpha returned ${correctedAction} without a valid entry price. Prompt compliance failure â€” Alpha must always provide entry for BUY/SELL.`,
+          reasoning: `GOVERNANCE_BLOCK: Alpha returned ${correctedAction} without a valid entry price. Prompt compliance failure — Alpha must always provide entry for BUY/SELL.`,
           omega_summary: '',
           risk_pct: 0,
           decision_origin: 'ALPHA_BLOCKED_COMPLIANCE' as const,
@@ -5377,16 +5377,16 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       }
       let stopLoss = parsed.stopLoss;
       let takeProfit: number;
-      // CCIP-2026-0415A: Use correctedAction â€” 0415A may have upgraded NO_TRADE â†’ BUY/SELL.
+      // CCIP-2026-0415A: Use correctedAction — 0415A may have upgraded NO_TRADE → BUY/SELL.
       const isBuy = correctedAction === 'BUY';
 
-      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform â€” MICRO_INTRADAY uses tp1 + tp2.
+      // CCIP-2026-0427E-STYLE-CONSOLIDATION: Single-style platform — MICRO_INTRADAY uses tp1 + tp2.
       // Backward compat: if Alpha returns old format with takeProfit, use it as tp2.
       takeProfit = parsed.tp2 || parsed.takeProfit;
 
       // CCIP (2026-03-06): PROMPT COMPLIANCE ENFORCEMENT
       // stopLoss and takeProfit are NON-NEGOTIABLE for every BUY/SELL response.
-      // If Alpha omits them, it is a prompt compliance failure â€” not a market condition.
+      // If Alpha omits them, it is a prompt compliance failure — not a market condition.
       // Do NOT silently fall back. Log the violation loudly so it is visible in governance.
       if (typeof stopLoss !== 'number' || isNaN(stopLoss) || stopLoss <= 0) {
         console.error(`[Alpha Coordinator] CRITICAL PROMPT COMPLIANCE FAILURE: Alpha returned ${correctedAction} for ${symbol} WITHOUT a valid stopLoss. stopLoss=${stopLoss} (type: ${typeof stopLoss}). This violates the output contract. Trade BLOCKED.`);
@@ -5398,7 +5398,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           stopLoss: currentPrice,
           takeProfit: currentPrice,
           confidence: 0,
-          reasoning: `BLOCKED: Alpha returned ${correctedAction} without a valid stopLoss. Prompt compliance failure â€” Alpha must always provide stopLoss for BUY/SELL.`,
+          reasoning: `BLOCKED: Alpha returned ${correctedAction} without a valid stopLoss. Prompt compliance failure — Alpha must always provide stopLoss for BUY/SELL.`,
           omega_summary: '',
           risk_pct: 0,
           decision_origin: 'ALPHA_BLOCKED_COMPLIANCE' as const,
@@ -5422,7 +5422,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           stopLoss: currentPrice,
           takeProfit: currentPrice,
           confidence: 0,
-          reasoning: `BLOCKED: Alpha returned ${action} without a valid takeProfit. Prompt compliance failure â€” Alpha must always provide takeProfit for BUY/SELL.`,
+          reasoning: `BLOCKED: Alpha returned ${action} without a valid takeProfit. Prompt compliance failure — Alpha must always provide takeProfit for BUY/SELL.`,
           omega_summary: '',
           risk_pct: 0,
           decision_origin: 'ALPHA_BLOCKED_COMPLIANCE' as const,
@@ -5444,9 +5444,9 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         entry = currentPrice;
       }
 
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // GEOMETRY VALIDATION (SSOT: alpha-geometry-validator.ts)
-      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // ═══════════════════════════════════════════════════════════════════
       // CRITICAL: This layer ONLY validates + logs + blocks. NO auto-correction.
       // Alpha's decision authority is maintained - we detect errors but never modify values.
 
@@ -5557,7 +5557,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       }
 
       // CCIP-2026-0527A: Single-TP architecture. Dual-TP system removed.
-      // Alpha outputs one takeProfit â€” where the thesis exhausts.
+      // Alpha outputs one takeProfit — where the thesis exhausts.
       // tp1Price/tp2Price retained as null for backwards-compat with downstream interfaces.
       const tp1Price: number | null = null;
       const tp1Reasoning: string | null = null;
@@ -5574,7 +5574,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       // CCIP-2026-0324G: trader_statement extraction and word count enforcement.
       // The output schema requires 80+ words. This post-LLM check extracts the field,
       // logs a governance violation when it is absent or too short, and passes it downstream
-      // for audit trail and UI display. Trade is NOT blocked â€” the statement is advisory
+      // for audit trail and UI display. Trade is NOT blocked — the statement is advisory
       // audit infrastructure. Under token pressure (long answer_sheet), the statement may
       // degrade silently; this guard makes the degradation observable.
       // SSOT: coordinator-alpha.ts is the sole extraction and enforcement point.
@@ -5582,7 +5582,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       const traderStatementWordCount = rawTraderStatement
         ? rawTraderStatement.trim().split(/\s+/).filter(Boolean).length
         : 0;
-      // CCIP-2026-0415A: Use correctedAction â€” 0415A may have upgraded NO_TRADE â†’ BUY/SELL.
+      // CCIP-2026-0415A: Use correctedAction — 0415A may have upgraded NO_TRADE → BUY/SELL.
       if (correctedAction === 'BUY' || correctedAction === 'SELL') {
         if (!rawTraderStatement || traderStatementWordCount < 30) {
           logViolation({
@@ -5618,12 +5618,12 @@ Return PURE JSON only â€” all required fields from the schema in my system 
           alphaMaxDeviationPips = 20;
         }
         if (correctedAction !== 'NO_TRADE') {
-          console.warn(`[Alpha Coordinator] max_entry_deviation_pips missing from Alpha response â€” applying ${alphaMaxDeviationPips} pip fallback for ${symbol}`);
+          console.warn(`[Alpha Coordinator] max_entry_deviation_pips missing from Alpha response — applying ${alphaMaxDeviationPips} pip fallback for ${symbol}`);
         }
       }
 
       // ------------------------------------------------------------------
-      // CCIP-2026-0511B: M5 TP CONTRACT â€” extract proof fields + validate.
+      // CCIP-2026-0511B: M5 TP CONTRACT — extract proof fields + validate.
       // ------------------------------------------------------------------
       // TP placement must be anchored to the CURRENT M5 leg's deliverable reach.
       // Alpha emits proof fields on every BUY/SELL output. The coordinator:
@@ -5677,7 +5677,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         if (!tp1PlacementVsAnchor) advisories.push('tp1_placement_vs_anchor_missing');
         if (tp1PlacementVsAnchor === 'beyond_pocket') advisories.push('tp1_placed_beyond_m5_pocket');
 
-        // Forbidden anchor vocabulary â€” H1/M15 or round-number references as the PRIMARY anchor.
+        // Forbidden anchor vocabulary — H1/M15 or round-number references as the PRIMARY anchor.
         const ROUND_NUMBER_RE = /\b(round\s*(number|level)|whole\s*(hundred|thousand)|psychological|\d{2,}0{2,}(\.0+)?)\b/i;
         const HTF_ANCHOR_RE = /\b(h1|h4|d1|w1|m15|1h|4h|daily|weekly|higher\s*time\s*frame|htf)\b/i;
         const anchorsToCheck = [
@@ -5698,7 +5698,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
 
         if (advisories.length > 0) {
           console.warn(
-            `[Alpha M5 TP Contract] ${symbol} ${correctedAction} â€” advisories: ${advisories.join(', ')}`
+            `[Alpha M5 TP Contract] ${symbol} ${correctedAction} — advisories: ${advisories.join(', ')}`
           );
           logViolation({
             violationType: 'M5_TP_CONTRACT_ADVISORY',
@@ -5720,7 +5720,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       }
 
       return {
-        // CCIP-2026-0415A: Use correctedAction â€” may differ from original action const after tier correction.
+        // CCIP-2026-0415A: Use correctedAction — may differ from original action const after tier correction.
         action: correctedAction as 'BUY' | 'SELL' | 'NO_TRADE',
         decision: correctedAction,
         entry,
@@ -5740,7 +5740,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         style_intent: styleIntent || undefined,
         execution_preference: executionPreference || undefined,
         acceptable_profit_range: acceptableProfitRange || undefined,
-        // CCIP-2026-0319A (Fix 3): Use resolved values â€” may differ from raw LLM output
+        // CCIP-2026-0319A (Fix 3): Use resolved values — may differ from raw LLM output
         // if wait_condition was synthesised from entry_advisory or entry_mode was downgraded.
         entry_mode: resolvedEntryMode as 'execute_now' | 'wait_pullback' | 'push_confirmation' | undefined,
         entry_spec: {
@@ -5752,20 +5752,20 @@ Return PURE JSON only â€” all required fields from the schema in my system 
         narrativeValidation: narrativeValidation || undefined,
         entry_advisory: entryAdvisory || undefined,
         answer_sheet: answerSheet,
-        // CCIP-2026-0321A: Alpha's stated tolerance â€” passed to executor for enforcement
+        // CCIP-2026-0321A: Alpha's stated tolerance — passed to executor for enforcement
         max_entry_deviation_pips: correctedAction !== 'NO_TRADE' ? alphaMaxDeviationPips : undefined,
         // CCIP-2026-0324G: Pass trader_statement through for audit trail and UI display
         trader_statement: rawTraderStatement,
-        // CCIP-2026-0413-CONFIDENCE-TEXT: Alpha's original text tier â€” passed through for DB and UI
+        // CCIP-2026-0413-CONFIDENCE-TEXT: Alpha's original text tier — passed through for DB and UI
         confidence_tier: confidenceTier || undefined,
-        // CCIP-2026-0510C: Continuous confidence inside the tier band â€” surfaces per-scan spread.
+        // CCIP-2026-0510C: Continuous confidence inside the tier band — surfaces per-scan spread.
         confidence_continuous: tradeConfidenceContinuous,
-        // CCIP-2026-0420A: Structural references for TP and SL â€” persisted to alpha_decisions.
+        // CCIP-2026-0420A: Structural references for TP and SL — persisted to alpha_decisions.
         // These were defined in the output schema and produced by Alpha but never extracted
         // from the parsed response. Both fields are now passed through for DB audit.
         tp_structural_reference: typeof parsed.tp_structural_reference === 'string' ? parsed.tp_structural_reference : undefined,
         sl_structural_reference: typeof parsed.sl_structural_reference === 'string' ? parsed.sl_structural_reference : undefined,
-        // CCIP-2026-0511B: M5 TP CONTRACT proof fields â€” persisted to goal_session_trades.
+        // CCIP-2026-0511B: M5 TP CONTRACT proof fields — persisted to goal_session_trades.
         tp_structural_justification: tpStructuralJustification,
         tp_m5_leg_length_pips: tpM5LegLengthPips,
         tp_m5_consecutive_same_color_candles: tpM5ConsecutiveSameColor,
@@ -5802,7 +5802,7 @@ Return PURE JSON only â€” all required fields from the schema in my system 
       };
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : String(error);
-      console.error('[Alpha Coordinator] âŒ Parse error:', errorMsg);
+      console.error('[Alpha Coordinator] ❌ Parse error:', errorMsg);
       console.error('[Alpha Coordinator] Symbol:', symbol);
       console.error('[Alpha Coordinator] This is likely an LLM response formatting issue');
 
@@ -5831,11 +5831,11 @@ Return PURE JSON only â€” all required fields from the schema in my system 
    * No pre-synthesized verdicts, levels, or recommended actions.
    */
   private buildAdvisoryContext(adversarial?: AdversarialSignal, regime?: RegimeSnapshot): string {
-    // CCIP-2026-0421 (SESSION NEUTRALITY â€” REGIME ORACLE REMOVAL):
+    // CCIP-2026-0421 (SESSION NEUTRALITY — REGIME ORACLE REMOVAL):
     // The Regime Oracle block has been removed from Alpha's prompt.
     //
     // Root cause: The Regime Oracle output pre-scores market conditions with labels like
-    // "Volatility Score: 15/100", "ATR State: compressed", "Session: asian" â€” these are
+    // "Volatility Score: 15/100", "ATR State: compressed", "Session: asian" — these are
     // pre-synthesized assessments that condition Alpha to conclude "conditions are poor"
     // before reading a single candle. Combined with session-biased pair personality text,
     // these labels were the primary driver of universal NO_TRADE during Asian sessions.
@@ -5849,10 +5849,10 @@ Return PURE JSON only â€” all required fields from the schema in my system 
     //
     // Alpha reads this raw evidence and forms his own assessment of conditions.
     // He does not need a pre-scored "Volatility Score: 15/100" to tell him the market
-    // is quiet â€” he can see that from the ATR values and candle ranges directly.
+    // is quiet — he can see that from the ATR values and candle ranges directly.
     // The Regime Oracle's job is done by the data Alpha already receives.
     //
-    // The adversarial detector remains â€” it provides structural manipulation-detection
+    // The adversarial detector remains — it provides structural manipulation-detection
     // readings (stop runs, whipsaw counts, BOS) that Alpha cannot derive from candles alone.
     if (!adversarial) {
       return '';
