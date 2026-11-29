@@ -5,6 +5,7 @@
  * Stores learnings in database for future strategy improvement.
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 import { openAIClient } from './openai-client';
 import type { TradeContext, RewardResult } from './reward-engine';
@@ -39,7 +40,7 @@ PnL: $${trade.pnl.toFixed(2)}
 Duration: ${trade.duration_minutes}min
 Outcome: ${trade.outcome}
 
-Score: ${scoreImpact.oldScore} → ${scoreImpact.newScore} (${scoreImpact.scoreChange})
+Score: ${scoreImpact.oldScore} â†’ ${scoreImpact.newScore} (${scoreImpact.scoreChange})
 Factors: ${scoreImpact.factors.join(', ')}
 
 Analyze briefly:
@@ -54,7 +55,7 @@ Analyze briefly:
 
 Max 150 tokens.`;
 
-    console.log('[Performance Analyzer] 📊 Analyzing trade...');
+    console.log('[Performance Analyzer] ðŸ“Š Analyzing trade...');
 
     try {
       const response = await openAIClient.chat(
@@ -69,7 +70,7 @@ Max 150 tokens.`;
           }
         ],
         {
-          model: 'gpt-4o-mini',
+          model: LIGHT_MODEL,
           temperature: 0.3,
           max_tokens: 200,
           requestType: 'trade_analysis',
@@ -83,7 +84,7 @@ Max 150 tokens.`;
       // Store in database
       await this.storeAnalysis(userId, trade, scoreImpact, analysis, tradeId);
 
-      console.log(`[Performance Analyzer] ✅ Analysis complete`);
+      console.log(`[Performance Analyzer] âœ… Analysis complete`);
       console.log(`[Performance Analyzer] Lesson: ${analysis.lesson_learned}`);
 
       return analysis;
