@@ -9,9 +9,25 @@
       "hasChanged": false,
       "hash": "0fe3f920d236bb80c752ceb92cbfab318c74953a8dfd82fdb407d42c9e502790"
     },
+    "automatic-gap-filler": {
+      "hasChanged": false,
+      "hash": "25a4af3c11522752aaba80994cd529eb02b2123ac7ffafa85b35392db4b243db"
+    },
+    "autonomous-midtrade-executor": {
+      "hasChanged": false,
+      "hash": "a04bd9856633415387767fcd80cbc7aa922408affbf1c2fbc2a05814c812ceae"
+    },
+    "autonomous-position-monitor": {
+      "hasChanged": false,
+      "hash": "5bda495c5eb4fe0e267bea6a2b701eb81415b1d0cd8f941c15e78bb2379f7f2e"
+    },
     "autonomous-price-poller": {
       "hasChanged": false,
       "hash": "a05a659b496aa56b415b512d59f31382547084a706ed6a8e2f17a1bac37be69b"
+    },
+    "autonomous-wellness-monitor": {
+      "hasChanged": false,
+      "hash": "bfef5982c5edbfc3fe7f3e5906a2349a7846bdd67536bae6fa83633a7195de9f"
     },
     "backfill-historical-candles": {
       "hasChanged": false,
@@ -47,15 +63,19 @@
     },
     "finnhub-backfill": {
       "hasChanged": false,
-      "hash": "147c3c4d334384ee38335fb4b6c2748b673df53d5155be199004cd582bae5139"
+      "hash": "801ce0dd312be4dba26204370e1f750ea3167dba90c038e2c112474fc14da7ef"
     },
     "forex-gap-backfill": {
       "hasChanged": false,
-      "hash": "51735dae089b04711872efd5b96b1bf7cf50bcaa7c6f1e7c40fc7406145c4e27"
+      "hash": "5d8945a64feaae8db8a23bb0975f5f73c6f5b65c907c2d16a5f105319a15e917"
     },
     "get-latest-prices": {
       "hasChanged": false,
       "hash": "f7d5c635aa3334c9cd50c8e61788cd82cbf410042581cd87ec5a77c27c10855b"
+    },
+    "get-live-price": {
+      "hasChanged": false,
+      "hash": "24bdf523fb240cdc79c14cadabb82ce3a70a5d2c4b04982d936aac8a35080052"
     },
     "goal-session-scanner": {
       "hasChanged": false,
@@ -64,6 +84,10 @@
     "metaapi-backfill": {
       "hasChanged": false,
       "hash": "bd42c8b4d99f8f8cefefe4e1a483437084d867fdbbc7919aacaac09d4c5b8045"
+    },
+    "openai-chat": {
+      "hasChanged": false,
+      "hash": "1d0e22018db16dc203d1424bd6c03267d9d2d6f7a59c45293ac278b5dc5972fb"
     },
     "process-trade-closures": {
       "hasChanged": false,
@@ -129,25 +153,9 @@
       "hasChanged": false,
       "hash": "f7513ec701180f9c7da0f2ef6d296aa504fcd0b0ee0f4f2e9cd706beeacb5278"
     },
-    "get-live-price": {
+    "seed-cron-secret": {
       "hasChanged": false,
-      "hash": "24bdf523fb240cdc79c14cadabb82ce3a70a5d2c4b04982d936aac8a35080052"
-    },
-    "openai-chat": {
-      "hasChanged": false,
-      "hash": "1d0e22018db16dc203d1424bd6c03267d9d2d6f7a59c45293ac278b5dc5972fb"
-    },
-    "autonomous-wellness-monitor": {
-      "hasChanged": false,
-      "hash": "bfef5982c5edbfc3fe7f3e5906a2349a7846bdd67536bae6fa83633a7195de9f"
-    },
-    "autonomous-position-monitor": {
-      "hasChanged": false,
-      "hash": "5bda495c5eb4fe0e267bea6a2b701eb81415b1d0cd8f941c15e78bb2379f7f2e"
-    },
-    "autonomous-midtrade-executor": {
-      "hasChanged": false,
-      "hash": "a04bd9856633415387767fcd80cbc7aa922408affbf1c2fbc2a05814c812ceae"
+      "hash": "d97087f40c6f56602528f4e990bcc67b61ef290f03f09d26823db765a022ab4b"
     }
   }
 }

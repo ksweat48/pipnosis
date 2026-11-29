@@ -58,3 +58,12 @@ verify_jwt = false
 # Gap filler: Dukascopy candle backfill, invoked by pg_cron every 3 minutes
 [functions.automatic-gap-filler]
 verify_jwt = false
+
+[functions.finnhub-backfill]
+verify_jwt = true
+
+[functions.forex-gap-backfill]
+verify_jwt = true
+
+[functions.seed-cron-secret]
+verify_jwt = true
