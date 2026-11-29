@@ -92,7 +92,7 @@ Context:
 
 GUIDING PRINCIPLE:
 "If the market can offer something MEANINGFUL, adapt and trade.
-If it can only offer NOISE, wait â€” don't churn."
+If it can only offer NOISE, wait — don't churn."
 
 Your authority:
 - You can AFFIRM downshifted trades that are meaningful
@@ -117,7 +117,7 @@ ADJUSTMENTS: [Optional: any parameter adjustments you recommend, or "None"]`;
       calculationMetadata,
     } = proposal;
 
-    const checkStatus = (check: boolean) => (check ? 'âœ…' : 'âŒ');
+    const checkStatus = (check: boolean) => (check ? '✅' : '❌');
 
     return `Evaluate this downshifted goal proposal:
 
@@ -129,17 +129,17 @@ SYMBOL: ${calculationMetadata.symbol}
 PROGRESS: $${calculationMetadata.currentProgress.toFixed(2)} / $${calculationMetadata.remainingGoal.toFixed(2)} remaining
 
 ADJUSTED TRADE PARAMETERS:
-â€¢ Target Profit: $${adjustedTrade.targetProfit.toFixed(2)}
-â€¢ Stop Loss: ${adjustedTrade.stopLoss.toFixed(5)}
-â€¢ Risk:Reward: ${adjustedTrade.riskReward.toFixed(2)}:1
-â€¢ Est. Time to Fill: ${adjustedTrade.timeToFillMinutes} minutes
-â€¢ Position Size: ${adjustedTrade.positionSize.toFixed(2)} lots
-â€¢ Spread Cost: $${adjustedTrade.estimatedSpreadCost.toFixed(2)}
+• Target Profit: $${adjustedTrade.targetProfit.toFixed(2)}
+• Stop Loss: ${adjustedTrade.stopLoss.toFixed(5)}
+• Risk:Reward: ${adjustedTrade.riskReward.toFixed(2)}:1
+• Est. Time to Fill: ${adjustedTrade.timeToFillMinutes} minutes
+• Position Size: ${adjustedTrade.positionSize.toFixed(2)} lots
+• Spread Cost: $${adjustedTrade.estimatedSpreadCost.toFixed(2)}
 
 MARKET CONDITIONS:
-â€¢ Current ATR: ${volatilityContext.currentATR.toFixed(5)} (${(volatilityContext.atrMultiplierFromTypical * 100).toFixed(0)}% of typical)
-â€¢ Daily ATR: ${volatilityContext.dailyATR.toFixed(5)}
-â€¢ Session Liquidity: ${volatilityContext.sessionLiquidity.toUpperCase()}
+• Current ATR: ${volatilityContext.currentATR.toFixed(5)} (${(volatilityContext.atrMultiplierFromTypical * 100).toFixed(0)}% of typical)
+• Daily ATR: ${volatilityContext.dailyATR.toFixed(5)}
+• Session Liquidity: ${volatilityContext.sessionLiquidity.toUpperCase()}
 
 MEANINGFULNESS CHECKS:
 ${checkStatus(meaningfulnessChecks.meetsVolatilityFloor)} Volatility Floor (15% of daily ATR opportunity)
@@ -147,7 +147,7 @@ ${checkStatus(meaningfulnessChecks.meetsAccountFloor)} Account Floor (0.15% of a
 ${checkStatus(meaningfulnessChecks.meetsSpreadFloor)} Spread Floor (3x spread cost)
 ${checkStatus(meaningfulnessChecks.meetsHistoricalFloor)} Historical Floor (25% of avg win)
 
-RESULT: ${meaningfulnessChecks.anyMet ? 'âœ… PASSES (at least one threshold met)' : 'âŒ FAILS (no thresholds met)'}
+RESULT: ${meaningfulnessChecks.anyMet ? '✅ PASSES (at least one threshold met)' : '❌ FAILS (no thresholds met)'}
 
 REASONS FOR DOWNSHIFT:
 ${reasonsForDownshift.map((r, i) => `${i + 1}. ${r}`).join('\n')}
