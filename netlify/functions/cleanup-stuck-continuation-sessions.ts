@@ -190,4 +190,4 @@ const cleanupHandler: Handler = async (event, context) => {
 };
 
 // Run every 1 minute
-export const handler = schedule('*/1 * * * *', cleanupHandler);
+export const handler = cleanupHandler;
