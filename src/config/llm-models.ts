@@ -1,5 +1,5 @@
 /**
- * LLM model SSOT â€” MODEL-SWITCH-2026-11-29 (Haggai approved 2026-11-29 06:23 ET).
+ * LLM model SSOT — MODEL-SWITCH-2026-11-29 (Haggai approved 2026-11-29 06:23 ET).
  *
  * OpenAI shuts down gpt-4o and gpt-4o-mini on 2027-01-14. Offline test
  * (pipnosis-background/model-switch-test.md) picked:
