@@ -45,6 +45,10 @@
       "hasChanged": false,
       "hash": "51735dae089b04711872efd5b96b1bf7cf50bcaa7c6f1e7c40fc7406145c4e27"
     },
+    "get-latest-prices": {
+      "hasChanged": false,
+      "hash": "f7d5c635aa3334c9cd50c8e61788cd82cbf410042581cd87ec5a77c27c10855b"
+    },
     "goal-session-scanner": {
       "hasChanged": false,
       "hash": "c8316c13c390f7f31198ce13618176aafa3ac0e18600d098d4763987006e0db3"
@@ -56,6 +60,10 @@
     "process-trade-closures": {
       "hasChanged": false,
       "hash": "effaef6f9fbe36b0c0eb556fe2a8f643518d3a932ddbc4bd5f38715902f602ce"
+    },
+    "save-websocket-price": {
+      "hasChanged": false,
+      "hash": "16f8207a351e43b8951bbf2cd9e80e198b893da8f4e29ca79a8d2e50d8777eeb"
     },
     "send-feedback-notification": {
       "hasChanged": false,
@@ -73,6 +81,14 @@
       "hasChanged": false,
       "hash": "36b08afdbfd434b121ef38ca8cb17f399d427404bffd45e88e3464f362a29c2f"
     },
+    "stripe-create-checkout-session": {
+      "hasChanged": false,
+      "hash": "543a50a75aeb04fda9a5cf71bd92d1907a7529e52bd294b7b2f8503391bbfcef"
+    },
+    "stripe-create-portal-session": {
+      "hasChanged": false,
+      "hash": "69de8669a850a459a927513398814505e2b845b146a8058f9dcb46e10047867f"
+    },
     "test-alpha-comprehensive": {
       "hasChanged": false,
       "hash": "687d4f5f91f9a84db6fcce27e13c1679ba443afccaaa51d5437a38a21a7f3442"
@@ -89,25 +105,25 @@
       "hasChanged": false,
       "hash": "aa7d79fe061f9296d9c8c5873916fd2116ea5cf7797fb130b79dc68a49a2182d"
     },
-    "get-latest-prices": {
-      "hasChanged": false,
-      "hash": "f7d5c635aa3334c9cd50c8e61788cd82cbf410042581cd87ec5a77c27c10855b"
-    },
-    "save-websocket-price": {
-      "hasChanged": false,
-      "hash": "16f8207a351e43b8951bbf2cd9e80e198b893da8f4e29ca79a8d2e50d8777eeb"
-    },
-    "stripe-create-checkout-session": {
-      "hasChanged": false,
-      "hash": "543a50a75aeb04fda9a5cf71bd92d1907a7529e52bd294b7b2f8503391bbfcef"
-    },
-    "stripe-create-portal-session": {
-      "hasChanged": false,
-      "hash": "69de8669a850a459a927513398814505e2b845b146a8058f9dcb46e10047867f"
-    },
     "verify-membership-purchase": {
       "hasChanged": false,
       "hash": "f7513ec701180f9c7da0f2ef6d296aa504fcd0b0ee0f4f2e9cd706beeacb5278"
+    },
+    "cleanup-stuck-continuation-sessions": {
+      "hasChanged": false,
+      "hash": "fafeabb26cbcfcacecbd7d7dd8fb28a1cfacdd7a692d31bbe691b3eb1fa7d2d4"
+    },
+    "compute-daily-pip-index": {
+      "hasChanged": false,
+      "hash": "f04b91711cb6b69fc9db4e4bd092166e6bdbd1e5d9c2c06d7ed2dbdafbc70051"
+    },
+    "realtime-prices-cleanup": {
+      "hasChanged": false,
+      "hash": "d529e1f9d9e7b9d0931b62b9b44a101f547f5cafeaa19b41da447e6aee4d66ec"
+    },
+    "scan-vwap-kisses": {
+      "hasChanged": false,
+      "hash": "7dcfb85b75218680747eba2c0bd09d732298b4c3d1f326f4b1e8ac2d26ae241b"
     }
   }
 }

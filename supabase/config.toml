@@ -18,3 +18,16 @@ verify_jwt = false
 
 [functions.verify-membership-purchase]
 verify_jwt = false
+
+# Wave 2: scheduled scanners (invoked by pg_cron via net.http_post with anon key)
+[functions.realtime-prices-cleanup]
+verify_jwt = false
+
+[functions.cleanup-stuck-continuation-sessions]
+verify_jwt = false
+
+[functions.compute-daily-pip-index]
+verify_jwt = false
+
+[functions.scan-vwap-kisses]
+verify_jwt = false
