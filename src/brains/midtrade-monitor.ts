@@ -430,7 +430,7 @@ Return JSON:
     try {
       const sentimentData = await sentimentCoordinator.getSentimentForMidTrade(snapshot.sym);
       sentimentContext = sentimentData.current
-        ? `\nSENTIMENT: ${sentimentData.current.sentiment}, Vol: ${sentimentData.current.volatility}, USD: ${sentimentData.current.usd_strength}\nWarnings: ${sentimentData.current.warnings.join(', ') || 'none'}${sentimentData.hasFlipped ? '\nâš ï¸ SENTIMENT FLIPPED' : ''}`
+        ? `\nSENTIMENT: ${sentimentData.current.sentiment}, Vol: ${sentimentData.current.volatility}, USD: ${sentimentData.current.usd_strength}\nWarnings: ${sentimentData.current.warnings.join(', ') || 'none'}${sentimentData.hasFlipped ? '\n⚠️ SENTIMENT FLIPPED' : ''}`
         : '\nSentiment: unavailable';
     } catch (error) {
       console.error(`[MidTrade Hard] Sentiment context failed for ${snapshot.sym}:`, error);
@@ -555,7 +555,7 @@ Return JSON:
       tr: snapshot.tr
     });
 
-    // Count votes â€” CCIP-2026-0410A: Low-confidence omega votes are abstained (excluded),
+    // Count votes — CCIP-2026-0410A: Low-confidence omega votes are abstained (excluded),
     // not treated as exit votes. Only votes with meaningful confidence count.
     const allVotes = [trendVote, volVote, reversalVote, confirmationVote].filter(v => v !== null) as OmegaVote[];
     const votes = allVotes.filter(v => v.confidence >= 20); // Exclude unreliable sensor data
