@@ -1,7 +1,8 @@
-// CCIP-2026-0404A: DEAD CODE — aiMarketEngine is not imported by any other module.
+// CCIP-2026-0404A: DEAD CODE â€” aiMarketEngine is not imported by any other module.
 // This legacy engine uses a generic "expert forex analyst" prompt and predates Alpha's identity system.
-// All live market analysis routes through coordinator-alpha.ts → alpha-identity.ts.
+// All live market analysis routes through coordinator-alpha.ts â†’ alpha-identity.ts.
 // This file is retained for reference only. Do not add new imports of this module.
+import { LIGHT_MODEL } from '../config/llm-models';
 import { TechnicalSignal } from './technicalScanEngine';
 import { openAIClient } from '@/services/openai-client';
 
@@ -165,7 +166,7 @@ Provide your analysis in the following JSON format (respond ONLY with valid JSON
       const systemPrompt = 'You are an expert forex technical analyst. Provide concise, actionable trading analysis in JSON format.';
 
       const content = await openAIClient.complete(systemPrompt, prompt, {
-        model: 'gpt-4o',
+        model: LIGHT_MODEL,
         temperature: 0.3,
         max_tokens: 800
       });
