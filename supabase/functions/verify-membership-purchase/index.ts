@@ -17,6 +17,36 @@ function json(body: unknown, status: number): Response {
   });
 }
 
+// AUTH-FIX 2026-11-29 (Pipnosis audit): require a signed-in user.
+// The anon key is public (it ships in the website), so it is NOT accepted as a user:
+// auth.getUser() only succeeds for a real user access token.
+async function requireUser(req: Request): Promise<{ id: string; email?: string } | Response> {
+  const header = req.headers.get('Authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const deny = () =>
+    new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  if (!token) return deny();
+  const { createClient } = await import('npm:@supabase/supabase-js@2');
+  const authClient = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    { auth: { persistSession: false } },
+  );
+  const { data, error } = await authClient.auth.getUser(token);
+  if (error || !data?.user?.id) return deny();
+  return { id: data.user.id, email: data.user.email ?? undefined };
+}
+
+// AUTH-FIX: success/cancel/return URLs only ever point at our own site (no open redirect).
+const ALLOWED_ORIGINS = ['https://pipnosis.com', 'https://www.pipnosis.com'];
+function safeOrigin(req: Request): string {
+  const o = req.headers.get('origin') ?? '';
+  return ALLOWED_ORIGINS.includes(o) ? o : 'https://pipnosis.com';
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 200, headers: corsHeaders });
@@ -25,6 +55,9 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return json({ error: 'Method not allowed' }, 405);
   }
+
+  const caller = await requireUser(req);
+  if (caller instanceof Response) return caller;
 
   try {
     const { sessionId } = await req.json().catch(() => ({}));
@@ -64,6 +97,11 @@ Deno.serve(async (req) => {
     if (!userId || !packageId) {
       console.error('[verify-purchase] Missing metadata in session');
       return json({ error: 'Missing purchase metadata' }, 400);
+    }
+
+    // AUTH-FIX: only the buyer can verify their own checkout session.
+    if (userId !== caller.id) {
+      return json({ error: 'Forbidden' }, 403);
     }
 
     if (purchaseType === 'membership' || purchaseType === 'membership_upgrade') {
@@ -177,39 +215,12 @@ Deno.serve(async (req) => {
       );
     }
 
+    // AUTH-FIX: credit packs are granted ONLY by the signature-verified Stripe webhook.
+    // The old branch here called add_credits_transaction with no idempotency key, so the same
+    // paid session could be replayed for unlimited credits (and was always double-credited
+    // together with the webhook). The website never calls this function for credit packs.
     if (purchaseType === 'credits') {
-      const { data: pkg, error: pkgError } = await supabase
-        .from('token_packages')
-        .select('token_amount, name, price_usd')
-        .eq('id', packageId)
-        .maybeSingle();
-
-      if (pkgError || !pkg) {
-        return json({ error: 'Credit package not found' }, 404);
-      }
-
-      const pkgData = pkg as { token_amount: number; name: string; price_usd: string };
-
-      const { error: creditError } = await supabase.rpc('add_credits_transaction', {
-        p_user_id: userId,
-        p_amount: pkgData.token_amount,
-        p_transaction_type: 'package_purchase',
-        p_description: `Purchased ${pkgData.name} - $${pkgData.price_usd} (verified)`,
-      });
-
-      if (creditError) {
-        if (
-          creditError.message?.includes('duplicate') ||
-          creditError.message?.includes('already')
-        ) {
-          return json({ success: true, alreadyGranted: true }, 200);
-        }
-        console.error('[verify-purchase] Failed to add credits:', creditError.message);
-        return json({ error: 'Failed to add credits' }, 500);
-      }
-
-      console.log(`[verify-purchase] Added ${pkgData.token_amount} credits to user ${userId}`);
-      return json({ success: true, creditsAdded: pkgData.token_amount }, 200);
+      return json({ success: true, alreadyGranted: true, grantedBy: 'webhook' }, 200);
     }
 
     return json({ error: `Unknown purchase type: ${purchaseType}` }, 400);
