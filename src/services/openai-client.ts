@@ -1,5 +1,6 @@
 import { getMaxRetries, getRetryDelayMs, getMinInterCallMs } from '../config/concurrent-execution-config';
 import { backendFunctionUrl } from './backend-endpoints';
+import { LIGHT_MODEL, GPT6_PROXY_ROUTE, NETLIFY_OPENAI_CHAT_URL, isGpt6Model, modelSamplingParams, type ReasoningEffort } from '../config/llm-models';
 
 /**
  * Secure OpenAI Client Service (Context-Aware)
@@ -9,11 +10,11 @@ import { backendFunctionUrl } from './backend-endpoints';
  * Architecture (DUAL-MODE):
  *
  * BROWSER MODE:
- *   Frontend → openai-client.ts → Netlify Function → OpenAI API
+ *   Frontend â†’ openai-client.ts â†’ Netlify Function â†’ OpenAI API
  *                                  (has API key, user auth required)
  *
  * SERVER MODE (Scheduled Functions):
- *   Scheduled Function → openai-client.ts → OpenAI API (direct)
+ *   Scheduled Function â†’ openai-client.ts â†’ OpenAI API (direct)
  *                                           (service API key, no user auth)
  *
  * Context Detection:
@@ -25,7 +26,7 @@ import { backendFunctionUrl } from './backend-endpoints';
  * - All LLM calls from ALL concurrent symbols pass through a single queue
  * - Enforces minimum spacing between consecutive OpenAI API requests
  * - Prevents thundering-herd where 3 symbols converge on the LLM at the same time
- * - This is the SSOT for rate limit enforcement — the orchestrator stagger is redundant
+ * - This is the SSOT for rate limit enforcement â€” the orchestrator stagger is redundant
  */
 
 interface ChatMessage {
@@ -39,13 +40,15 @@ interface ChatCompletionOptions {
   /** @deprecated Use max_completion_tokens. This field is translated to max_completion_tokens before sending to OpenAI. */
   max_tokens?: number;
   max_completion_tokens?: number;
+  /** MODEL-SWITCH-2026-11-29: GPT-6 reasoning effort. temperature is only sent when this is 'none'. */
+  reasoning_effort?: ReasoningEffort;
   requestType?: string;
   endpoint?: string;
   symbol?: string;
   /**
    * CCIP-2026-0510L: OpenAI Structured Outputs.
    * When supplied, OpenAI binds the response to the provided JSON schema at
-   * the transport layer — responses missing required fields cannot be returned.
+   * the transport layer â€” responses missing required fields cannot be returned.
    * Requires model gpt-4o-2024-08-06 or newer.
    * SSOT: src/config/alpha-output-schema.ts.
    */
@@ -76,7 +79,7 @@ interface ChatCompletionResponse {
     prompt_tokens: number;
     completion_tokens: number;
     total_tokens: number;
-    // CCIP-2026-0329A: OpenAI prompt caching — present when store:true is sent in request
+    // CCIP-2026-0329A: OpenAI prompt caching â€” present when store:true is sent in request
     prompt_tokens_details?: {
       cached_tokens?: number;
       audio_tokens?: number;
@@ -85,33 +88,33 @@ interface ChatCompletionResponse {
 }
 
 /**
- * Global LLM Request Queue — Singleton
+ * Global LLM Request Queue â€” Singleton
  *
  * Enforces minimum spacing between consecutive OpenAI API calls,
  * regardless of how many concurrent symbol evaluations are in flight.
  *
  * Architecture: Token-bucket with minimum inter-call spacing.
- * All calls — Alpha coordinator, Omega-8, mid-trade evaluator — share this queue.
+ * All calls â€” Alpha coordinator, Omega-8, mid-trade evaluator â€” share this queue.
  *
  * CCIP-2026-03-04: Reduced minInterCallMs from 4000ms to 1500ms.
  * CCIP-2026-03-06: Reduced minInterCallMs from 1500ms to 1000ms.
- * Rationale: maxConcurrentSymbols increased 2→3. At 1500ms with 3 concurrent
+ * Rationale: maxConcurrentSymbols increased 2â†’3. At 1500ms with 3 concurrent
  * symbols and 2 LLM calls per symbol, peak queue is 6 slots = 9s queue wait.
- * At 1000ms, same 6 slots = 6s queue wait — identical to 2-symbol budget at 1500ms.
- * Formula: (maxConcurrentSymbols × 2 LLM calls) × minInterCallMs ≤ available budget
- *   Old: (2 × 2) × 1500ms = 6s ✓
- *   New: (3 × 2) × 1000ms = 6s ✓
+ * At 1000ms, same 6 slots = 6s queue wait â€” identical to 2-symbol budget at 1500ms.
+ * Formula: (maxConcurrentSymbols Ã— 2 LLM calls) Ã— minInterCallMs â‰¤ available budget
+ *   Old: (2 Ã— 2) Ã— 1500ms = 6s âœ“
+ *   New: (3 Ã— 2) Ã— 1000ms = 6s âœ“
  * 1000ms still maintains anti-thundering-herd protection (OpenAI rate limit is 20 req/s,
- * we are sending max 1 req/s — well within limit).
+ * we are sending max 1 req/s â€” well within limit).
  * Scan time improvement: 9 symbols in 3 batches of 3 vs 5 batches of 2 = ~40% faster.
  *
  * CCIP-2026-03-11: Reduced minInterCallMs from 1000ms to 500ms.
- * Rationale: Production logs showed 18 LLM calls (9 symbols × 2 calls) × 1000ms = 18s
- * of pure queue wait — the dominant contributor to 4-minute scan times.
- * Queue budget: (3 symbols × 2 calls) × 500ms = 3s queue wait (50% reduction).
- * OpenAI rate limit is 20 req/s; 500ms spacing = 2 req/s — well within the allowed rate.
+ * Rationale: Production logs showed 18 LLM calls (9 symbols Ã— 2 calls) Ã— 1000ms = 18s
+ * of pure queue wait â€” the dominant contributor to 4-minute scan times.
+ * Queue budget: (3 symbols Ã— 2 calls) Ã— 500ms = 3s queue wait (50% reduction).
+ * OpenAI rate limit is 20 req/s; 500ms spacing = 2 req/s â€” well within the allowed rate.
  * Anti-thundering-herd protection is maintained: calls still cannot burst simultaneously.
- *   New: (3 × 2) × 500ms = 3s ✓ (vs 6s at 1000ms)
+ *   New: (3 Ã— 2) Ã— 500ms = 3s âœ“ (vs 6s at 1000ms)
  *
  * Circuit Breaker: After CIRCUIT_TRIP_THRESHOLD consecutive insufficient_quota
  * errors, all API calls are blocked for CIRCUIT_RESET_MS to prevent cascading
@@ -121,8 +124,8 @@ class LLMRequestQueue {
   private lastCallTimestampMs = 0;
   private queue: Array<() => void> = [];
   private processing = false;
-  // CCIP-2026-03-12: 500ms → 100ms. OpenAI allows 20 req/s; 100ms = 10 req/s (2x safety margin).
-  // Queue budget: (5 symbols × 2 calls) × 100ms = 1s total queue wait (down from 9s at 500ms).
+  // CCIP-2026-03-12: 500ms â†’ 100ms. OpenAI allows 20 req/s; 100ms = 10 req/s (2x safety margin).
+  // Queue budget: (5 symbols Ã— 2 calls) Ã— 100ms = 1s total queue wait (down from 9s at 500ms).
   // Anti-thundering-herd protection maintained: calls still cannot burst simultaneously.
   // SSOT value owned by concurrent-execution-config.ts; injected at queue construction time.
   private readonly minInterCallMs: number;
@@ -161,7 +164,7 @@ class LLMRequestQueue {
 
   recordSuccess(): void {
     if (this.consecutiveQuotaFailures > 0) {
-      console.log('[LLM Queue] Success recorded — resetting quota failure counter.');
+      console.log('[LLM Queue] Success recorded â€” resetting quota failure counter.');
     }
     this.consecutiveQuotaFailures = 0;
   }
@@ -217,26 +220,26 @@ class LLMRequestQueue {
 
 // CCIP-2026-03-12: minInterCallMs sourced from SSOT via getMinInterCallMs().
 // Value defined in concurrent-execution-config.ts rateLimiting.minInterCallMs (100ms).
-// Do NOT hardcode this value here — changes to the SSOT propagate automatically.
+// Do NOT hardcode this value here â€” changes to the SSOT propagate automatically.
 const llmRequestQueue = new LLMRequestQueue(getMinInterCallMs());
 
 class OpenAIClient {
   private readonly functionUrl: string;
-  // CCIP-2026-03-13e: maxRetries sourced from SSOT — getMaxRetries() returns 0 (zero retries).
+  // CCIP-2026-03-13e: maxRetries sourced from SSOT â€” getMaxRetries() returns 0 (zero retries).
   // With OPENAI_REQUEST_TIMEOUT_MS=45s a retry would push total to ~90s+overhead > 60s Netlify limit.
   // Zero retries: one clean 55s window per symbol; 504s become graceful NO_TRADE.
   // CCIP-2026-03-16 (RETRY-RESTORE): maxRetries sourced from SSOT via getMaxRetries() = 1.
   // Previous CCIP-2026-03-13e set this to 0 because a retry on an 18s request risked the 50s
   // Netlify kill wall. That constraint is resolved: OPENAI_REQUEST_TIMEOUT_MS=45s and
   // netlify.toml timeout=60s mean each invocation has a 60s window. When a 504 arrives, the
-  // Netlify function is already dead. The browser retry is a NEW invocation — a fresh 60s budget.
+  // Netlify function is already dead. The browser retry is a NEW invocation â€” a fresh 60s budget.
   // No timeout compounding occurs. See concurrent-execution-config.ts resilience block for the
   // full CCIP-2026-03-16 change record and safety contract.
   // SSOT: concurrent-execution-config.ts resilience.maxRetries owns this value.
   private readonly maxRetries = getMaxRetries();
   private readonly baseDelayMs = getRetryDelayMs();
-  // CCIP-2026-03-12: OMEGA-8 IS PURELY DETERMINISTIC — ONE LLM CALL PER SYMBOL ONLY.
-  // Previous comments referencing "TWO sequential LLM calls (Omega-8 → Alpha)" are obsolete.
+  // CCIP-2026-03-12: OMEGA-8 IS PURELY DETERMINISTIC â€” ONE LLM CALL PER SYMBOL ONLY.
+  // Previous comments referencing "TWO sequential LLM calls (Omega-8 â†’ Alpha)" are obsolete.
   // Omega-8 was refactored to a pure pattern sensor with zero LLM calls. Only Alpha calls the LLM.
   //
   // fetchTimeoutMs is the client-side AbortController deadline for a single Alpha LLM fetch.
@@ -250,27 +253,27 @@ class OpenAIClient {
   //   server wall-clock worst   = 53s
   // fetchTimeoutMs must be > 53s. Set to 65s: 12s safety buffer beyond server worst-case.
   //
-  // TIMEOUT BUDGET HIERARCHY (SSOT — all values must satisfy all invariants):
-  //   OPENAI_REQUEST_TIMEOUT_MS (server)  = 45s  — netlify/functions/openai-chat.ts (SSOT)
-  //   FUNCTION_TIMEOUT_MS (Netlify fn)    = 55s  — netlify/functions/openai-chat.ts (SSOT)
-  //   netlify.toml openai-chat timeout    = 60s  — netlify.toml [functions."openai-chat"]
-  //   fetchTimeoutMs (client)             = 65s  — this file (SSOT for client-side timeout)
-  //   symbolTimeoutMs / sessionTimeouts   = 90s  — concurrent-execution-config.ts
-  //   councilTimeoutMs                    = 300s — concurrent-execution-config.ts
+  // TIMEOUT BUDGET HIERARCHY (SSOT â€” all values must satisfy all invariants):
+  //   OPENAI_REQUEST_TIMEOUT_MS (server)  = 45s  â€” netlify/functions/openai-chat.ts (SSOT)
+  //   FUNCTION_TIMEOUT_MS (Netlify fn)    = 55s  â€” netlify/functions/openai-chat.ts (SSOT)
+  //   netlify.toml openai-chat timeout    = 60s  â€” netlify.toml [functions."openai-chat"]
+  //   fetchTimeoutMs (client)             = 65s  â€” this file (SSOT for client-side timeout)
+  //   symbolTimeoutMs / sessionTimeouts   = 90s  â€” concurrent-execution-config.ts
+  //   councilTimeoutMs                    = 300s â€” concurrent-execution-config.ts
   //
   // INVARIANTS (must never be violated):
   //   1. OPENAI_REQUEST_TIMEOUT_MS + max_pre_work < FUNCTION_TIMEOUT_MS
-  //      (52s + 6s = 58s ≤ 58s ✓  — zero margin; FUNCTION_TIMEOUT kills first if OpenAI slow)
+  //      (52s + 6s = 58s â‰¤ 58s âœ“  â€” zero margin; FUNCTION_TIMEOUT kills first if OpenAI slow)
   //   2. FUNCTION_TIMEOUT_MS < netlify.toml openai-chat timeout
-  //      (58s < 60s ✓  — 2s safety margin)
+  //      (58s < 60s âœ“  â€” 2s safety margin)
   //   3. fetchTimeoutMs >= FUNCTION_TIMEOUT_MS + network_overhead
-  //      (65s >= 58s + 7s ✓  — matches server self-kill window)
+  //      (65s >= 58s + 7s âœ“  â€” matches server self-kill window)
   //   4. symbolTimeoutMs > pre-work_max + fetchTimeoutMs
-  //      (90s > 12s + 65s = 77s ✓  — 13s safety margin)
+  //      (90s > 12s + 65s = 77s âœ“  â€” 13s safety margin)
   //
-  // CCIP-2026-0511T: Server budget raised from 45s→52s to cover P99 Alpha latency (~42s
+  // CCIP-2026-0511T: Server budget raised from 45sâ†’52s to cover P99 Alpha latency (~42s
   // observed at 60k prompt tokens). See openai-chat.ts for rationale. Client fetchTimeoutMs
-  // unchanged at 65s — still satisfies invariant #3 against the new 58s server ceiling.
+  // unchanged at 65s â€” still satisfies invariant #3 against the new 58s server ceiling.
   //
   // SSOT: OPENAI_REQUEST_TIMEOUT_MS is owned by netlify/functions/openai-chat.ts.
   //       If OPENAI_REQUEST_TIMEOUT_MS changes, recalculate all values per the invariants above.
@@ -334,7 +337,7 @@ class OpenAIClient {
     console.log('[OpenAI Client] Server-side direct call to OpenAI API', {
       endpoint: options.endpoint || 'unknown',
       requestType: options.requestType || 'unknown',
-      model: options.model || 'gpt-4o-mini'
+      model: options.model || LIGHT_MODEL
     });
 
     const resolvedBudget = options.max_completion_tokens ?? options.max_tokens ?? 2000;
@@ -345,9 +348,9 @@ class OpenAIClient {
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: options.model || 'gpt-4o-mini',
+        model: options.model || LIGHT_MODEL,
         messages: messages,
-        temperature: options.temperature ?? 0.7,
+        ...modelSamplingParams(options.model || LIGHT_MODEL, options.temperature, options.reasoning_effort),
         max_completion_tokens: resolvedBudget,
         store: false,
         // CCIP-2026-0510L: Structured Outputs binding. Forwarded when caller
@@ -363,7 +366,7 @@ class OpenAIClient {
       // strict-schema rejections are diagnosable rather than "Unknown".
       const errMsg = errorData.error?.message || errorData.error || 'Unknown';
       const errType = errorData.error?.type || errorData.error?.code || '';
-      console.error(`[OpenAI Client] Server-side ${response.status} — type=${errType} msg="${String(errMsg).slice(0, 400)}"`);
+      console.error(`[OpenAI Client] Server-side ${response.status} â€” type=${errType} msg="${String(errMsg).slice(0, 400)}"`);
       throw new Error(`OpenAI API error: ${response.status} - ${errType ? `[${errType}] ` : ''}${errMsg}`);
     }
 
@@ -387,7 +390,7 @@ class OpenAIClient {
    *
    * OpenAI's automatic KV-prefix caching is permanently on. It keys on the PREFIX of the
    * messages array. When the first system message changes on every request (previous behaviour),
-   * every call is a cache miss — the full 50-60k identity tokens are re-processed from scratch
+   * every call is a cache miss â€” the full 50-60k identity tokens are re-processed from scratch
    * for every symbol, blowing the Netlify 60s window.
    *
    * By keeping the system prompt BYTE-IDENTICAL across all symbols in a scan (and across
@@ -399,10 +402,10 @@ class OpenAIClient {
    *      that would otherwise produce abbreviated 230-token responses
    *
    * The tail fingerprint does NOT break uniqueness because the model still sees distinct
-   * input content for every call — the nonce+timestamp sits in the user turn where the
+   * input content for every call â€” the nonce+timestamp sits in the user turn where the
    * model conditions generation, not in the shared identity prefix.
    *
-   * COST: ~6 tokens per call — negligible.
+   * COST: ~6 tokens per call â€” negligible.
    */
   private injectCacheBustFingerprint(messages: ChatMessage[], options: ChatCompletionOptions): ChatMessage[] {
     const nonce = Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -413,7 +416,7 @@ class OpenAIClient {
       if (messages[i].role === 'user') { lastUserIdx = i; break; }
     }
     if (lastUserIdx === -1) {
-      // No user message — fall back to appending to the last message regardless of role
+      // No user message â€” fall back to appending to the last message regardless of role
       // so uniqueness is preserved. This preserves the system prefix for caching.
       if (messages.length === 0) return messages;
       const patched = messages.slice();
@@ -455,12 +458,12 @@ class OpenAIClient {
         queueDepth: llmRequestQueue.getQueueDepth()
       });
 
-      // Circuit breaker check — if billing quota was exhausted repeatedly, block fast
+      // Circuit breaker check â€” if billing quota was exhausted repeatedly, block fast
       if (llmRequestQueue.isCircuitOpen()) {
         const { resetInMs } = llmRequestQueue.getCircuitStatus();
         const resetMinutes = resetInMs !== null ? Math.ceil(resetInMs / 60000) : 30;
         throw new Error(
-          `OpenAI quota exhausted — all AI calls are paused for ${resetMinutes} minute(s). ` +
+          `OpenAI quota exhausted â€” all AI calls are paused for ${resetMinutes} minute(s). ` +
           'Resolve billing at platform.openai.com. The system will resume automatically.'
         );
       }
@@ -483,7 +486,7 @@ class OpenAIClient {
         console.log(`[OpenAI Client] Queue slot acquired (attempt ${attempt + 1}/${this.maxRetries + 1})`, {
           endpoint: options.endpoint || 'unknown',
           requestType: options.requestType || 'unknown',
-          model: options.model || 'gpt-4o-mini',
+          model: options.model || LIGHT_MODEL,
           max_tokens_sent_to_proxy: resolvedMaxTokens
         });
 
@@ -493,7 +496,11 @@ class OpenAIClient {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), this.fetchTimeoutMs);
 
-          response = await fetch(this.functionUrl, {
+          // MODEL-SWITCH-2026-11-29: GPT-6 requests go to the Netlify proxy (forwards reasoning_effort).
+          const proxyUrl = GPT6_PROXY_ROUTE === 'netlify' && isGpt6Model(options.model || LIGHT_MODEL)
+            ? NETLIFY_OPENAI_CHAT_URL
+            : this.functionUrl;
+          response = await fetch(proxyUrl, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -501,8 +508,8 @@ class OpenAIClient {
             },
             body: JSON.stringify({
               messages: this.injectCacheBustFingerprint(messages, options),
-              model: options.model || 'gpt-4o-mini',
-              temperature: options.temperature ?? 0.7,
+              model: options.model || LIGHT_MODEL,
+              ...modelSamplingParams(options.model || LIGHT_MODEL, options.temperature, options.reasoning_effort),
               // CCIP-2026-04-15: Default raised back to 2000. The 500-token cap was the root
               // cause of degenerate 252-token Alpha scans. A full Alpha answer sheet with
               // reasoning, trader statement, and all structured fields requires 800-1500 tokens.
@@ -530,7 +537,7 @@ class OpenAIClient {
 
             // CCIP-2026-0329A: Log cached_tokens for cache hit rate monitoring
             // CCIP-CACHE-BUST-2026-04-14: Elevated to warn when cache hit >10% on alpha_coordination
-            // requests — indicates the scan fingerprint may not be defeating the cache, which is
+            // requests â€” indicates the scan fingerprint may not be defeating the cache, which is
             // the leading indicator of degenerate abbreviated completions.
             const cachedTokens = data.usage?.prompt_tokens_details?.cached_tokens ?? 0;
             const totalPrompt = data.usage?.prompt_tokens ?? 0;
@@ -610,7 +617,7 @@ class OpenAIClient {
             if (this.isPermanentQuotaFailure(errorData)) {
               llmRequestQueue.recordQuotaFailure();
               const { open } = llmRequestQueue.getCircuitStatus();
-              const circuitMsg = open ? ' Circuit breaker now OPEN — further AI calls paused for 30 minutes.' : '';
+              const circuitMsg = open ? ' Circuit breaker now OPEN â€” further AI calls paused for 30 minutes.' : '';
               throw new Error(
                 'OpenAI billing quota is exhausted. Add credits at platform.openai.com to restore AI features.' + circuitMsg
               );
@@ -622,7 +629,7 @@ class OpenAIClient {
                 const baseCap = Math.min(retryAfterMs, 5000);
                 const jitter = Math.floor(Math.random() * 2000);
                 const waitMs = baseCap + jitter;
-                console.warn(`[OpenAI Client] OpenAI transient 429 — retrying in ${waitMs}ms (attempt ${attempt + 1}/${this.maxRetries})`);
+                console.warn(`[OpenAI Client] OpenAI transient 429 â€” retrying in ${waitMs}ms (attempt ${attempt + 1}/${this.maxRetries})`);
                 await this.sleep(waitMs);
                 continue;
               }
@@ -655,7 +662,7 @@ class OpenAIClient {
             const details = (errorData as { details?: string }).details || '';
             const firstLine = details.split('\n')[0].slice(0, 400);
             console.error(
-              `[OpenAI Client] 400 from OpenAI — errorCode=${errorCode} details="${firstLine}"`
+              `[OpenAI Client] 400 from OpenAI â€” errorCode=${errorCode} details="${firstLine}"`
             );
             throw new Error(
               `OpenAI 400 (${errorCode}): ${firstLine || (errorData as { error?: string }).error || 'Bad request'}`
@@ -691,6 +698,8 @@ class OpenAIClient {
 
   private estimateCost(model: string, tokens: number): string {
     const pricing: Record<string, number> = {
+      'gpt-6-luna': 0.0003,
+      'gpt-6.1-terra': 0.003,
       'gpt-4o': 0.005,
       'gpt-4o-mini': 0.0003,
       'gpt-4-turbo': 0.02,
@@ -724,7 +733,7 @@ class OpenAIClient {
     const userPrompt = `Analyze this market data and provide trading recommendations:\n\n${JSON.stringify(marketData, null, 2)}`;
 
     return this.complete(systemPrompt, userPrompt, {
-      model: 'gpt-4o-mini',
+      model: LIGHT_MODEL,
       temperature: 0.3,
       max_tokens: 1000,
       requestType: 'market_analysis',
@@ -742,7 +751,7 @@ class OpenAIClient {
     const userPrompt = `Evaluate this trade setup:\n\n${JSON.stringify(tradeSetup, null, 2)}`;
 
     return this.complete(systemPrompt, userPrompt, {
-      model: 'gpt-4o-mini',
+      model: LIGHT_MODEL,
       temperature: 0.2,
       max_tokens: 800,
       requestType: 'trade_evaluation',
@@ -760,7 +769,7 @@ class OpenAIClient {
     const userPrompt = `Analyze these ${historicalTrades.length} historical trades and provide insights:\n\n${JSON.stringify(historicalTrades, null, 2)}`;
 
     return this.complete(systemPrompt, userPrompt, {
-      model: 'gpt-4o',
+      model: LIGHT_MODEL,
       temperature: 0.4,
       max_tokens: 2000,
       requestType: 'trade_insights',
