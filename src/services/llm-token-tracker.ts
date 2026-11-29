@@ -19,7 +19,7 @@ type BrainName =
   | 'MidTrade-Monitor' | 'MidTrade-Periodic'
   | 'MidTrade-Analyst';
 
-type Model = 'gpt-4o' | 'gpt-4o-mini';
+type Model = 'gpt-4o' | 'gpt-4o-mini' | 'gpt-6-luna' | 'gpt-6.1-terra';
 
 type ContextType =
   // Omega brain context types
@@ -87,6 +87,15 @@ interface DailySummary {
 class LLMTokenTracker {
   // Pricing per 1M tokens
   private readonly PRICING = {
+    // MODEL-SWITCH-2026-11-29: GPT-6 prices per 1M tokens (platform.openai.com/docs/pricing, read 2026-11-29)
+    'gpt-6-luna': {
+      input: 0.10,
+      output: 0.50
+    },
+    'gpt-6.1-terra': {
+      input: 1.00,
+      output: 5.00
+    },
     'gpt-4o': {
       input: 2.50,
       output: 10.00
