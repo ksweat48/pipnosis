@@ -93,7 +93,7 @@ class LLMStrategyBrain {
       const atrState = regime.atr_compression ? 'comp' : regime.atr_expansion ? 'exp' : 'norm';
       regimeSection = `\n\nREGIME:\ns=${regime.session}\nvol=${regime.volatility_score}\ntrend=${regime.trend_strength_score}\nstruct=${regime.structure}\natr=${atrState}\nrisk=${regime.is_high_risk_regime ? 'HIGH' : 'norm'}\nwick=${regime.wick_risk}\n`;
 
-      console.log('[Strategy Brain] ðŸŒ Regime context:', {
+      console.log('[Strategy Brain] 🌍 Regime context:', {
         session: regime.session,
         vol: regime.volatility_score,
         trend: regime.trend_strength_score,
@@ -107,7 +107,7 @@ class LLMStrategyBrain {
       const patternShort = adversarial.patterns.slice(0, 3).join(',');
       adversarialSection = `\n\nADVERSARIAL:\nlvl=${adversarial.level}\nscore=${adversarial.suspicion_score}\npat=${patternShort}\n`;
 
-      console.log('[Strategy Brain] âš ï¸  Adversarial context:', {
+      console.log('[Strategy Brain] ⚠️  Adversarial context:', {
         level: adversarial.level,
         score: adversarial.suspicion_score,
         patterns: adversarial.patterns.length
@@ -129,7 +129,7 @@ class LLMStrategyBrain {
 
         if (playbookContext.has_playbook) {
           playbookSection = `\n\n${playbookContext.compressed_summary}\n`;
-          console.log('[Strategy Brain] ðŸ“– Loaded playbook:');
+          console.log('[Strategy Brain] 📖 Loaded playbook:');
           if (playbookContext.stats) {
             console.log(`  - WR: ${(playbookContext.stats.win_rate * 100).toFixed(0)}%`);
             console.log(`  - Avg R: ${playbookContext.stats.avg_pnl_r.toFixed(2)}`);
@@ -153,7 +153,7 @@ class LLMStrategyBrain {
 
         if (memory.memorySummary) {
           memorySection = `\n\nYOUR MEMORY (past performance):\n${memory.memorySummary}\n`;
-          console.log('[Strategy Brain] ðŸ“š Loaded strategy memory:');
+          console.log('[Strategy Brain] 📚 Loaded strategy memory:');
           console.log(`  - Recent strategies: ${memory.recentStrategies.length}`);
           console.log(`  - Best in regime: ${memory.bestInCurrentRegime.length}`);
           console.log(`  - Experience: ${memory.regimeInsights.totalExperience} trades`);
@@ -188,12 +188,12 @@ CRITICAL: conditions MUST use EXACT parseable codes:
 - Micro: "pullback_complete", "near_vwap", "above_resistance", "below_support"
 NO natural language. Use codes ONLY.
 
-DIRECTIONAL AWARENESS (MANDATORY â€” match conditions to ACTUAL market direction):
-- trend=bull in snapshot â†’ use bull conditions: "trend=bull", "rsi>50", "p>e50", "bos_bull", "bull_engulf"
-- trend=bear in snapshot â†’ use bear conditions: "trend=bear", "rsi<50", "p<e50", "bos_bear", "bear_engulf"
-- trend=side in snapshot â†’ use range/neutral conditions: "near_vwap", "rsi>40", "rsi<60", "vol_high", "pullback_complete", "near_swing_low", "near_swing_high"
+DIRECTIONAL AWARENESS (MANDATORY — match conditions to ACTUAL market direction):
+- trend=bull in snapshot → use bull conditions: "trend=bull", "rsi>50", "p>e50", "bos_bull", "bull_engulf"
+- trend=bear in snapshot → use bear conditions: "trend=bear", "rsi<50", "p<e50", "bos_bear", "bear_engulf"
+- trend=side in snapshot → use range/neutral conditions: "near_vwap", "rsi>40", "rsi<60", "vol_high", "pullback_complete", "near_swing_low", "near_swing_high"
 - NEVER mix bull-only conditions with a bearish trend snapshot. Match direction or use neutral conditions.
-- Current trend in snapshot: "${snapshot.trend}" â€” generate conditions that are ACHIEVABLE in this regime.
+- Current trend in snapshot: "${snapshot.trend}" — generate conditions that are ACHIEVABLE in this regime.
 
 REGIME RULES (if regime provided):
 - s=ny_open: avoid reversals, prefer breakouts, quick exits
@@ -213,7 +213,7 @@ ADVERSARIAL RULES (if adversarial provided):
 
 PLAYBOOK RULES (if playbook provided):
 - Use playbook as baseline template
-- May adjust SL/TP by Â±15% based on current volatility
+- May adjust SL/TP by ±15% based on current volatility
 - May add 1-2 filters if conditions warrant
 - Respect proven R:R ratios from playbook history
 - If playbook WR > 60%, trust its approach
@@ -234,7 +234,7 @@ Return JSON:
 
 Max 200 tokens.`;
 
-    console.log('[Strategy Brain] ðŸ§  Planning strategy...');
+    console.log('[Strategy Brain] 🧠 Planning strategy...');
 
     const response = await openAIClient.chat(
       [
@@ -262,7 +262,7 @@ Max 200 tokens.`;
 
     this.enforceImmutableStyle(plan, tradeStyle);
 
-    console.log(`[Strategy Brain] âœ… Strategy: ${plan.mode}`);
+    console.log(`[Strategy Brain] ✅ Strategy: ${plan.mode}`);
     console.log(`[Strategy Brain] Conditions: ${plan.conditions.join(', ')}`);
     console.log(`[Strategy Brain] Risk: ${plan.risk_pct}% | Confidence: ${plan.confidence}%`);
     console.log(`[Strategy Brain] Rationale: ${plan.rationale}`);
