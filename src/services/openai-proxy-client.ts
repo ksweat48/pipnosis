@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { logger, LogCategory } from '@/lib/logger';
 import { backendFunctionUrl } from './backend-endpoints';
+import { LIGHT_MODEL, GPT6_PROXY_ROUTE, NETLIFY_OPENAI_CHAT_URL, isGpt6Model, modelSamplingParams } from '../config/llm-models';
 
 export interface OpenAIMessage {
   role: 'system' | 'user' | 'assistant';
@@ -49,7 +50,10 @@ class OpenAIProxyClient {
 
       logger.debug(LogCategory.AI_TRADING, `Calling ${request.requestType || 'unknown'} via ${this.endpoint}`);
 
-      const response = await fetch(this.endpoint, {
+      // MODEL-SWITCH-2026-11-29: GPT-6 requests go to the Netlify proxy (forwards reasoning_effort).
+      const model = request.model || LIGHT_MODEL;
+      const url = GPT6_PROXY_ROUTE === 'netlify' && isGpt6Model(model) ? NETLIFY_OPENAI_CHAT_URL : this.endpoint;
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -57,8 +61,8 @@ class OpenAIProxyClient {
         },
         body: JSON.stringify({
           messages: request.messages,
-          model: request.model || 'gpt-4o',
-          temperature: request.temperature ?? 0.7,
+          model,
+          ...modelSamplingParams(model, request.temperature, undefined),
           max_tokens: request.max_tokens ?? 2000,
           requestType: request.requestType || 'unknown',
           endpoint: request.endpoint || 'pipnosis'
@@ -77,7 +81,7 @@ class OpenAIProxyClient {
 
       this.callCount++;
 
-      logger.debug(LogCategory.AI_TRADING, `✅ Success: ${data.usage?.total_tokens || 0} tokens, ${duration}ms`);
+      logger.debug(LogCategory.AI_TRADING, `âœ… Success: ${data.usage?.total_tokens || 0} tokens, ${duration}ms`);
 
       return data;
     } catch (error) {
