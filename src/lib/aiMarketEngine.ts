@@ -1,6 +1,6 @@
-// CCIP-2026-0404A: DEAD CODE â€” aiMarketEngine is not imported by any other module.
+// CCIP-2026-0404A: DEAD CODE — aiMarketEngine is not imported by any other module.
 // This legacy engine uses a generic "expert forex analyst" prompt and predates Alpha's identity system.
-// All live market analysis routes through coordinator-alpha.ts â†’ alpha-identity.ts.
+// All live market analysis routes through coordinator-alpha.ts → alpha-identity.ts.
 // This file is retained for reference only. Do not add new imports of this module.
 import { LIGHT_MODEL } from '../config/llm-models';
 import { TechnicalSignal } from './technicalScanEngine';
