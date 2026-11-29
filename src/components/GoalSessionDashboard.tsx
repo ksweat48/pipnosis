@@ -20,6 +20,7 @@ import { useToast } from '../hooks/useToast';
 import { calculatePnL } from '../types/position';
 import { positionService } from '../services/position-service';
 import { pricePollingCoordinator } from '../services/price-polling-coordinator';
+import { backendFunctionUrl } from '../services/backend-endpoints';
 import { getForexMarketStatus } from '../utils/marketHours';
 // GoalScanReadinessIndicator removed - using simple indicator
 
@@ -817,7 +818,7 @@ export const GoalSessionDashboard: React.FC = () => {
       } else {
         // Fallback: fetch directly from get-live-price (bypasses stale DB)
         try {
-          const resp = await fetch(`/.netlify/functions/get-live-price?symbol=${encodeURIComponent(trade.symbol)}&t=${Date.now()}`);
+          const resp = await fetch(`${backendFunctionUrl('get-live-price')}?symbol=${encodeURIComponent(trade.symbol)}&t=${Date.now()}`);
           if (resp.ok) {
             const liveData = await resp.json();
             if (liveData.bid > 0 && liveData.ask > 0) {

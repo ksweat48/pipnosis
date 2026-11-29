@@ -21,6 +21,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { backendFunctionUrl } from './backend-endpoints';
 import { tradeClosureCoordinator } from './coordinators/trade-closure-coordinator';
 import { positionMonitoringAuthority } from './monitoring/position-monitoring-authority';
 import { pricePollingCoordinator, type PriceUpdate } from './price-polling-coordinator';
@@ -366,7 +367,7 @@ class RealtimeSLTPMonitor {
 
     for (const symbol of staleSymbols) {
       try {
-        const url = `/.netlify/functions/get-live-price?symbol=${encodeURIComponent(symbol)}&t=${now}`;
+        const url = `${backendFunctionUrl('get-live-price')}?symbol=${encodeURIComponent(symbol)}&t=${now}`;
         const response = await fetch(url, {
           method: 'GET',
           headers: { 'Content-Type': 'application/json' },

@@ -7,6 +7,7 @@
  */
 
 import { logger, LogCategory } from '@/lib/logger';
+import { backendFunctionUrl } from './backend-endpoints';
 import { marketDataService } from './market-data-service';
 import { TIME_CONSTANTS } from '@/config/time-constants';
 
@@ -147,7 +148,7 @@ class EmergencyPricePoller {
 
   private async fetchPriceForSymbol(symbol: string): Promise<LivePrice | null> {
     try {
-      const response = await fetch(`/.netlify/functions/get-live-price?symbol=${symbol}`, {
+      const response = await fetch(`${backendFunctionUrl('get-live-price')}?symbol=${symbol}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

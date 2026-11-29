@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
   const startMs = Date.now();
 
   try {
-    const finnhubApiKey = Deno.env.get('FINNHUB_API_KEY') || 'd4ogqohr01quuso9k37gd4ogqohr01quuso9k380';
+    const finnhubApiKey = Deno.env.get('FINNHUB_API_KEY') ?? '';
     if (!finnhubApiKey) {
       throw new Error('FINNHUB_API_KEY not configured');
     }

@@ -1,4 +1,5 @@
 import { getMaxRetries, getRetryDelayMs, getMinInterCallMs } from '../config/concurrent-execution-config';
+import { backendFunctionUrl } from './backend-endpoints';
 
 /**
  * Secure OpenAI Client Service (Context-Aware)
@@ -276,7 +277,7 @@ class OpenAIClient {
   private readonly fetchTimeoutMs = 65000;
 
   constructor() {
-    this.functionUrl = '/.netlify/functions/openai-chat';
+    this.functionUrl = backendFunctionUrl('openai-chat');
   }
 
   private async sleep(ms: number): Promise<void> {
@@ -769,7 +770,7 @@ class OpenAIClient {
   }
 
   isAvailable(): boolean {
-    return !!this.functionUrl && this.functionUrl.includes('/.netlify/functions/');
+    return !!this.functionUrl && !this.functionUrl.startsWith('/.netlify/');
   }
 }
 

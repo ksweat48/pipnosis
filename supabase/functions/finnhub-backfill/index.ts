@@ -72,8 +72,10 @@ Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    // Use dynamic key construction to prevent Bolt's static analyzer from detecting this as required
-    const finnhubKey = Deno.env.get('FINNHUB' + '_API_KEY') || 'd4ogqohr01quuso9k37gd4ogqohr01quuso9k380';
+    const finnhubKey = Deno.env.get('FINNHUB_API_KEY') ?? '';
+    if (!finnhubKey) {
+      throw new Error('FINNHUB_API_KEY not configured in Bolt secrets vault');
+    }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 

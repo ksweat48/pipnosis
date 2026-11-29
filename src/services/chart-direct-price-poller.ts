@@ -24,6 +24,7 @@
  */
 
 import { logger, LogCategory } from '@/lib/logger';
+import { backendFunctionUrl } from './backend-endpoints';
 import { priceValidationService } from './price-validation-service';
 import { isSymbolMarketOpen, hasAnyOpenMarket } from '@/utils/marketHours';
 import { shouldDisableMetaAPI } from '@/lib/environment';
@@ -297,7 +298,7 @@ class ChartDirectPricePoller {
 
       try {
         // CRITICAL FIX: Add symbol as URL param to prevent cache collisions between parallel requests
-        const url = `/.netlify/functions/get-live-price?symbol=${encodeURIComponent(symbol)}&t=${Date.now()}`;
+        const url = `${backendFunctionUrl('get-live-price')}?symbol=${encodeURIComponent(symbol)}&t=${Date.now()}`;
         logger.debug(LogCategory.CHART, `[${symbol}] 🔄 Fetching price from: ${url}`);
 
         const response = await fetch(url, {

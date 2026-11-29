@@ -35,3 +35,26 @@ verify_jwt = false
 # Stripe webhook: called by Stripe's servers, signature-verified internally
 [functions.stripe-webhook]
 verify_jwt = false
+
+# Live price fetcher: MetaAPI-backed with DB-persisted history/staleness state
+[functions.get-live-price]
+verify_jwt = false
+
+# OpenAI proxy: self-verifies the user JWT inside the handler (Bearer token
+# checked against auth.users) so verify_jwt stays off like the Netlify original
+[functions.openai-chat]
+verify_jwt = false
+
+# Trading monitors (wave 3): invoked by pg_cron via net.http_post with anon key
+[functions.autonomous-wellness-monitor]
+verify_jwt = false
+
+[functions.autonomous-position-monitor]
+verify_jwt = false
+
+[functions.autonomous-midtrade-executor]
+verify_jwt = false
+
+# Gap filler: Dukascopy candle backfill, invoked by pg_cron every 3 minutes
+[functions.automatic-gap-filler]
+verify_jwt = false

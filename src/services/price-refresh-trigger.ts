@@ -12,6 +12,7 @@
  */
 
 import { logger, LogCategory } from '@/lib/logger';
+import { backendFunctionUrl } from './backend-endpoints';
 import { tickBufferService } from './tick-buffer-service';
 import { TIME_CONSTANTS } from '@/config/time-constants';
 import { priceFreshnessGate } from '@/governance/price-freshness-gate';
@@ -171,7 +172,7 @@ class PriceRefreshTrigger {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-      const response = await fetch(`/.netlify/functions/get-live-price?symbol=${symbol}`, {
+      const response = await fetch(`${backendFunctionUrl('get-live-price')}?symbol=${symbol}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal

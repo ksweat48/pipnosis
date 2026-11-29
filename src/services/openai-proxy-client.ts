@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { logger, LogCategory } from '@/lib/logger';
+import { backendFunctionUrl } from './backend-endpoints';
 
 export interface OpenAIMessage {
   role: 'system' | 'user' | 'assistant';
@@ -33,7 +34,7 @@ export interface OpenAIProxyResponse {
 }
 
 class OpenAIProxyClient {
-  private endpoint = '/.netlify/functions/openai-chat';
+  private endpoint = backendFunctionUrl('openai-chat');
   private callCount = 0;
 
   async chat(request: OpenAIProxyRequest): Promise<OpenAIProxyResponse> {

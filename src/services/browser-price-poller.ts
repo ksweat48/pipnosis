@@ -12,6 +12,7 @@
  */
 
 import { tickBufferService } from './tick-buffer-service';
+import { backendFunctionUrl } from './backend-endpoints';
 import { logger, LogCategory, LogLevel } from '@/lib/logger';
 
 // Silence verbose polling logs in production
@@ -158,7 +159,7 @@ class BrowserPricePoller {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(new Error(`Price request timeout after ${REQUEST_TIMEOUT_MS}ms`)), REQUEST_TIMEOUT_MS);
 
-      const response = await fetch(`/.netlify/functions/get-live-price?symbol=${symbol}`, {
+      const response = await fetch(`${backendFunctionUrl('get-live-price')}?symbol=${symbol}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal
