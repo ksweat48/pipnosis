@@ -40,7 +40,7 @@ PnL: $${trade.pnl.toFixed(2)}
 Duration: ${trade.duration_minutes}min
 Outcome: ${trade.outcome}
 
-Score: ${scoreImpact.oldScore} â†’ ${scoreImpact.newScore} (${scoreImpact.scoreChange})
+Score: ${scoreImpact.oldScore} → ${scoreImpact.newScore} (${scoreImpact.scoreChange})
 Factors: ${scoreImpact.factors.join(', ')}
 
 Analyze briefly:
@@ -55,7 +55,7 @@ Analyze briefly:
 
 Max 150 tokens.`;
 
-    console.log('[Performance Analyzer] ðŸ“Š Analyzing trade...');
+    console.log('[Performance Analyzer] 📊 Analyzing trade...');
 
     try {
       const response = await openAIClient.chat(
@@ -84,7 +84,7 @@ Max 150 tokens.`;
       // Store in database
       await this.storeAnalysis(userId, trade, scoreImpact, analysis, tradeId);
 
-      console.log(`[Performance Analyzer] âœ… Analysis complete`);
+      console.log(`[Performance Analyzer] ✅ Analysis complete`);
       console.log(`[Performance Analyzer] Lesson: ${analysis.lesson_learned}`);
 
       return analysis;
