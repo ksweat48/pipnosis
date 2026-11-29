@@ -6,6 +6,7 @@
  * Manages positions and executes trades based on goal session configuration
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import SystemTableRPCWrapper from './system-table-rpc-wrapper';
@@ -94,12 +95,12 @@ export interface NoTradeRejectionContext {
     execution_status?: 'EXECUTED' | 'NO_TRADE_GENUINE' | 'NO_TRADE_LEAN';
     directional_lean?: 'BUY_LEAN' | 'SELL_LEAN' | 'NEUTRAL';
     lean_confidence?: number;
-    // CCIP-2026-0415: Decision origin classification — makes NO_TRADE self-documenting in the UI.
+    // CCIP-2026-0415: Decision origin classification â€” makes NO_TRADE self-documenting in the UI.
     decision_origin?: string;
     alpha_original_action?: 'BUY' | 'SELL';
     alpha_original_confidence?: number;
     alpha_original_reasoning?: string;
-    // CCIP-2026-0415B: Alpha's raw confidence tier text (e.g. 'cautious', 'moderate') — displayed
+    // CCIP-2026-0415B: Alpha's raw confidence tier text (e.g. 'cautious', 'moderate') â€” displayed
     // alongside the numeric value so users see both the label and the converted number.
     confidence_tier?: string;
     // CCIP-2026-0427B: Wait-intent suppressed because Entry Monitor is off.
@@ -164,13 +165,13 @@ class GoalSessionLiveEngine {
   private tradeExecutedInSession = false; // GOVERNANCE: Once a trade executes, no more scanning allowed
   private hasActiveEntryIntent = false; // ENTRY-MONITOR-GUARD: Prevents NO_TRADE event and re-scanning while entry monitor is waiting for zone
 
-  // CCIP-2026-0510D: STALE-DATA-RETRY — count consecutive cycles where every symbol
+  // CCIP-2026-0510D: STALE-DATA-RETRY â€” count consecutive cycles where every symbol
   // aborted pre-Alpha for stale data (cold-start / weekend warm-up). Only after
   // MAX_STALE_DATA_RETRIES consecutive stale cycles do we give up and close the session.
   private consecutiveStaleDataCycles = 0;
   private readonly MAX_STALE_DATA_RETRIES = 3;
 
-  // CCIP-2026-0519B: EXECUTION-FAILURE-HALT — count consecutive scan cycles where
+  // CCIP-2026-0519B: EXECUTION-FAILURE-HALT â€” count consecutive scan cycles where
   // Alpha found trades but ALL execution attempts failed (deviation blocks, validation
   // errors, etc). After MAX_CONSECUTIVE_EXECUTION_FAILURES, halt permanently to prevent
   // infinite API-cost loops. Resets to 0 on any successful execution.
@@ -237,8 +238,8 @@ class GoalSessionLiveEngine {
         };
       }
 
-      // 🎯 GOAL INTELLIGENCE: Classify goal before session start
-      logger.info(LogCategory.AI_TRADING, '🎯 Classifying goal with Intelligence Layer...');
+      // ðŸŽ¯ GOAL INTELLIGENCE: Classify goal before session start
+      logger.info(LogCategory.AI_TRADING, 'ðŸŽ¯ Classifying goal with Intelligence Layer...');
 
       // Get user balance from user_profiles table
       const { data: userData } = await supabase
@@ -257,10 +258,10 @@ class GoalSessionLiveEngine {
 
       logger.info(
         LogCategory.AI_TRADING,
-        `🎯 Goal Classification: ${this.goalClassification.mode.toUpperCase()} mode (${this.goalClassification.goalRatioPercent.toFixed(1)}% of balance)`
+        `ðŸŽ¯ Goal Classification: ${this.goalClassification.mode.toUpperCase()} mode (${this.goalClassification.goalRatioPercent.toFixed(1)}% of balance)`
       );
-      logger.info(LogCategory.AI_TRADING, `🎯 Psychology: ${this.goalClassification.executionPsychology}`);
-      logger.info(LogCategory.AI_TRADING, `🎯 Expected trades: ${this.goalClassification.expectedTradeCount}`);
+      logger.info(LogCategory.AI_TRADING, `ðŸŽ¯ Psychology: ${this.goalClassification.executionPsychology}`);
+      logger.info(LogCategory.AI_TRADING, `ðŸŽ¯ Expected trades: ${this.goalClassification.expectedTradeCount}`);
 
       // CCIP-2026-03-09: Growth mode block removed. Alpha executes for all goal sizes.
       // Update goal session with classification
@@ -298,12 +299,12 @@ class GoalSessionLiveEngine {
       CCIPTradeExecutionTracker.initialize().catch(() => {});
       CCIPConfidenceGateAdjustment.initialize().catch(() => {});
 
-      // ✅ CRITICAL: Initialize autonomous Pipnosis Alpha brain
+      // âœ… CRITICAL: Initialize autonomous Pipnosis Alpha brain
       await eventBasedLLMEngine.initialize(config.userId, config.goalSessionId);
       eventBasedLLMEngine.setAutonomousBrain(true);
-      logger.info(LogCategory.AI_TRADING, '✅ Autonomous Pipnosis Alpha Brain ACTIVATED');
-      logger.info(LogCategory.AI_TRADING, '✅ Strategy planning + condition monitoring enabled');
-      logger.info(LogCategory.AI_TRADING, '✅ Reward-driven learning system active');
+      logger.info(LogCategory.AI_TRADING, 'âœ… Autonomous Pipnosis Alpha Brain ACTIVATED');
+      logger.info(LogCategory.AI_TRADING, 'âœ… Strategy planning + condition monitoring enabled');
+      logger.info(LogCategory.AI_TRADING, 'âœ… Reward-driven learning system active');
 
       localSessionMemory.createSession(
         `live-${config.goalSessionId}`,
@@ -343,7 +344,7 @@ class GoalSessionLiveEngine {
         user_id: config.userId,
         type: 'session_started',
         priority: 'medium',
-        title: '🚀 Smart Goal Session Started',
+        title: 'ðŸš€ Smart Goal Session Started',
         message: `Scanning ${config.watchlist?.join(', ') || config.symbol} for ${config.riskMode} risk opportunities. Target: $${config.initialBalance}`,
         metadata: {
           watchlist: config.watchlist,
@@ -355,9 +356,9 @@ class GoalSessionLiveEngine {
         channels: ['in_app']
       });
 
-      logger.info(LogCategory.AI_TRADING, '✅ Session started - LIVE DEMO MODE with real price monitoring');
-      logger.debug(LogCategory.AI_TRADING, '✅ SL/TP will be visible on charts');
-      logger.debug(LogCategory.AI_TRADING, '✅ Polling every 15 seconds for triggers');
+      logger.info(LogCategory.AI_TRADING, 'âœ… Session started - LIVE DEMO MODE with real price monitoring');
+      logger.debug(LogCategory.AI_TRADING, 'âœ… SL/TP will be visible on charts');
+      logger.debug(LogCategory.AI_TRADING, 'âœ… Polling every 15 seconds for triggers');
 
       return {
         success: true,
@@ -441,7 +442,7 @@ class GoalSessionLiveEngine {
             user_id: this.config.userId,
             type: 'session_ended',
             priority: 'medium',
-            title: '✋ Session Closed',
+            title: 'âœ‹ Session Closed',
             message: `Your session ended after ${Math.round(durationMinutes)} minutes. ${tradesData?.length || 0} trade${tradesData?.length !== 1 ? 's' : ''} completed. Final: $${(sessionData?.current_progress || 0).toFixed(2)}`,
             metadata: {
               close_reason: 'user_stopped',
@@ -516,11 +517,11 @@ class GoalSessionLiveEngine {
    * parent session to 'system_stopped' / 'user_stopped' / 'goal_achieved' the
    * moment the last trade closes and all execution channels are empty. Without
    * this observer, the in-browser live engine keeps scanning even though the
-   * session is dead at the DB layer — producing the "stuck on Scanning" UI.
+   * session is dead at the DB layer â€” producing the "stuck on Scanning" UI.
    *
    * Two-channel defense:
    *   1. Postgres Realtime UPDATE on goal_sessions filtered by this session id
-   *   2. 15s watchdog poll — catches any realtime drop/throttle
+   *   2. 15s watchdog poll â€” catches any realtime drop/throttle
    */
   private startSessionTerminationObservers(sessionId: string): void {
     this.stopSessionTerminationObservers();
@@ -561,7 +562,7 @@ class GoalSessionLiveEngine {
           this.handleServerSideTermination(sessionId, status, 'watchdog');
         }
       } catch {
-        // Silent — watchdog retries next tick.
+        // Silent â€” watchdog retries next tick.
       }
     }, this.TERMINATION_WATCHDOG_MS);
   }
@@ -633,7 +634,7 @@ class GoalSessionLiveEngine {
     // skip the full scan cycle entirely. Re-scanning would ask Alpha again, get a
     // NO_TRADE response (because we're still waiting for the pullback), and that would
     // fire emitNoTradeEvent which kills the session. The autonomous-entry-monitor handles
-    // execution once price enters the zone — no scan needed here.
+    // execution once price enters the zone â€” no scan needed here.
     // On each polling tick, re-check the DB to see if the intent resolved so scanning
     // can resume automatically if the monitor cancels or expires the intent.
     if (this.hasActiveEntryIntent) {
@@ -645,11 +646,11 @@ class GoalSessionLiveEngine {
           .eq('status', 'monitoring')
           .limit(1);
         if (!pendingIntents || pendingIntents.length === 0) {
-          logger.info(LogCategory.AI_TRADING, '[Entry Monitor] Monitoring intent resolved (executed/expired/cancelled) — clearing guard, scanning may resume');
+          logger.info(LogCategory.AI_TRADING, '[Entry Monitor] Monitoring intent resolved (executed/expired/cancelled) â€” clearing guard, scanning may resume');
           this.hasActiveEntryIntent = false;
           // Fall through to normal scan cycle below
         } else {
-          logger.debug(LogCategory.AI_TRADING, '[Entry Monitor] Active entry intent still monitoring — skipping scan cycle, waiting for zone entry');
+          logger.debug(LogCategory.AI_TRADING, '[Entry Monitor] Active entry intent still monitoring â€” skipping scan cycle, waiting for zone entry');
           return;
         }
       } else {
@@ -684,18 +685,18 @@ class GoalSessionLiveEngine {
    */
   private async processMultiSymbolCycle(watchlist: string[]): Promise<void> {
     let tradeExecuted = false;
-    // ✅ SSOT FIX: Declare at function scope so catch block can access for diagnostics
+    // âœ… SSOT FIX: Declare at function scope so catch block can access for diagnostics
     let tradeableSnapshots: any[] | undefined;
-    // ✅ SSOT FIX: Declare at function scope for error handler access
+    // âœ… SSOT FIX: Declare at function scope for error handler access
     let activeSession: string | null = null;
 
     try {
-      // 🔍 RACE CONDITION FIX: Early exit if session is stopping or config is null
+      // ðŸ” RACE CONDITION FIX: Early exit if session is stopping or config is null
       if (this.isStopping || !this.config || !this.activeSession) {
         return;
       }
 
-      // 🔒 CRITICAL: Create local copy of config to prevent race condition
+      // ðŸ”’ CRITICAL: Create local copy of config to prevent race condition
       // this.config can be set to null by stop() while async operations are running
       // Using a local copy ensures we have stable references throughout execution
       const config = this.config;
@@ -704,7 +705,7 @@ class GoalSessionLiveEngine {
       // CCIP-2026-0511G: User-rescan governance. When an intent is abandoned
       // (SL cross or 24h safety ceiling), the session is parked in
       // 'awaiting_user_rescan'. Polling must halt until the user taps
-      // "Scan Again" — no automatic scans, no next_scan_time writes.
+      // "Scan Again" â€” no automatic scans, no next_scan_time writes.
       {
         const { data: sessionRow } = await supabase
           .from('goal_sessions')
@@ -715,29 +716,29 @@ class GoalSessionLiveEngine {
         if (sessionRow?.status === 'awaiting_user_rescan') {
           logger.info(
             LogCategory.AI_TRADING,
-            `[CCIP-2026-0511G] Session ${activeSession} is awaiting user rescan — skipping scan cycle.`
+            `[CCIP-2026-0511G] Session ${activeSession} is awaiting user rescan â€” skipping scan cycle.`
           );
           return;
         }
       }
 
-      // 🔍 CRITICAL: Log entry to processMultiSymbolCycle for debugging
+      // ðŸ” CRITICAL: Log entry to processMultiSymbolCycle for debugging
 
-      // 💭 THOUGHT STREAM: Clear old thoughts
+      // ðŸ’­ THOUGHT STREAM: Clear old thoughts
       try {
         await alphaThoughtStream.clearScanThoughts(activeSession);
       } catch (error) {
         logger.error(LogCategory.AI_TRADING, '[AlphaThoughts] Failed to clear old thoughts', { error });
       }
 
-      // 🧹 SCAN RESET: Clear in-memory thesis cache for this session before each scan
+      // ðŸ§¹ SCAN RESET: Clear in-memory thesis cache for this session before each scan
       // Prevents expired thesis fingerprints from prior scans contaminating current scan
       // DB-backed entry_thesis_memory records have TTLs and self-expire; this clears the memory layer only
       if (activeSession) {
         entryThesisMemoryService.clearSessionCache(activeSession);
       }
 
-      // ✅ ENTRY MONITOR: Block global rescans during ENTRY_MONITOR mode
+      // âœ… ENTRY MONITOR: Block global rescans during ENTRY_MONITOR mode
       // Monitor state NO LONGER blocks Alpha from scanning - Alpha decides
       if (activeSession) {
 
@@ -749,12 +750,12 @@ class GoalSessionLiveEngine {
           );
         }
 
-        // 🔥 SSOT FIX: Active intents are visual/advisory only - NEVER block Alpha from scanning
+        // ðŸ”¥ SSOT FIX: Active intents are visual/advisory only - NEVER block Alpha from scanning
         // Alpha decides: execute now OR keep scanning. Entry Monitor does not control this.
       } else {
       }
 
-      // 🔍 AGGRESSIVE LOGGING: Entry point
+      // ðŸ” AGGRESSIVE LOGGING: Entry point
       if (import.meta.env.DEV) {
       }
 
@@ -773,7 +774,7 @@ class GoalSessionLiveEngine {
       const closedSymbols = watchlist.filter(symbol => !openMarketSymbols.includes(symbol));
 
       if (openMarketSymbols.length === 0) {
-        logger.info(LogCategory.AI_TRADING, '🛑 All markets closed - skipping scan to preserve LLM credits');
+        logger.info(LogCategory.AI_TRADING, 'ðŸ›‘ All markets closed - skipping scan to preserve LLM credits');
         await this.sendAIMessage('Markets closed - Scanning paused until reopen');
         return;
       }
@@ -781,7 +782,7 @@ class GoalSessionLiveEngine {
       if (openMarketSymbols.length < watchlist.length) {
         let marketMessage = '';
         if (closedSymbols.length > 0) {
-          marketMessage = `📊 Scanning ${openMarketSymbols.length} open markets. ${closedSymbols.length} symbols temporarily unavailable (${closedSymbols.join(', ')}).`;
+          marketMessage = `ðŸ“Š Scanning ${openMarketSymbols.length} open markets. ${closedSymbols.length} symbols temporarily unavailable (${closedSymbols.join(', ')}).`;
         }
 
         if (marketMessage) {
@@ -802,8 +803,8 @@ class GoalSessionLiveEngine {
       }
 
       if (!canTrade.allowed) {
-        logger.info(LogCategory.AI_TRADING, `🛑 Trading disabled: ${canTrade.reason}`);
-        await this.sendAIMessage(`⏸️ ${canTrade.reason}`);
+        logger.info(LogCategory.AI_TRADING, `ðŸ›‘ Trading disabled: ${canTrade.reason}`);
+        await this.sendAIMessage(`â¸ï¸ ${canTrade.reason}`);
         return;
       }
 
@@ -822,11 +823,11 @@ class GoalSessionLiveEngine {
 
       // Use DB as source of truth
       if (tradeCount >= config.maxConcurrentTrades) {
-        logger.debug(LogCategory.AI_TRADING, `⏸️ Max trades (${config.maxConcurrentTrades}) reached - skipping expensive scan`);
+        logger.debug(LogCategory.AI_TRADING, `â¸ï¸ Max trades (${config.maxConcurrentTrades}) reached - skipping expensive scan`);
         return;
       }
 
-      logger.debug(LogCategory.AI_TRADING, `📊 Building snapshots for ${openMarketSymbols.length} symbols with open markets...`);
+      logger.debug(LogCategory.AI_TRADING, `ðŸ“Š Building snapshots for ${openMarketSymbols.length} symbols with open markets...`);
 
       const snapshotStartTime = Date.now();
 
@@ -834,7 +835,7 @@ class GoalSessionLiveEngine {
       // Server polling keeps data fresh independently of client polling cycle
       // This ensures execution freshness gate (30s) is always satisfied
       // CCIP-TIMEOUT-FIX-2026-03-12: Hard 4s timeout prevents poller cold-start from blocking
-      // the entire scan cycle. The poller is advisory — if it cannot respond in 4s, we continue
+      // the entire scan cycle. The poller is advisory â€” if it cannot respond in 4s, we continue
       // with whatever prices are already in realtime_prices. The freshness gate downstream
       // will reject stale prices independently. This timeout is owned here; do not increase it.
       try {
@@ -861,14 +862,14 @@ class GoalSessionLiveEngine {
             });
           } else {
             const pollerResult = await pollerResponse.json();
-            logger.debug(LogCategory.AI_TRADING, '[Price Poller] ✅ Price freshness updated', {
+            logger.debug(LogCategory.AI_TRADING, '[Price Poller] âœ… Price freshness updated', {
               polledCount: pollerResult.polledCount
             });
           }
         } catch (fetchError: any) {
           clearTimeout(pollerTimeoutId);
           if (fetchError?.name === 'AbortError') {
-            logger.warn(LogCategory.AI_TRADING, '[Price Poller] Timed out after 4s — continuing with cached prices');
+            logger.warn(LogCategory.AI_TRADING, '[Price Poller] Timed out after 4s â€” continuing with cached prices');
           } else {
             throw fetchError;
           }
@@ -879,26 +880,26 @@ class GoalSessionLiveEngine {
       }
 
       // CCIP-STYLE-TF-2026: Pass tradeStyle as the SSOT for timeframe selection.
-      // riskMode controls financial exposure only — snapshot builder derives timeframe from style.
+      // riskMode controls financial exposure only â€” snapshot builder derives timeframe from style.
       const snapshotResult = await multiSymbolSnapshotBuilder.buildSnapshots(openMarketSymbols, config?.tradeStyle);
 
       if (snapshotResult.snapshots.length === 0) {
-        logger.debug(LogCategory.AI_TRADING, '⚠️ No symbol data available');
+        logger.debug(LogCategory.AI_TRADING, 'âš ï¸ No symbol data available');
         return;
       }
 
-      logger.debug(LogCategory.AI_TRADING, `✅ ${snapshotResult.tradeableSymbols.length}/${snapshotResult.snapshots.length} symbols tradeable`);
+      logger.debug(LogCategory.AI_TRADING, `âœ… ${snapshotResult.tradeableSymbols.length}/${snapshotResult.snapshots.length} symbols tradeable`);
 
       if (snapshotResult.blockedSymbols.size > 0) {
         snapshotResult.blockedSymbols.forEach((reason, symbol) => {
-          logger.debug(LogCategory.AI_TRADING, `❌ ${symbol}: Blocked (${reason})`);
+          logger.debug(LogCategory.AI_TRADING, `âŒ ${symbol}: Blocked (${reason})`);
         });
       }
 
-      // ✅ SSOT FIX: Assign to function-scoped variable (no const redeclaration)
+      // âœ… SSOT FIX: Assign to function-scoped variable (no const redeclaration)
       tradeableSnapshots = snapshotResult.snapshots.filter(s => s.tradeable);
 
-      // 💭 THOUGHT STREAM: Emit filtering results
+      // ðŸ’­ THOUGHT STREAM: Emit filtering results
       try {
         const qualitySymbols = tradeableSnapshots.map(s => s.symbol);
         await alphaThoughtStream.emitFiltering(
@@ -913,14 +914,14 @@ class GoalSessionLiveEngine {
       }
 
       if (tradeableSnapshots.length === 0) {
-        logger.debug(LogCategory.AI_TRADING, '🚫 No tradeable opportunities - WAIT mode');
+        logger.debug(LogCategory.AI_TRADING, 'ðŸš« No tradeable opportunities - WAIT mode');
 
         const marketCount = openMarketSymbols.length;
         const blockedSymbols = Array.from(snapshotResult.blockedSymbols.entries());
         const blockedCount = blockedSymbols.length;
         const passedCount = snapshotResult.snapshots.length;
 
-        let contextMsg = `Scanned ${marketCount} open markets — all ${blockedCount > 0 ? blockedCount + ' blocked before analysis' : 'pairs screened'}.`;
+        let contextMsg = `Scanned ${marketCount} open markets â€” all ${blockedCount > 0 ? blockedCount + ' blocked before analysis' : 'pairs screened'}.`;
 
         if (blockedCount > 0) {
           const topBlockReason = blockedSymbols.slice(0, 2).map(([sym, reason]) => `${sym} (${reason})`).join(', ');
@@ -940,11 +941,11 @@ class GoalSessionLiveEngine {
           const isNYOpen = currentHour >= 13 && currentHour < 15;
 
           if (isAsianSession) {
-            contextMsg += ` Asian session typically has lower volatility — setups emerge during London open (08:00 UTC).`;
+            contextMsg += ` Asian session typically has lower volatility â€” setups emerge during London open (08:00 UTC).`;
           } else if (avgAtr < 0.0005) {
-            contextMsg += ` ATR is low across all pairs — market is consolidating. High-probability setups require expanded ranges.`;
+            contextMsg += ` ATR is low across all pairs â€” market is consolidating. High-probability setups require expanded ranges.`;
           } else if (isLondonOpen || isNYOpen) {
-            contextMsg += ` Session open detected — volatility should expand shortly.`;
+            contextMsg += ` Session open detected â€” volatility should expand shortly.`;
           } else {
             contextMsg += ` Monitoring for structural setups. Will scan again next cycle.`;
           }
@@ -984,7 +985,7 @@ class GoalSessionLiveEngine {
 
       // CCIP-ALPHA-HUNTER-LAW: riskTolerance is ALWAYS 0.8 (hunter posture).
       // Alpha is a permanent hunter on every style, every session, every market phase.
-      // The user's dollar risk amount controls POSITION SIZING only — it NEVER affects
+      // The user's dollar risk amount controls POSITION SIZING only â€” it NEVER affects
       // Alpha's hunting aggressiveness. Coupling riskMode to riskTolerance was architecturally
       // fatal: a user risking $100 on a $10k account deserves the same aggressive Alpha as
       // a user risking $300. Dollar risk = capital protection. riskTolerance = Alpha's mandate.
@@ -999,7 +1000,7 @@ class GoalSessionLiveEngine {
         learningProgress: 0
       };
 
-      // 🎯 BUILD GOAL CONTEXT for Alpha's awareness
+      // ðŸŽ¯ BUILD GOAL CONTEXT for Alpha's awareness
       const { data: sessionData } = await supabase
         .from('goal_sessions')
         .select('target_value, starting_balance')
@@ -1013,28 +1014,28 @@ class GoalSessionLiveEngine {
         .eq('status', 'closed');
 
       const currentProgress = closedTrades?.reduce((sum, t) => sum + (t.profit_loss || 0), 0) || 0;
-      // CCIP-2026-0528C: target_value is a sentinel (risk_budget * 10) — not a real profit target.
+      // CCIP-2026-0528C: target_value is a sentinel (risk_budget * 10) â€” not a real profit target.
       // The meaningful number for Alpha is the per-trade risk budget (config.dollarRisk / maxConcurrentTrades).
       const isMultiTrade = config.multiTradeMode ?? (config.maxConcurrentTrades > 1);
       const riskPerTrade = config.dollarRisk
         ? (isMultiTrade ? config.dollarRisk / config.maxConcurrentTrades : config.dollarRisk)
         : (config.initialBalance * getRiskPercentage(config.riskMode) / 100);
       const targetGoal = riskPerTrade; // Alpha's context: how much is risked per trade
-      const remainingGoal = targetGoal; // Each trade is independent — always the full per-trade risk
+      const remainingGoal = targetGoal; // Each trade is independent â€” always the full per-trade risk
       const goalPercentage = (riskPerTrade / config.initialBalance) * 100;
 
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       // CCIP COMPLIANT: Market-Aware Goal Feasibility Estimation (SSOT)
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       //
-      // ✅ GOAL FEASIBILITY ESTIMATION ONLY - NOT REAL TRADE PRICES
-      // ⚠️ CRITICAL: These reference prices are for estimation ONLY
+      // âœ… GOAL FEASIBILITY ESTIMATION ONLY - NOT REAL TRADE PRICES
+      // âš ï¸ CRITICAL: These reference prices are for estimation ONLY
       // They should NEVER be used in actual trade execution
       // Real trades use actual market prices from snapshot data
       //
       // Purpose: Estimate "how many pips needed" to reach goal
       // Method: Use market-aware reference symbol (SSOT: getEstimationReferenceSymbol)
-      //   - Forex OPEN → EURUSD (most liquid, best reference)
+      //   - Forex OPEN â†’ EURUSD (most liquid, best reference)
       //
       // This provides context for Alpha's decision-making, but Alpha ALWAYS
       // uses real market prices, real symbol data, and real opportunity analysis
@@ -1049,7 +1050,7 @@ class GoalSessionLiveEngine {
       if (import.meta.env.DEV) {
       }
 
-      // ✅ PHASE 3.1 SECTION 3: Use EstimationRiskCalculator (SSOT for estimations)
+      // âœ… PHASE 3.1 SECTION 3: Use EstimationRiskCalculator (SSOT for estimations)
       // Fast, synchronous estimation for goal amount calculations
       const { estimationRiskCalculator } = await import('./estimation-risk-calculator');
       const estimate = estimationRiskCalculator.estimatePositionSize({
@@ -1086,17 +1087,17 @@ class GoalSessionLiveEngine {
       if (import.meta.env.DEV) {
       }
 
-      logger.debug(LogCategory.AI_TRADING, `🧠 Running Omega Council for ${marketStates.length} symbols...`);
+      logger.debug(LogCategory.AI_TRADING, `ðŸ§  Running Omega Council for ${marketStates.length} symbols...`);
       if (import.meta.env.DEV) {
       }
       const orchestratorStartTime = Date.now();
 
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       // IM SIGNAL MAP: Query session_intelligence_data for pre-computed
       // per-symbol signals. Keyed by symbol for O(1) lookup in orchestrator.
       // Non-blocking: empty map on failure, scan continues normally.
       // specificSymbols filter applied here if present.
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       const imSignalMap = new Map<string, Record<string, unknown>>();
       try {
         const { data: intelligenceRow } = await supabase
@@ -1123,7 +1124,7 @@ class GoalSessionLiveEngine {
           }
         }
       } catch (imErr) {
-        console.warn('[IM Signal] Failed to load session_intelligence_data — proceeding without IM signals:', imErr);
+        console.warn('[IM Signal] Failed to load session_intelligence_data â€” proceeding without IM signals:', imErr);
       }
 
       // CCIP GOVERNANCE: If user launched this session via "Analyze with Alpha" card button,
@@ -1150,9 +1151,9 @@ class GoalSessionLiveEngine {
       );
 
       // CCIP-2026-03-11: Council timeout now sourced from SSOT (concurrent-execution-config.ts).
-      // Previous hardcoded 180s violated SSOT and was too short: worst case is 3 batches ×
+      // Previous hardcoded 180s violated SSOT and was too short: worst case is 3 batches Ã—
       // overlap session timeout (120s) = 360s. getCouncilTimeoutMs() returns 420s (360s + buffer).
-      // Do NOT re-hardcode this value — change it in concurrent-execution-config.ts only.
+      // Do NOT re-hardcode this value â€” change it in concurrent-execution-config.ts only.
       const councilTimeoutMs = getCouncilTimeoutMs();
       const timeoutPromise = new Promise<any>((_, reject) => {
         setTimeout(() => reject(new Error(`Council timeout after ${councilTimeoutMs / 1000}s`)), councilTimeoutMs);
@@ -1183,9 +1184,9 @@ class GoalSessionLiveEngine {
       if (import.meta.env.DEV) {
       }
 
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       // MANDATORY DECISION LOGGING (SSOT + CCIP REQUIREMENT)
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       // ALL decisions must be logged to alpha_decisions table IMMEDIATELY
       // If logging fails, the scan must STOP (not continue silently)
       // This is critical for forensic analysis and Alpha learning
@@ -1205,7 +1206,7 @@ class GoalSessionLiveEngine {
           const majorityDirection = buyVotes > sellVotes ? 'BUY' : sellVotes > buyVotes ? 'SELL' : 'MIXED';
           const agreementCount = Math.max(buyVotes, sellVotes);
 
-          // ✅ CCIP 2026-02-14: Extract real conflict data from decision
+          // âœ… CCIP 2026-02-14: Extract real conflict data from decision
           // SSOT: Orchestrator is the authority for conflict detection
           const conflictInfo = decision.conflictInfo || {
             detected: false,
@@ -1225,7 +1226,7 @@ class GoalSessionLiveEngine {
               agreement_count: agreementCount,
               total_votes: voteEntries.length,
             },
-            conflictInfo, // ✅ Real conflict data from orchestrator (not hardcoded)
+            conflictInfo, // âœ… Real conflict data from orchestrator (not hardcoded)
             {
               symbol,
               timeframe: config.timeframe,
@@ -1244,18 +1245,18 @@ class GoalSessionLiveEngine {
 
       } catch (loggingError) {
         // CRITICAL: If logging fails, stop the scan cycle
-        console.error(`\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
-        console.error(`[MANDATORY LOGGING] ❌ CRITICAL: Decision logging failed`);
-        console.error(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+        console.error(`\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”`);
+        console.error(`[MANDATORY LOGGING] âŒ CRITICAL: Decision logging failed`);
+        console.error(`â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”`);
         console.error(loggingError);
 
-        logger.error(LogCategory.AI_TRADING, '❌ CRITICAL: Mandatory decision logging failed', {
+        logger.error(LogCategory.AI_TRADING, 'âŒ CRITICAL: Mandatory decision logging failed', {
           error: loggingError instanceof Error ? loggingError.message : 'Unknown error',
           symbolCount: omegaDecisions.size,
         });
 
         await this.sendAIMessage(
-          `🚨 CRITICAL ERROR: Failed to log trading decisions to database.\n\n` +
+          `ðŸš¨ CRITICAL ERROR: Failed to log trading decisions to database.\n\n` +
           `This is a mandatory requirement for system integrity and Alpha learning.\n` +
           `Scan cycle stopped to prevent data loss.\n\n` +
           `Error: ${loggingError instanceof Error ? loggingError.message : 'Unknown error'}`
@@ -1265,7 +1266,7 @@ class GoalSessionLiveEngine {
         return;
       }
 
-      // 🔒 THESIS FILTER: Remove symbols with expired theses (Infinite Loop Fix)
+      // ðŸ”’ THESIS FILTER: Remove symbols with expired theses (Infinite Loop Fix)
       // This prevents rescanning the same symbol after it was abandoned due to runaway price
       logger.info(LogCategory.AI_TRADING, `[THESIS_FILTER] Checking ${tradeableSnapshots.length} symbols for expired theses...`);
 
@@ -1295,7 +1296,7 @@ class GoalSessionLiveEngine {
           );
 
           if (!thesisCheck.allowed) {
-            logger.warn(LogCategory.AI_TRADING, `[THESIS_FILTER] ❌ Filtered ${snapshot.symbol} ${direction}`, {
+            logger.warn(LogCategory.AI_TRADING, `[THESIS_FILTER] âŒ Filtered ${snapshot.symbol} ${direction}`, {
               reason: thesisCheck.reason,
               fingerprint: thesisCheck.fingerprint,
             });
@@ -1315,7 +1316,7 @@ class GoalSessionLiveEngine {
       // CCIP-2026-0510D: STALE-DATA-RETRY (early short-circuit).
       // If every decision this cycle was a pre-Alpha STALE_DATA abort (cold-start / weekend
       // warm-up), do NOT write scan_results, do NOT emit thought-stream events, and do NOT
-      // show the "No Trades Found" modal. The data pipeline simply hasn't caught up yet —
+      // show the "No Trades Found" modal. The data pipeline simply hasn't caught up yet â€”
       // retry on the next polling tick. Only after MAX_STALE_DATA_RETRIES do we fall through
       // and let the full no-trade flow run (which closes the session).
       {
@@ -1338,11 +1339,11 @@ class GoalSessionLiveEngine {
           logger.error(
             LogCategory.AI_TRADING,
             `[STALE-DATA-RETRY] Reached ${this.MAX_STALE_DATA_RETRIES} consecutive stale-data cycles. ` +
-            `Data pipeline appears offline — falling through to no-trade flow.`
+            `Data pipeline appears offline â€” falling through to no-trade flow.`
           );
           // fall through to normal flow (which will close the session)
         } else if (preDecisions.length > 0) {
-          // Mixed outcomes (or all-real) — reset retry counter.
+          // Mixed outcomes (or all-real) â€” reset retry counter.
           this.consecutiveStaleDataCycles = 0;
         }
       }
@@ -1351,12 +1352,12 @@ class GoalSessionLiveEngine {
       if (filteredSnapshots.length === 0) {
         logger.info(LogCategory.AI_TRADING, `[THESIS_FILTER] All symbols have expired theses. Waiting for new opportunities.`);
         await this.sendAIMessage(
-          `🔒 All detected opportunities have recently been abandoned. Waiting for market structure to evolve before reassessing.`
+          `ðŸ”’ All detected opportunities have recently been abandoned. Waiting for market structure to evolve before reassessing.`
         );
         return;
       }
 
-      // 💭 THOUGHT STREAM: Emit comparing candidates
+      // ðŸ’­ THOUGHT STREAM: Emit comparing candidates
       try {
         const candidates = filteredSnapshots.map(snapshot => {
           const decision = filteredDecisions.get(snapshot.symbol);
@@ -1376,10 +1377,10 @@ class GoalSessionLiveEngine {
         logger.error(LogCategory.AI_TRADING, '[AlphaThoughts] Failed to emit comparing', { error });
       }
 
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       // CALCULATE TPS SCORES FOR TIE-BREAKING (CONFIDENCE-DOMINANT FIX)
-      // ═══════════════════════════════════════════════════════════════════
-      // TPS scores are used ONLY for tie-breaking when confidence difference ≤5 points
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // TPS scores are used ONLY for tie-breaking when confidence difference â‰¤5 points
       // Alpha's confidence remains the PRIMARY score
       const tpsScores = new Map<string, number>();
 
@@ -1421,14 +1422,14 @@ class GoalSessionLiveEngine {
         // Non-critical: Continue with confidence-only selection
       }
 
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       // CCIP-MULTI-TRADE-TOP-N: Symbol selection
-      // Single-trade mode → selectBestSymbol (single winner, unchanged)
-      // Multi-trade mode  → selectTopNSymbols (up to N winners, same cycle)
+      // Single-trade mode â†’ selectBestSymbol (single winner, unchanged)
+      // Multi-trade mode  â†’ selectTopNSymbols (up to N winners, same cycle)
       //
       // SSOT: config.multiTradeMode drives the branching.
       // Excluded symbols = symbols already open so we never double-trade a pair.
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       const isMultiTradeMode = config.multiTradeMode ?? (config.maxConcurrentTrades > 1);
       const slotsAvailable = config.maxConcurrentTrades - tradeCount;
 
@@ -1460,7 +1461,7 @@ class GoalSessionLiveEngine {
         }
       }
 
-      // 📊 SCAN RESULTS: Store scan outcome for user visibility
+      // ðŸ“Š SCAN RESULTS: Store scan outcome for user visibility
       const scanEndTime = Date.now();
       const scanDurationMs = scanEndTime - orchestratorStartTime;
       try {
@@ -1469,7 +1470,7 @@ class GoalSessionLiveEngine {
         // CCIP-2026-0410A / CCIP-2026-0327C: Include ALL decisions (including NO_TRADE) in
         // allCandidates so users can see what Alpha was thinking for every symbol.
         // execution_status: EXECUTED (Alpha called BUY/SELL), NO_TRADE_GENUINE, NO_TRADE_LEAN.
-        // BLOCKED_BY_FLOOR is retired — no confidence number gates Alpha's execution.
+        // BLOCKED_BY_FLOOR is retired â€” no confidence number gates Alpha's execution.
         const allCandidates: ScanCandidate[] = eligibleEvaluations.length > 0
           ? eligibleEvaluations.map(evaluation => ({
               symbol: evaluation.symbol,
@@ -1513,7 +1514,7 @@ class GoalSessionLiveEngine {
 
         const topCandidate = allCandidates.find(c => c.execution_status === 'EXECUTED') || allCandidates[0] || null;
         const topCandidateDecision = topCandidate ? filteredDecisions.get(topCandidate.symbol) : null;
-        // CCIP-2026-0410A: No confidence gate — rejection reason is only structural
+        // CCIP-2026-0410A: No confidence gate â€” rejection reason is only structural
         const rejectionReason = selectedWinners.length === 0
           ? 'No symbols passed selection criteria'
           : null;
@@ -1529,7 +1530,7 @@ class GoalSessionLiveEngine {
           userId: config.userId
         });
 
-        // 💭 THOUGHT STREAM: Emit per-symbol reasoning before final decision
+        // ðŸ’­ THOUGHT STREAM: Emit per-symbol reasoning before final decision
         try {
           for (const [sym, dec] of filteredDecisions.entries()) {
             if (dec?.reasoning) {
@@ -1547,7 +1548,7 @@ class GoalSessionLiveEngine {
           logger.error(LogCategory.AI_TRADING, '[AlphaThoughts] Failed to emit per-symbol reasoning', { error });
         }
 
-        // 💭 THOUGHT STREAM: Emit final decision (use top winner or no-trade)
+        // ðŸ’­ THOUGHT STREAM: Emit final decision (use top winner or no-trade)
         try {
           if (selectedWinners.length > 0) {
             const topWinner = selectedWinners[0];
@@ -1586,16 +1587,16 @@ class GoalSessionLiveEngine {
       }
 
       if (selectedWinners.length === 0) {
-        logger.debug(LogCategory.AI_TRADING, '🚫 No symbols passed selection criteria');
+        logger.debug(LogCategory.AI_TRADING, 'ðŸš« No symbols passed selection criteria');
 
         // ENTRY-MONITOR-GUARD: If the entry monitor is actively waiting for zone entry,
-        // do NOT fire the no-trade event. The session is not over — we found a setup and
+        // do NOT fire the no-trade event. The session is not over â€” we found a setup and
         // are waiting for pullback. Firing emitNoTradeEvent here would kill the session
         // while the monitor is still watching.
         if (this.hasActiveEntryIntent) {
           logger.info(
             LogCategory.AI_TRADING,
-            '[Entry Monitor] No new winners found, but active entry intent exists — suppressing NO_TRADE event. Entry monitor remains active.'
+            '[Entry Monitor] No new winners found, but active entry intent exists â€” suppressing NO_TRADE event. Entry monitor remains active.'
           );
           return;
         }
@@ -1621,10 +1622,10 @@ class GoalSessionLiveEngine {
         return;
       }
 
-      // ═══════════════════════════════════════════════════════════════════
-      // CCIP-MULTI-TRADE-TOP-N: Audit log — record which pairs were selected
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+      // CCIP-MULTI-TRADE-TOP-N: Audit log â€” record which pairs were selected
       // and how many slots were available. Non-blocking (never stops execution).
-      // ═══════════════════════════════════════════════════════════════════
+      // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
       try {
         await supabase.from('multi_trade_execution_audit').insert({
           session_id: activeSession!,
@@ -1641,7 +1642,7 @@ class GoalSessionLiveEngine {
         logger.warn(LogCategory.AI_TRADING, '[Multi-Trade Audit] Failed to insert audit row (non-blocking)', { error: auditError });
       }
 
-      // ITERATE over selected winners — in multi-trade mode execute all of them,
+      // ITERATE over selected winners â€” in multi-trade mode execute all of them,
       // in single-trade mode the array has exactly one element (no behaviour change).
       const sessionRecord = await (async () => {
         const { data, error } = await supabase
@@ -1651,7 +1652,7 @@ class GoalSessionLiveEngine {
           .single();
         if (error || !data) {
           logger.error(LogCategory.AI_TRADING, '[Trade Execution] Failed to fetch goal_session record', { error, sessionId: activeSession });
-          await this.sendAIMessage('⚠️ System error: Could not load session data. Trade execution blocked to protect account.');
+          await this.sendAIMessage('âš ï¸ System error: Could not load session data. Trade execution blocked to protect account.');
           return null;
         }
         return data;
@@ -1669,29 +1670,29 @@ class GoalSessionLiveEngine {
           .eq('status', 'open');
 
         if ((currentDbCount || 0) >= config.maxConcurrentTrades) {
-          logger.debug(LogCategory.AI_TRADING, `[TOP-N LOOP] Max trades (${config.maxConcurrentTrades}) reached mid-loop — stopping`);
+          logger.debug(LogCategory.AI_TRADING, `[TOP-N LOOP] Max trades (${config.maxConcurrentTrades}) reached mid-loop â€” stopping`);
           break;
         }
 
         const selectedSymbol = winner.symbol;
         let decision = winner.evaluation.omegaDecision;
 
-      // ✅ SSOT PRECISION FIX: Round all prices to correct decimal places
+      // âœ… SSOT PRECISION FIX: Round all prices to correct decimal places
       // This prevents "SL/TP precision exceeds X decimal places" validation errors
       const priceContextResult = createTradeContext(selectedSymbol);
       if (priceContextResult.success && priceContextResult.context) {
         decision = roundAlphaDecisionPrices(decision, priceContextResult.context);
-        logger.debug(LogCategory.AI_TRADING, `✅ SSOT: Rounded prices for ${selectedSymbol} (${priceContextResult.context.decimalPlaces} decimals)`);
+        logger.debug(LogCategory.AI_TRADING, `âœ… SSOT: Rounded prices for ${selectedSymbol} (${priceContextResult.context.decimalPlaces} decimals)`);
       } else {
-        logger.warn(LogCategory.AI_TRADING, `⚠️ Could not round prices for ${selectedSymbol}: ${priceContextResult.error}`);
+        logger.warn(LogCategory.AI_TRADING, `âš ï¸ Could not round prices for ${selectedSymbol}: ${priceContextResult.error}`);
       }
 
-      logger.debug(LogCategory.AI_TRADING, `🎯 SELECTED: ${selectedSymbol} | ${decision.action} @ ${decision.confidence}%`);
+      logger.debug(LogCategory.AI_TRADING, `ðŸŽ¯ SELECTED: ${selectedSymbol} | ${decision.action} @ ${decision.confidence}%`);
 
       if (decision.action === 'NO_TRADE') {
         logger.debug(
           LogCategory.AI_TRADING,
-          `Alpha returned NO_TRADE for ${selectedSymbol}. Setup not ready — skipping to next winner.`
+          `Alpha returned NO_TRADE for ${selectedSymbol}. Setup not ready â€” skipping to next winner.`
         );
         continue;
       }
@@ -1702,7 +1703,7 @@ class GoalSessionLiveEngine {
       }
 
       if (!this.allowNewTrades) {
-        logger.debug(LogCategory.AI_TRADING, '⏸️ Timeframe expired - not opening new trades');
+        logger.debug(LogCategory.AI_TRADING, 'â¸ï¸ Timeframe expired - not opening new trades');
         break;
       }
 
@@ -1713,7 +1714,7 @@ class GoalSessionLiveEngine {
 
       // DEFENSIVE: Validate snapshot has candle data
       if (!snapshot.recentCandles || snapshot.recentCandles.length === 0) {
-        logger.error(LogCategory.AI_TRADING, `❌ Snapshot missing candle data for ${selectedSymbol}`);
+        logger.error(LogCategory.AI_TRADING, `âŒ Snapshot missing candle data for ${selectedSymbol}`);
         continue;
       }
 
@@ -1726,7 +1727,7 @@ class GoalSessionLiveEngine {
         break;
       }
 
-      // ✅ PHASE 2 REFACTOR: Use ProfessionalRiskManager (SSOT for position sizing)
+      // âœ… PHASE 2 REFACTOR: Use ProfessionalRiskManager (SSOT for position sizing)
       // Replaces direct calculateLotSizeFromDollarRisk() and calculateGoalAwareLotSize() calls
       // This ensures Kelly Criterion, EV Gating, volatility adjustments, correlation checks,
       // market condition risk, and progressive risk scaling are ALL applied consistently
@@ -1764,7 +1765,7 @@ class GoalSessionLiveEngine {
 
       if (!riskAssessment.approved) {
         await this.sendAIMessage(
-          `⚠️ Trade opportunity on ${selectedSymbol} rejected by risk management:\n\n` +
+          `âš ï¸ Trade opportunity on ${selectedSymbol} rejected by risk management:\n\n` +
           riskAssessment.criticalWarnings.join('\n') + '\n\n' +
           `Recommendations:\n` + riskAssessment.recommendations.join('\n')
         );
@@ -1784,7 +1785,7 @@ class GoalSessionLiveEngine {
       // Estimate trades needed to reach goal (remainingGoal already declared above)
       const estimatedTradesNeeded = Math.ceil(remainingGoal / expectedProfitAtCommonMove);
 
-      // ✅ SSOT FIX: Defensive null checks in reasoning string
+      // âœ… SSOT FIX: Defensive null checks in reasoning string
       const reasoning = `ProfessionalRiskManager approved: ${(lotSize ?? 0).toFixed(2)} lots (${(adjustedRiskPercent ?? 0).toFixed(2)}% risk). ` +
         `Kelly Edge: ${riskAssessment.detailedBreakdown?.kelly?.edgeStrength ?? 'N/A'}. ` +
         `EV: ${(riskAssessment.detailedBreakdown?.evGate?.expectedValue ?? 0).toFixed(1)} pips/trade. ` +
@@ -1794,14 +1795,14 @@ class GoalSessionLiveEngine {
       if (riskAssessment.criticalWarnings.length > 0) {
       }
 
-      // ✅ SSOT FIX: Add defensive null checks before toFixed() calls
+      // âœ… SSOT FIX: Add defensive null checks before toFixed() calls
       // Calculate profit expectations (alphaTPPips already calculated above in takeProfitPips)
       const dollarPerPipAtLotSize = calculateDollarPerPip(selectedSymbol, lotSize);
       const expectedProfitAtAlphaTP = (takeProfitPips || 0) * (dollarPerPipAtLotSize || 0);
       const progressPercent = remainingGoal > 0 ? (expectedProfitAtAlphaTP / remainingGoal) * 100 : 0;
 
       if (import.meta.env.DEV) {
-        // ✅ SSOT FIX: Defensive null checks to prevent "Cannot read toFixed of undefined"
+        // âœ… SSOT FIX: Defensive null checks to prevent "Cannot read toFixed of undefined"
         const safeLotSize = lotSize ?? 0;
         const safeTakeProfitPips = takeProfitPips ?? 0;
         const safeExpectedProfit = expectedProfitAtAlphaTP ?? 0;
@@ -1834,9 +1835,9 @@ class GoalSessionLiveEngine {
 
       const tradingMode: TradingMode = styleResolution.executionMode;
 
-      // ✅ ALPHA AUTHORITY MODEL: Log the immutable style
+      // âœ… ALPHA AUTHORITY MODEL: Log the immutable style
 
-      // 🎯 GOAL FEASIBILITY CHECK - Prevents forcing trades in low volatility / unrealistic goals
+      // ðŸŽ¯ GOAL FEASIBILITY CHECK - Prevents forcing trades in low volatility / unrealistic goals
 
       const { typicalATR, dailyATR } = await this.calculateHistoricalATR(selectedSymbol);
       const currentATRValue = snapshot.atr.value;
@@ -1863,20 +1864,20 @@ class GoalSessionLiveEngine {
       // Handle BLOCK tier - Goal exceeds safe limits
       if (!feasibilityResult.feasible && feasibilityResult.tier === 'BLOCK_WITH_ALTERNATIVES') {
         await this.sendAIMessage(
-          `🚫 Goal Not Feasible\n\n` +
+          `ðŸš« Goal Not Feasible\n\n` +
           `${feasibilityResult.blockReason}\n\n` +
-          `💡 Suggestions:\n${feasibilityResult.alternativeSuggestions?.map(s => `  • ${s}`).join('\n') || ''}`
+          `ðŸ’¡ Suggestions:\n${feasibilityResult.alternativeSuggestions?.map(s => `  â€¢ ${s}`).join('\n') || ''}`
         );
         continue;
       }
 
       // Handle WAIT tier - Market too quiet or opportunity not meaningful
       if (!feasibilityResult.feasible && feasibilityResult.tier === 'WAIT_FOR_VOLATILITY') {
-        await this.sendAIMessage(`⏸️ ${feasibilityResult.waitReason}`);
+        await this.sendAIMessage(`â¸ï¸ ${feasibilityResult.waitReason}`);
         continue;
       }
 
-      // ✅ ARCHITECTURAL FIX: Feasibility is ADVISORY ONLY - Alpha has final authority
+      // âœ… ARCHITECTURAL FIX: Feasibility is ADVISORY ONLY - Alpha has final authority
       // Philosophy: "Reduced profit > NO_TRADE" means Alpha can proceed with ANY feasible setup
       // Auto-reduction logic REMOVED per CCIP - no silent TP/SL mutation allowed
       let downshiftedProposal: DownshiftProposal | undefined;
@@ -1890,16 +1891,16 @@ class GoalSessionLiveEngine {
 
         // Send ADVISORY message only - no execution changes
         await this.sendAIMessage(
-          `ℹ️ Feasibility Advisory\n\n` +
+          `â„¹ï¸ Feasibility Advisory\n\n` +
           `${reducedProposal.advisoryMessage}\n\n` +
-          `📊 Reason: ${reducedProposal.reason}\n` +
-          `📉 Suggested goal: $${reducedProposal.reducedGoal.toFixed(2)}\n` +
-          `📈 Retention: ${(reducedProposal.retentionPercent * 100).toFixed(0)}%\n\n` +
-          `🎯 Alpha's Decision: Proceeding with original TP (Alpha has FINAL AUTHORITY)`
+          `ðŸ“Š Reason: ${reducedProposal.reason}\n` +
+          `ðŸ“‰ Suggested goal: $${reducedProposal.reducedGoal.toFixed(2)}\n` +
+          `ðŸ“ˆ Retention: ${(reducedProposal.retentionPercent * 100).toFixed(0)}%\n\n` +
+          `ðŸŽ¯ Alpha's Decision: Proceeding with original TP (Alpha has FINAL AUTHORITY)`
         );
 
       }
-      // ✅ ARCHITECTURAL FIX: DOWNSHIFT tier is now ADVISORY ONLY
+      // âœ… ARCHITECTURAL FIX: DOWNSHIFT tier is now ADVISORY ONLY
       // Alpha already chose the TP - downshift suggestions are informational
       else if (feasibilityResult.feasible && feasibilityResult.proposal) {
 
@@ -1907,10 +1908,10 @@ class GoalSessionLiveEngine {
 
         // Log advisory but DO NOT ask Alpha to re-confirm or modify TP
         await this.sendAIMessage(
-          `ℹ️ Feasibility Advisory\n\n` +
+          `â„¹ï¸ Feasibility Advisory\n\n` +
           `Feasibility suggests adjusted goal: $${downshiftedProposal.adjustedGoal.toFixed(2)} (${(downshiftedProposal.retentionPercent * 100).toFixed(0)}% retention)\n\n` +
-          `Reasons:\n${downshiftedProposal.reasonsForDownshift.map(r => `  • ${r}`).join('\n')}\n\n` +
-          `🎯 Alpha's Decision: Proceeding with original TP (Alpha sovereignty preserved)`
+          `Reasons:\n${downshiftedProposal.reasonsForDownshift.map(r => `  â€¢ ${r}`).join('\n')}\n\n` +
+          `ðŸŽ¯ Alpha's Decision: Proceeding with original TP (Alpha sovereignty preserved)`
         );
 
       } else if (feasibilityResult.feasible) {
@@ -1921,16 +1922,16 @@ class GoalSessionLiveEngine {
       let calculatedLotSize = lotSize;
 
       // Build comprehensive reasoning that explains the trade plan
-      const tradeReasoningAddendum = `\n\n💰 GOAL PROGRESS CONTEXT:\n` +
+      const tradeReasoningAddendum = `\n\nðŸ’° GOAL PROGRESS CONTEXT:\n` +
         `Remaining to Goal: $${goalContext.remainingGoal.toFixed(2)}\n` +
         `This Trade Target: $${adjustedExpectedProfit.toFixed(2)} (${((adjustedExpectedProfit / goalContext.remainingGoal) * 100).toFixed(0)}% progress)\n` +
-        `${downshiftedProposal ? `🔄 Goal Adjusted: ${(downshiftedProposal.retentionPercent * 100).toFixed(0)}% retention (Alpha approved)\n` : ''}` +
+        `${downshiftedProposal ? `ðŸ”„ Goal Adjusted: ${(downshiftedProposal.retentionPercent * 100).toFixed(0)}% retention (Alpha approved)\n` : ''}` +
         `${estimatedTradesNeeded > 1 ?
           `Multi-Trade Strategy: Estimated ${estimatedTradesNeeded} trades needed at realistic market-based TPs` :
           `Single-Trade Strategy: Goal achievable in this trade if TP is reached`}\n` +
         `\nTP Strategy: ${this.reasoningToString(decision.reasoning).includes('liquidity') ? 'Liquidity-based placement' : 'Market structure-based placement'}`;
 
-      // 🚨 CRITICAL PRE-EXECUTION SAFETY CHECK
+      // ðŸš¨ CRITICAL PRE-EXECUTION SAFETY CHECK
       // stopPips already declared above in refactoring code
       const dollarPerPipCalc = calculateDollarPerPip(selectedSymbol, calculatedLotSize);
       const calculatedRisk = stopPips * dollarPerPipCalc;
@@ -1943,27 +1944,27 @@ class GoalSessionLiveEngine {
 
       if (calculatedRisk > maxSafeRisk) {
 
-        // ✅ FIX: Use asset-specific dollarPerPipPerLot (NOT hardcoded * 10)
+        // âœ… FIX: Use asset-specific dollarPerPipPerLot (NOT hardcoded * 10)
         const pipInfo = getCurrencyPipInfo(selectedSymbol);
         const safeLotSize = maxSafeRisk / (stopPips * pipInfo.dollarPerPipPerLot);
         calculatedLotSize = Math.max(0.01, Math.round(safeLotSize * 100) / 100);
 
         await this.sendAIMessage(
-          `⚠️ Position size safety override activated!\n\n` +
+          `âš ï¸ Position size safety override activated!\n\n` +
           `Original calculation would risk $${calculatedRisk.toFixed(2)} (too high).\n` +
           `Reduced to ${calculatedLotSize.toFixed(2)} lots for safe risk of ~$${maxSafeRisk.toFixed(2)}.`
         );
       } else {
       }
 
-      // ✅ DEFENSIVE VALIDATION: Ensure only valid trade directions reach execution
+      // âœ… DEFENSIVE VALIDATION: Ensure only valid trade directions reach execution
       if (decision.action !== 'BUY' && decision.action !== 'SELL') {
         logger.error(
           LogCategory.AI_TRADING,
-          `🚨 CRITICAL: Invalid trade direction '${decision.action}' reached execution flow. This should never happen!`
+          `ðŸš¨ CRITICAL: Invalid trade direction '${decision.action}' reached execution flow. This should never happen!`
         );
         await this.sendAIMessage(
-          `⚠️ System Error: Invalid trade direction detected. ` +
+          `âš ï¸ System Error: Invalid trade direction detected. ` +
           `This has been logged and execution was blocked to protect your account.`
         );
         return;
@@ -1979,7 +1980,7 @@ class GoalSessionLiveEngine {
         entryTime: new Date(),
         entryPrice: decision.entry,
         stopLoss: decision.stopLoss,
-        takeProfit: adjustedTakeProfit, // ✅ Uses adjusted TP if goal was downshifted
+        takeProfit: adjustedTakeProfit, // âœ… Uses adjusted TP if goal was downshifted
         positionSize: calculatedLotSize,
         confidence: decision.confidence,
         reasoning: this.reasoningToString(decision.reasoning) + tradeReasoningAddendum, // Include goal progress context
@@ -2018,7 +2019,7 @@ class GoalSessionLiveEngine {
         `[Alpha TP Authority] ${selectedSymbol}: TP1=${decision.tp1Price ? formatCurrencyPrice(selectedSymbol, decision.tp1Price) : 'N/A'} | TP2=${decision.tp2Price ? formatCurrencyPrice(selectedSymbol, decision.tp2Price) : 'N/A (SCALP)'} | takeProfit=${formatCurrencyPrice(selectedSymbol, decision.takeProfit)}`
       );
 
-      // ✅ SSOT FIX: Create TradeContext before execution
+      // âœ… SSOT FIX: Create TradeContext before execution
       const tradeContextResult = createTradeContext(selectedSymbol);
       if (!tradeContextResult.success || !tradeContextResult.context) {
         logger.error(LogCategory.AI_TRADING, `[SSOT] Failed to create TradeContext for ${selectedSymbol}: ${tradeContextResult.error}`);
@@ -2027,13 +2028,13 @@ class GoalSessionLiveEngine {
       const tradeContext = tradeContextResult.context;
       logger.info(LogCategory.AI_TRADING, `[SSOT] TradeContext created for ${selectedSymbol} (hash: ${tradeContext.profileHash})`);
 
-      // ✅ SSOT: Execute trade using alphaTradeExecutor (unified execution authority)
+      // âœ… SSOT: Execute trade using alphaTradeExecutor (unified execution authority)
       // alphaTradeExecutor provides:
       // - Multi-layer validation (Core + Capacity + Risk + Price + Database)
       // - CCIP-compliant audit logging
       // - Consistent error handling across all execution modes
 
-      // ENTRY MONITOR GATE: Delegate to resolveExecutionMode() — the SSOT gate authority.
+      // ENTRY MONITOR GATE: Delegate to resolveExecutionMode() â€” the SSOT gate authority.
       // resolveExecutionMode checks all four wait variants and the user toggle in one place.
       const alphaEntryMode = decision.entry_mode;
       const { executionMode, entryMonitorGateActive, monitorRequiredDetails } = await this.resolveExecutionMode(
@@ -2047,7 +2048,7 @@ class GoalSessionLiveEngine {
       if (executionMode === 'MONITOR_REQUIRED' && monitorRequiredDetails) {
         logger.info(
           LogCategory.AI_TRADING,
-          `[CCIP-2026-0429A] MONITOR_REQUIRED — Alpha found ${monitorRequiredDetails.action} on ${selectedSymbol}, monitor off. Writing upgrade prompt record.`,
+          `[CCIP-2026-0429A] MONITOR_REQUIRED â€” Alpha found ${monitorRequiredDetails.action} on ${selectedSymbol}, monitor off. Writing upgrade prompt record.`,
           { symbol: selectedSymbol, confidenceTier: monitorRequiredDetails.confidenceTier }
         );
         await this.writeMonitorRequiredRecord(
@@ -2056,7 +2057,7 @@ class GoalSessionLiveEngine {
           config.userId,
           monitorRequiredDetails.waitReasoning
         );
-        return; // No execution — user sees the upgrade card
+        return; // No execution â€” user sees the upgrade card
       }
 
       // CCIP-2026-0321A supersedes CCIP-2026-0320A.
@@ -2065,7 +2066,7 @@ class GoalSessionLiveEngine {
       // per-trade based on pair speed and structural precision. The executor respects
       // that value (with per-asset-class fallbacks) and shifts SL/TP to preserve
       // geometry when within tolerance, or cancels the setup when exceeded.
-      // DO NOT add a pre-executor deviation check here — it would fire before Alpha's
+      // DO NOT add a pre-executor deviation check here â€” it would fire before Alpha's
       // tolerance is consulted and would use wrong thresholds for metals/indices.
 
       logger.info(
@@ -2088,7 +2089,7 @@ class GoalSessionLiveEngine {
 
       if (executionResult.success) {
         if (executionResult.isMonitoring) {
-          // Entry intent created — trade is pending zone confirmation.
+          // Entry intent created â€” trade is pending zone confirmation.
           // The autonomous-entry-monitor will execute when conditions are met.
           // Mark session as having an active intent (but NOT as trade-executed yet).
           // ENTRY-MONITOR-GUARD: Set the flag so subsequent polling cycles are
@@ -2096,10 +2097,10 @@ class GoalSessionLiveEngine {
           this.hasActiveEntryIntent = true;
           logger.info(
             LogCategory.AI_TRADING,
-            `[Entry Monitor] Intent created for ${selectedSymbol} — waiting for zone entry (mode=${alphaEntryMode}). Scan cycles suppressed until entry resolves.`,
+            `[Entry Monitor] Intent created for ${selectedSymbol} â€” waiting for zone entry (mode=${alphaEntryMode}). Scan cycles suppressed until entry resolves.`,
             { symbol: selectedSymbol, entryMonitorGateActive }
           );
-          return; // Exit this scan cycle — monitor will handle execution
+          return; // Exit this scan cycle â€” monitor will handle execution
         }
 
         tradeExecuted = true;
@@ -2109,7 +2110,7 @@ class GoalSessionLiveEngine {
         // tradeExecutedInSession=true and pushing to openTrades. Both paths use this.
         this.registerExecutedTrade(trade);
         logger.debug(LogCategory.AI_TRADING, `Trade ${this.openTrades.length}/${config.maxConcurrentTrades} added with DB ID: ${trade.id}`);
-        logger.info(LogCategory.AI_TRADING, `✅ Trade executed: ${selectedSymbol} ${trade.direction} @ ${trade.entryPrice} (confidence: ${trade.confidence}%)`);
+        logger.info(LogCategory.AI_TRADING, `âœ… Trade executed: ${selectedSymbol} ${trade.direction} @ ${trade.entryPrice} (confidence: ${trade.confidence}%)`);
 
         // Track goal feasibility decision for analytics
         if (downshiftedProposal) {
@@ -2157,7 +2158,7 @@ class GoalSessionLiveEngine {
             });
 
             if (error) {
-              logger.error(LogCategory.AI_TRADING, '❌ Feasibility tracking insert failed:', {
+              logger.error(LogCategory.AI_TRADING, 'âŒ Feasibility tracking insert failed:', {
                 error,
                 errorMessage: error.message,
                 errorDetails: error.details,
@@ -2173,7 +2174,7 @@ class GoalSessionLiveEngine {
                 }
               });
             } else {
-              logger.debug(LogCategory.AI_TRADING, '📊 Feasibility tracking recorded successfully');
+              logger.debug(LogCategory.AI_TRADING, 'ðŸ“Š Feasibility tracking recorded successfully');
             }
           } catch (error) {
             logger.error(LogCategory.AI_TRADING, 'Failed to record feasibility tracking (exception)', { error });
@@ -2205,18 +2206,18 @@ class GoalSessionLiveEngine {
             if (updateError) {
               logger.error(LogCategory.AI_TRADING, 'Failed to update trade counter', { updateError });
             } else {
-              logger.debug(LogCategory.AI_TRADING, `✅ Trade counter updated: ${newTradeCount} (multi-trade: ${multiTradeEnabled})`);
+              logger.debug(LogCategory.AI_TRADING, `âœ… Trade counter updated: ${newTradeCount} (multi-trade: ${multiTradeEnabled})`);
             }
 
             // If max trades reached AND multi-trade is DISABLED, just monitor (don't show dialog yet)
             if (this.openTrades.length >= config.maxConcurrentTrades && !multiTradeEnabled) {
-              logger.info(LogCategory.AI_TRADING, '🛑 Max trades reached in single-trade mode - monitoring position');
+              logger.info(LogCategory.AI_TRADING, 'ðŸ›‘ Max trades reached in single-trade mode - monitoring position');
 
-              const entryMessage = `✅ Trade executed successfully!\n\n` +
-                `🎯 Position opened: ${selectedSymbol} ${decision.action}\n` +
-                `💰 Entry: ${decision.entry.toFixed(5)} | SL: ${decision.stopLoss.toFixed(5)} | TP: ${decision.takeProfit.toFixed(5)}\n` +
-                `📊 Expected R:R = ${riskReward.toFixed(2)}:1 ($${expectedProfit.toFixed(2)})\n\n` +
-                `👀 Now monitoring this position until it hits TP or SL.\n` +
+              const entryMessage = `âœ… Trade executed successfully!\n\n` +
+                `ðŸŽ¯ Position opened: ${selectedSymbol} ${decision.action}\n` +
+                `ðŸ’° Entry: ${decision.entry.toFixed(5)} | SL: ${decision.stopLoss.toFixed(5)} | TP: ${decision.takeProfit.toFixed(5)}\n` +
+                `ðŸ“Š Expected R:R = ${riskReward.toFixed(2)}:1 ($${expectedProfit.toFixed(2)})\n\n` +
+                `ðŸ‘€ Now monitoring this position until it hits TP or SL.\n` +
                 `I'll let you know when it closes and we can decide on next steps.`;
 
               await this.sendAIMessage(entryMessage);
@@ -2248,11 +2249,11 @@ class GoalSessionLiveEngine {
           logger.error(LogCategory.AI_TRADING, 'Error updating trade counter', { error });
         }
       } else {
-        // CCIP-2026-0520A: Execution blocked on THIS pair — try next candidate.
+        // CCIP-2026-0520A: Execution blocked on THIS pair â€” try next candidate.
         // A single pair failure (deviation, validation, etc.) does NOT halt the session.
         // Only after ALL winners in the list fail do we increment the failure counter.
         const blockReason = executionResult.blockReason || executionResult.error || 'Unknown reason';
-        logger.warn(LogCategory.AI_TRADING, `[CCIP-2026-0520A] Execution blocked on ${selectedSymbol} — trying next candidate. Reason: ${blockReason}`, {
+        logger.warn(LogCategory.AI_TRADING, `[CCIP-2026-0520A] Execution blocked on ${selectedSymbol} â€” trying next candidate. Reason: ${blockReason}`, {
           symbol: selectedSymbol,
           confidence: decision.confidence,
           action: decision.action,
@@ -2277,11 +2278,11 @@ class GoalSessionLiveEngine {
       const action = decision?.action ?? 'UNKNOWN';
       const decisionReasoning = decision?.reasoning ?? 'No reasoning available';
 
-      const multiTradeMessage = `🎯 Trade Signal: ${selectedSymbol}\n\n` +
+      const multiTradeMessage = `ðŸŽ¯ Trade Signal: ${selectedSymbol}\n\n` +
         `Direction: ${action}\n` +
         `Entry: ${typeof entry === 'number' ? entry.toFixed(5) : 'N/A'}\n` +
         `SL: ${typeof stopLoss === 'number' ? stopLoss.toFixed(5) : 'N/A'} | TP: ${typeof takeProfit === 'number' ? takeProfit.toFixed(5) : 'N/A'}\n` +
-        `📊 Expected R:R = ${typeof riskReward === 'number' ? riskReward.toFixed(2) : 'N/A'}:1 ($${typeof expectedProfit === 'number' ? expectedProfit.toFixed(2) : 'N/A'})\n` +
+        `ðŸ“Š Expected R:R = ${typeof riskReward === 'number' ? riskReward.toFixed(2) : 'N/A'}:1 ($${typeof expectedProfit === 'number' ? expectedProfit.toFixed(2) : 'N/A'})\n` +
         `Confidence: ${decision?.confidence || 0}%\n\n` +
         `Why ${selectedSymbol}?\n${decisionReasoning}\n\n` +
         `Symbol Rankings:\n${selectionSummary}`;
@@ -2327,7 +2328,7 @@ class GoalSessionLiveEngine {
           );
           await this.logNotification(
             'alert',
-            'Execution Failure — Session Halted',
+            'Execution Failure â€” Session Halted',
             `Alpha found trades on ${this.consecutiveExecutionFailures} consecutive scan cycles but execution was blocked every time. ` +
             `Session halted to prevent API cost loop. Start a new session when ready.`,
             'critical'
@@ -2347,7 +2348,7 @@ class GoalSessionLiveEngine {
       console.error('[MULTI-SYMBOL] Error details:', error);
       console.error('[MULTI-SYMBOL] Error stack:', error instanceof Error ? error.stack : 'No stack');
 
-      // ✅ ENHANCED DIAGNOSTICS: Detect common error patterns
+      // âœ… ENHANCED DIAGNOSTICS: Detect common error patterns
       const errorMessage = error instanceof Error ? error.message : String(error);
       const errorStack = error instanceof Error ? error.stack : undefined;
 
@@ -2370,7 +2371,7 @@ class GoalSessionLiveEngine {
 
       // Log to governance system if critical
       if (isConstraintError || isReferenceError) {
-        console.error('[MULTI-SYMBOL] 🚨 CRITICAL ERROR DETECTED - Logging to governance system');
+        console.error('[MULTI-SYMBOL] ðŸš¨ CRITICAL ERROR DETECTED - Logging to governance system');
         try {
           const { error: govInsertError } = await supabase.from('ssot_violations').insert({
             violation_type: isConstraintError ? 'database_constraint_violation' : 'javascript_reference_error',
@@ -2397,7 +2398,7 @@ class GoalSessionLiveEngine {
       });
 
       // Send error notification to user
-      await this.sendAIMessage(`⚠️ Error during market scan: ${error instanceof Error ? error.message : 'Unknown error'}. Will retry on next cycle.`).catch(e => {
+      await this.sendAIMessage(`âš ï¸ Error during market scan: ${error instanceof Error ? error.message : 'Unknown error'}. Will retry on next cycle.`).catch(e => {
         console.error('[MULTI-SYMBOL] Failed to send error message:', e);
       });
     } finally {
@@ -2446,7 +2447,7 @@ class GoalSessionLiveEngine {
       return activeIntent;
     } catch (error) {
       logger.error(LogCategory.AI_TRADING, '[ENTRY_MONITOR] Error checking active intent:', error);
-      console.error('%c[ENTRY_MONITOR] ❌ Error checking intent:', 'color: #f44336; font-weight: bold', error);
+      console.error('%c[ENTRY_MONITOR] âŒ Error checking intent:', 'color: #f44336; font-weight: bold', error);
       return null;
     }
   }
@@ -2458,11 +2459,11 @@ class GoalSessionLiveEngine {
     let tradeExecuted = false;
 
     try {
-      // 🚨 EMERGENCY DIAGNOSTICS
+      // ðŸš¨ EMERGENCY DIAGNOSTICS
       if (import.meta.env.DEV) {
       }
 
-      // 🔍 DEFENSIVE: Log trade array contents for desync detection
+      // ðŸ” DEFENSIVE: Log trade array contents for desync detection
 
       // GOVERNANCE GATE: Check if ANY trade has been executed or closed in this session.
       // If so, scanning is permanently halted. User must start a new session.
@@ -2519,15 +2520,15 @@ class GoalSessionLiveEngine {
       }
 
       // STOP SCANNING if max trades reached (saves tokens/credits)
-      // 🚨 CRITICAL: Always verify with database before scanning (prevents desync bugs)
-      // 🔒 USER ISOLATION: Query filters by goal_session_id, which is unique per user
+      // ðŸš¨ CRITICAL: Always verify with database before scanning (prevents desync bugs)
+      // ðŸ”’ USER ISOLATION: Query filters by goal_session_id, which is unique per user
       //    RLS policies ensure users can only see their own session's trades
-      // ✅ FIX: Reuse dbPositions array already fetched above (lines 819-823)
+      // âœ… FIX: Reuse dbPositions array already fetched above (lines 819-823)
       //    The duplicate query with { count: 'exact', head: true } was buggy and always returned 0
       const dbOpenTradeCount = dbPositions ? dbPositions.length : 0;
       const memoryOpenTradeCount = this.openTrades.length;
 
-      // 🔍 AUDIT: Log user_id for verification that sessions are isolated
+      // ðŸ” AUDIT: Log user_id for verification that sessions are isolated
 
       // Use DB count as source of truth (memory can desync)
       if (dbOpenTradeCount >= this.config.maxConcurrentTrades) {
@@ -2544,7 +2545,7 @@ class GoalSessionLiveEngine {
         if (validOpenCount === 0 && dbOpenTradeCount > 0) {
         } else if (validOpenCount < this.config.maxConcurrentTrades) {
         } else {
-          logger.debug(LogCategory.AI_TRADING, `⏸️ Max trades (${this.config.maxConcurrentTrades}) reached - PAUSING scanning to save credits`);
+          logger.debug(LogCategory.AI_TRADING, `â¸ï¸ Max trades (${this.config.maxConcurrentTrades}) reached - PAUSING scanning to save credits`);
           // Still monitor open positions but don't scan for new trades
           await this.monitorOpenPositionsOnly();
           return;
@@ -2606,7 +2607,7 @@ class GoalSessionLiveEngine {
           logger.debug(LogCategory.AI_TRADING, 'Max trades reached, monitoring only');
           return;
         }
-        logger.debug(LogCategory.AI_TRADING, `🔍 Evaluating ${watchlist.length} symbols...`);
+        logger.debug(LogCategory.AI_TRADING, `ðŸ” Evaluating ${watchlist.length} symbols...`);
         await this.processMultiSymbolCycle(watchlist);
         return;
       }
@@ -2615,16 +2616,16 @@ class GoalSessionLiveEngine {
       const dbTimeframe = normalizeTimeframeToDb(this.config.timeframe);
       logger.debug(LogCategory.AI_TRADING, `Querying candles: ${symbol} ${this.config.timeframe} -> ${dbTimeframe}`);
 
-      // 🔐 SINGLE-SYMBOL MODE: Check max trades BEFORE expensive operations
+      // ðŸ” SINGLE-SYMBOL MODE: Check max trades BEFORE expensive operations
       // Uses same DB count as multi-symbol mode for consistency
       if (dbOpenTradeCount >= this.config.maxConcurrentTrades) {
-        logger.debug(LogCategory.AI_TRADING, `⏸️ Max trades (${this.config.maxConcurrentTrades}) reached - PAUSING scanning to save credits`);
+        logger.debug(LogCategory.AI_TRADING, `â¸ï¸ Max trades (${this.config.maxConcurrentTrades}) reached - PAUSING scanning to save credits`);
         // Still monitor open positions but don't scan for new trades
         await this.monitorOpenPositionsOnly();
         return;
       }
 
-      // ✅ PHASE 2: Use MarketDataService as SSOT
+      // âœ… PHASE 2: Use MarketDataService as SSOT
       const marketDataService = MarketDataService.getInstance();
       const candles = await marketDataService.getCandles(symbol, dbTimeframe, 300);
 
@@ -2645,7 +2646,7 @@ class GoalSessionLiveEngine {
       this.scanCount++;
 
       // Update open trades and check for closures
-      // 🛡️ CRITICAL: Log current price vs SL/TP before updating
+      // ðŸ›¡ï¸ CRITICAL: Log current price vs SL/TP before updating
       for (const trade of this.openTrades) {
         if (trade.outcome === 'open') {
           const currentPrice = latestCandle.close;
@@ -2697,7 +2698,7 @@ class GoalSessionLiveEngine {
         .single();
 
       if (goalSessionError || !goalSession) {
-        logger.error(LogCategory.AI_TRADING, '[Autonomous Engine] Failed to load goal session — blocking all trade execution', {
+        logger.error(LogCategory.AI_TRADING, '[Autonomous Engine] Failed to load goal session â€” blocking all trade execution', {
           error: goalSessionError,
           sessionId: this.activeSession,
         });
@@ -2705,7 +2706,7 @@ class GoalSessionLiveEngine {
       }
 
       if (!goalSession.target_value || !Number.isFinite(goalSession.target_value) || goalSession.target_value <= 0) {
-        logger.error(LogCategory.AI_TRADING, '[Autonomous Engine] Goal session has no valid target_value — blocking trade execution', {
+        logger.error(LogCategory.AI_TRADING, '[Autonomous Engine] Goal session has no valid target_value â€” blocking trade execution', {
           sessionId: this.activeSession,
           targetValue: goalSession.target_value,
         });
@@ -2728,7 +2729,7 @@ class GoalSessionLiveEngine {
       // Let AI analyze market independently and make intelligent decisions
       // ====================================================================
 
-      logger.debug(LogCategory.AI_TRADING, `🧠 Analyzing ${this.config.symbol}...`);
+      logger.debug(LogCategory.AI_TRADING, `ðŸ§  Analyzing ${this.config.symbol}...`);
       logger.debug(LogCategory.AI_TRADING, `Open trades: ${this.openTrades.length}/${this.config.maxConcurrentTrades}`);
 
       const engineConfig: EventBasedEngineConfig = {
@@ -2750,12 +2751,12 @@ class GoalSessionLiveEngine {
 
       // Show AI thought process
       if (result.llmCalled) {
-        logger.debug(LogCategory.AI_TRADING, '✅ LLM called - strategy planned or trade analyzed');
+        logger.debug(LogCategory.AI_TRADING, 'âœ… LLM called - strategy planned or trade analyzed');
         localSessionMemory.recordLLMCall(`live-${this.activeSession}`, 0, {});
       }
 
       if (result.trigger) {
-        logger.debug(LogCategory.AI_TRADING, `✅ Conditions met: ${result.trigger.type} (${result.trigger.confidence}% confidence)`);
+        logger.debug(LogCategory.AI_TRADING, `âœ… Conditions met: ${result.trigger.type} (${result.trigger.confidence}% confidence)`);
         localSessionMemory.recordTrigger(`live-${this.activeSession}`, result.trigger);
         logger.debug(LogCategory.AI_TRADING, `Trigger detected: ${result.trigger.type} (${result.trigger.confidence}%)`);
         await this.sendTriggerDetectedMessage(result.trigger, latestCandle);
@@ -2764,7 +2765,7 @@ class GoalSessionLiveEngine {
       }
 
       if (result.trade) {
-        logger.debug(LogCategory.AI_TRADING, `🎯 Trade decision: ${result.trade.direction} @ ${result.trade.entryPrice}`);
+        logger.debug(LogCategory.AI_TRADING, `ðŸŽ¯ Trade decision: ${result.trade.direction} @ ${result.trade.entryPrice}`);
         logger.debug(LogCategory.AI_TRADING, `SL: ${result.trade.stopLoss} | TP: ${result.trade.takeProfit} | R:R 1:${((result.trade.takeProfit - result.trade.entryPrice) / (result.trade.entryPrice - result.trade.stopLoss)).toFixed(2)}`);
 
         tradeExecuted = await this.handleNewTradeSignal(result.trade, goalSession, sortedCandles);
@@ -2779,7 +2780,7 @@ class GoalSessionLiveEngine {
         if (this.hasActiveEntryIntent) {
           logger.info(
             LogCategory.AI_TRADING,
-            `[Entry Monitor] Single-symbol scan found no immediate setup for ${symbol}, but active entry intent exists — suppressing NO_TRADE event.`
+            `[Entry Monitor] Single-symbol scan found no immediate setup for ${symbol}, but active entry intent exists â€” suppressing NO_TRADE event.`
           );
           return;
         }
@@ -2814,13 +2815,13 @@ class GoalSessionLiveEngine {
   }
 
   /**
-   * Handle new trade signal — single-symbol execution path (eventBasedLLMEngine).
+   * Handle new trade signal â€” single-symbol execution path (eventBasedLLMEngine).
    *
-   * ARCHITECTURE NOTE — TWO EXECUTION PATHS:
+   * ARCHITECTURE NOTE â€” TWO EXECUTION PATHS:
    *   Path 1 (multi-symbol, watchlist.length > 1):
-   *     processMultiSymbolCycle() → alphaOmegaOrchestrator → AlphaDecision → alphaTradeExecutor
-   *   Path 2 (single-symbol, watchlist.length === 1) — THIS METHOD:
-   *     processCandleAutonomous() → eventBasedLLMEngine → SimulatedTrade → alphaTradeExecutor
+   *     processMultiSymbolCycle() â†’ alphaOmegaOrchestrator â†’ AlphaDecision â†’ alphaTradeExecutor
+   *   Path 2 (single-symbol, watchlist.length === 1) â€” THIS METHOD:
+   *     processCandleAutonomous() â†’ eventBasedLLMEngine â†’ SimulatedTrade â†’ alphaTradeExecutor
    *
    *   The two paths are MUTUALLY EXCLUSIVE. Both converge at alphaTradeExecutor.execute().
    *   Shared behaviour (entry monitor gate, post-execution registration) is handled by
@@ -2828,9 +2829,9 @@ class GoalSessionLiveEngine {
    *   in both paths. Neither path may implement its own independent gate logic.
    *
    * SSOT Authorities:
-   *   - resolveExecutionMode() — sole authority for IMMEDIATE vs MONITORED decision
-   *   - registerExecutedTrade() — sole authority for setting tradeExecutedInSession
-   *   - alphaTradeExecutor.execute() — sole authority for trade creation
+   *   - resolveExecutionMode() â€” sole authority for IMMEDIATE vs MONITORED decision
+   *   - registerExecutedTrade() â€” sole authority for setting tradeExecutedInSession
+   *   - alphaTradeExecutor.execute() â€” sole authority for trade creation
    *
    * @param trade       - SimulatedTrade from eventBasedLLMEngine
    * @param goalSession - goal_sessions record for context
@@ -2856,7 +2857,7 @@ class GoalSessionLiveEngine {
         }
       );
 
-      // ✅ GOVERNANCE: Ensure we have valid session record before any work
+      // âœ… GOVERNANCE: Ensure we have valid session record before any work
       if (!goalSession || !this.activeSession || !this.config) {
         logger.error(
           LogCategory.AI_TRADING,
@@ -2871,7 +2872,7 @@ class GoalSessionLiveEngine {
         return false;
       }
 
-      // ✅ SSOT: Build AlphaDecision from SimulatedTrade.
+      // âœ… SSOT: Build AlphaDecision from SimulatedTrade.
       // Adapts autonomous engine output to the unified execution contract.
       const alphaDecision = {
         action: (trade.direction === 'buy' ? 'BUY' : 'SELL') as 'BUY' | 'SELL',
@@ -2889,7 +2890,7 @@ class GoalSessionLiveEngine {
         adversarial_advisory: trade.adversarialSignal
       };
 
-      // ✅ SSOT: createTradeContext accepts only symbol — no extra args
+      // âœ… SSOT: createTradeContext accepts only symbol â€” no extra args
       const tradeContextResult = createTradeContext(trade.symbol);
       if (!tradeContextResult.success || !tradeContextResult.context) {
         logger.error(
@@ -2900,7 +2901,7 @@ class GoalSessionLiveEngine {
       }
       const tradeContext = tradeContextResult.context;
 
-      // ✅ ENTRY MONITOR GATE: Delegate to resolveExecutionMode() — the SSOT gate authority.
+      // âœ… ENTRY MONITOR GATE: Delegate to resolveExecutionMode() â€” the SSOT gate authority.
       // Checks all four wait variants and the user toggle. Identical to Path 1.
       const { executionMode, entryMonitorGateActive, monitorRequiredDetails: monitorRequiredDetailsPath2 } = await this.resolveExecutionMode(
         { ...alphaDecision, symbol: trade.symbol },
@@ -2912,7 +2913,7 @@ class GoalSessionLiveEngine {
       if (executionMode === 'MONITOR_REQUIRED' && monitorRequiredDetailsPath2) {
         logger.info(
           LogCategory.AI_TRADING,
-          `[CCIP-2026-0429A] MONITOR_REQUIRED — Alpha found ${monitorRequiredDetailsPath2.action} on ${trade.symbol}, monitor off.`,
+          `[CCIP-2026-0429A] MONITOR_REQUIRED â€” Alpha found ${monitorRequiredDetailsPath2.action} on ${trade.symbol}, monitor off.`,
           { symbol: trade.symbol }
         );
         await this.writeMonitorRequiredRecord(
@@ -2944,11 +2945,11 @@ class GoalSessionLiveEngine {
 
       if (executionResult.success) {
         if (executionResult.isMonitoring) {
-          // Entry intent created — trade is pending zone confirmation.
+          // Entry intent created â€” trade is pending zone confirmation.
           // The autonomous-entry-monitor will execute when conditions are met.
           logger.info(
             LogCategory.AI_TRADING,
-            `[Entry Monitor] Intent created for ${trade.symbol} — waiting for zone entry (mode=${alphaDecision.entry_mode})`,
+            `[Entry Monitor] Intent created for ${trade.symbol} â€” waiting for zone entry (mode=${alphaDecision.entry_mode})`,
             { symbol: trade.symbol, entryMonitorGateActive }
           );
           return false; // No immediate trade executed
@@ -2956,7 +2957,7 @@ class GoalSessionLiveEngine {
 
         logger.info(
           LogCategory.AI_TRADING,
-          '[Trade Execution] ✅ SUCCESS — Trade created via alphaTradeExecutor',
+          '[Trade Execution] âœ… SUCCESS â€” Trade created via alphaTradeExecutor',
           {
             tradeId: executionResult.tradeId,
             symbol: trade.symbol,
@@ -2968,7 +2969,7 @@ class GoalSessionLiveEngine {
           }
         );
 
-        // ✅ SSOT: registerExecutedTrade() sets tradeExecutedInSession=true and
+        // âœ… SSOT: registerExecutedTrade() sets tradeExecutedInSession=true and
         // pushes to openTrades. Using the shared helper ensures identical governance
         // to Path 1. The old code omitted tradeExecutedInSession, breaking single-trade
         // mode governance in single-symbol sessions.
@@ -2983,14 +2984,14 @@ class GoalSessionLiveEngine {
       } else {
         logger.warn(
           LogCategory.AI_TRADING,
-          '[Trade Execution] ❌ REJECTED — Validation failed',
+          '[Trade Execution] âŒ REJECTED â€” Validation failed',
           {
             symbol: trade.symbol,
             direction: trade.direction,
             confidence: trade.confidence,
             blockReason: executionResult.blockReason,
             error: executionResult.error,
-            confidence: `${trade.confidence}% (no threshold gate — Alpha sovereignty)`
+            confidence: `${trade.confidence}% (no threshold gate â€” Alpha sovereignty)`
           }
         );
 
@@ -2999,7 +3000,7 @@ class GoalSessionLiveEngine {
     } catch (error) {
       logger.error(
         LogCategory.AI_TRADING,
-        '[Trade Execution] CRITICAL ERROR — Execution fault',
+        '[Trade Execution] CRITICAL ERROR â€” Execution fault',
         {
           symbol: trade.symbol,
           direction: trade.direction,
@@ -3014,11 +3015,11 @@ class GoalSessionLiveEngine {
   }
 
   // ============================================================================
-  // SSOT SHARED HELPERS — consumed by BOTH execution paths
+  // SSOT SHARED HELPERS â€” consumed by BOTH execution paths
   //
   // ARCHITECTURE:
-  //   Path 1 (multi-symbol)  → processMultiSymbolCycle() → alphaTradeExecutor
-  //   Path 2 (single-symbol) → handleNewTradeSignal()    → alphaTradeExecutor
+  //   Path 1 (multi-symbol)  â†’ processMultiSymbolCycle() â†’ alphaTradeExecutor
+  //   Path 2 (single-symbol) â†’ handleNewTradeSignal()    â†’ alphaTradeExecutor
   //
   //   Both paths are mutually exclusive (watchlist.length > 1 vs === 1).
   //   Both converge at alphaTradeExecutor.execute().
@@ -3027,7 +3028,7 @@ class GoalSessionLiveEngine {
   // ============================================================================
 
   /**
-   * Shared Entry Monitor Gate — SSOT for execution mode resolution.
+   * Shared Entry Monitor Gate â€” SSOT for execution mode resolution.
    *
    * Determines whether Alpha's trade should execute IMMEDIATELY or be routed
    * to MONITORED (entry intent) mode.  Reads the user's
@@ -3041,7 +3042,7 @@ class GoalSessionLiveEngine {
    * Neither processMultiSymbolCycle nor handleNewTradeSignal may perform their
    * own independent gate checks.
    *
-   * CCIP-2026-0319A (Fix 4): Belt-and-suspenders — NO_TRADE decisions are always
+   * CCIP-2026-0319A (Fix 4): Belt-and-suspenders â€” NO_TRADE decisions are always
    * returned as IMMEDIATE regardless of any wait fields that may be present.
    * The parser (coordinator-alpha.ts) strips these fields at parse time, but this
    * guard ensures the engine can never activate the entry monitor for a NO_TRADE
@@ -3061,7 +3062,7 @@ class GoalSessionLiveEngine {
   }
 
   // CCIP-2026-0429A: Write a MONITOR_REQUIRED record to alpha_decisions so AlphaScanningFeed
-  // can render it as an upgrade prompt card. Non-blocking — audit only.
+  // can render it as an upgrade prompt card. Non-blocking â€” audit only.
   private async writeMonitorRequiredRecord(
     details: MonitorRequiredDetails,
     sessionId: string,
@@ -3093,7 +3094,7 @@ class GoalSessionLiveEngine {
   }
 
   /**
-   * Shared Post-Execution Trade Registration — SSOT for recording a successfully
+   * Shared Post-Execution Trade Registration â€” SSOT for recording a successfully
    * executed (IMMEDIATE) trade in engine memory and session governance flags.
    *
    * GOVERNANCE:
@@ -3112,7 +3113,7 @@ class GoalSessionLiveEngine {
     this.openTrades.push(tradeRecord);
     logger.info(
       LogCategory.AI_TRADING,
-      `GOVERNANCE: tradeExecutedInSession=true — trade ${tradeRecord.id} registered (open: ${this.openTrades.length})`
+      `GOVERNANCE: tradeExecutedInSession=true â€” trade ${tradeRecord.id} registered (open: ${this.openTrades.length})`
     );
   }
 
@@ -3149,7 +3150,7 @@ class GoalSessionLiveEngine {
       }
 
       // PAUSE SCANNING - User must review and approve continuation
-      logger.info(LogCategory.AI_TRADING, '🛑 Single-trade mode: Pausing for user review');
+      logger.info(LogCategory.AI_TRADING, 'ðŸ›‘ Single-trade mode: Pausing for user review');
 
       // Generate AI continuation prompt
       // Removed continuation prompt system (2026-01-30) - no longer pauses for user confirmation
@@ -3178,15 +3179,15 @@ class GoalSessionLiveEngine {
     const progressPercent = targetValue > 0 ? (currentProgress / targetValue) * 100 : 0;
 
     const prompt = `
-🎯 Trade #${tradesCompleted} Executed!
+ðŸŽ¯ Trade #${tradesCompleted} Executed!
 
-📊 Session Progress:
-• Current: $${currentProgress.toFixed(2)} / $${targetValue.toFixed(2)} (${progressPercent.toFixed(1)}%)
-• Trades Completed: ${tradesCompleted}
+ðŸ“Š Session Progress:
+â€¢ Current: $${currentProgress.toFixed(2)} / $${targetValue.toFixed(2)} (${progressPercent.toFixed(1)}%)
+â€¢ Trades Completed: ${tradesCompleted}
 
-💭 This trade is now live and I'll monitor it until it hits TP or SL.
+ðŸ’­ This trade is now live and I'll monitor it until it hits TP or SL.
 
-🤔 What would you like to do next?
+ðŸ¤” What would you like to do next?
 
 **Continue Scanning** - I'll look for another high-quality setup while this trade runs
 **Wait & Watch** - Stop scanning and just monitor this position
@@ -3221,14 +3222,14 @@ Your decision keeps you in control of your risk and prevents runaway trading.
             triggeredBy: 'goal-session-live-engine',
           });
 
-          logger.info(LogCategory.AI_TRADING, '✅ User chose to continue - resuming scan');
+          logger.info(LogCategory.AI_TRADING, 'âœ… User chose to continue - resuming scan');
 
           try {
             await SystemTableRPCWrapper.createGoalAIConversation(
               this.config.userId,
               this.activeSession!,
               'ai',
-              '✅ Resuming scan for next opportunity... I\'ll monitor your open position and look for another high-quality setup.',
+              'âœ… Resuming scan for next opportunity... I\'ll monitor your open position and look for another high-quality setup.',
               0,
               'gpt-4',
               { sentiment: 'encouraging' }
@@ -3247,7 +3248,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
           // Stop entire session
           await this.stopSession();
 
-          logger.info(LogCategory.AI_TRADING, '🛑 User chose to stop - ending session');
+          logger.info(LogCategory.AI_TRADING, 'ðŸ›‘ User chose to stop - ending session');
 
           return {
             success: true,
@@ -3292,7 +3293,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
      */
     const finalPnL = trade.pnl;
 
-    // 🔍 USER ISOLATION AUDIT: Log user_id to verify trades are per-user
+    // ðŸ” USER ISOLATION AUDIT: Log user_id to verify trades are per-user
     logger.info(LogCategory.AI_TRADING,
       `Trade closing: ${trade.outcome.toUpperCase()} - Estimated PNL: $${finalPnL.toFixed(2)} | ` +
       `User: ${this.config.userId.substring(0, 8)} | Session: ${this.activeSession.substring(0, 8)}`
@@ -3341,7 +3342,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
       // Log governance violation
     } else {
       logger.info(LogCategory.AI_TRADING,
-        `✅ Trade closed via SSOT RPC | PNL: $${closureResult.profit_loss} | Balance: $${closureResult.balance_after}`
+        `âœ… Trade closed via SSOT RPC | PNL: $${closureResult.profit_loss} | Balance: $${closureResult.balance_after}`
       );
     }
 
@@ -3360,7 +3361,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
         entryTime: trade.entryTime,
         exitTime: trade.exitTime!
       });
-      logger.info(LogCategory.AI_TRADING, `✅ Journal entry created for trade ${trade.id}`);
+      logger.info(LogCategory.AI_TRADING, `âœ… Journal entry created for trade ${trade.id}`);
     } catch (journalError) {
       console.error('[Goal Live Engine] Failed to create journal entry:', journalError);
       logger.error(LogCategory.AI_TRADING, 'Journal entry creation failed', { journalError });
@@ -3383,14 +3384,14 @@ Your decision keeps you in control of your risk and prevents runaway trading.
 
     // Determine exit reason and emoji
     const isWin = trade.outcome === 'win';
-    const emoji = isWin ? '✅' : '❌';
+    const emoji = isWin ? 'âœ…' : 'âŒ';
     const exitReason = trade.exitReason || (isWin ? 'Take profit hit' : 'Stop loss hit');
 
     // Send trade closure message with proper decimal formatting
     const closureMessage = `${emoji} Trade Closed: ${trade.symbol} ${trade.direction.toUpperCase()}\n` +
-      `📊 Exit: ${formatCurrencyPrice(trade.symbol, trade.exitPrice!)} | Reason: ${exitReason}\n` +
-      `⏱️ Duration: ${durationText}\n` +
-      `💰 P&L: ${finalPnL >= 0 ? '+' : ''}$${finalPnL.toFixed(2)} (${pips >= 0 ? '+' : ''}${pips.toFixed(1)} ${pointsLabel})`;
+      `ðŸ“Š Exit: ${formatCurrencyPrice(trade.symbol, trade.exitPrice!)} | Reason: ${exitReason}\n` +
+      `â±ï¸ Duration: ${durationText}\n` +
+      `ðŸ’° P&L: ${finalPnL >= 0 ? '+' : ''}$${finalPnL.toFixed(2)} (${pips >= 0 ? '+' : ''}${pips.toFixed(1)} ${pointsLabel})`;
 
     try {
       await SystemTableRPCWrapper.createGoalAIConversation(
@@ -3463,8 +3464,8 @@ Your decision keeps you in control of your risk and prevents runaway trading.
       // Get intelligent post-trade analysis from LLM
       const llmAnalysis = await this.generatePostTradeAnalysis(trade, stats);
 
-      const progressMessage = `\\n🎯 Goal Progress: ${stats.totalPnL >= 0 ? '+' : ''}$${stats.totalPnL.toFixed(2)} / $${targetValue.toFixed(2)} target (${((stats.totalPnL / targetValue) * 100).toFixed(1)}%)\\n` +
-        `📊 Session Stats: ${stats.totalTrades} trades | ${stats.winningTrades} wins | ${((stats.winningTrades / stats.totalTrades) * 100).toFixed(0)}% win rate`;
+      const progressMessage = `\\nðŸŽ¯ Goal Progress: ${stats.totalPnL >= 0 ? '+' : ''}$${stats.totalPnL.toFixed(2)} / $${targetValue.toFixed(2)} target (${((stats.totalPnL / targetValue) * 100).toFixed(1)}%)\\n` +
+        `ðŸ“Š Session Stats: ${stats.totalTrades} trades | ${stats.winningTrades} wins | ${((stats.winningTrades / stats.totalTrades) * 100).toFixed(0)}% win rate`;
 
       try {
         await SystemTableRPCWrapper.createGoalAIConversation(
@@ -3526,7 +3527,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
       const emoji = isWin ? '+' : '-';
 
       if (isMultiTrade) {
-        // CCIP-2026-0528C: Multi-trade mode — each trade runs independently.
+        // CCIP-2026-0528C: Multi-trade mode â€” each trade runs independently.
         // Check if ANY other trades are still open in this session.
         const { data: openTrades } = await supabase
           .from('goal_session_trades')
@@ -3537,11 +3538,11 @@ Your decision keeps you in control of your risk and prevents runaway trading.
         const remainingOpenTrades = openTrades?.length || 0;
 
         if (remainingOpenTrades > 0) {
-          // Other trades still running — do NOT stop the session.
-          logger.info(LogCategory.AI_TRADING, `Trade closed (${outcome}). ${remainingOpenTrades} trade(s) still open — session continues.`);
+          // Other trades still running â€” do NOT stop the session.
+          logger.info(LogCategory.AI_TRADING, `Trade closed (${outcome}). ${remainingOpenTrades} trade(s) still open â€” session continues.`);
 
           await this.sendAIMessage(
-            `${emoji === '+' ? '✅' : '❌'} Trade closed: ${trade.symbol} ${trade.direction?.toUpperCase() || ''}\n\n` +
+            `${emoji === '+' ? 'âœ…' : 'âŒ'} Trade closed: ${trade.symbol} ${trade.direction?.toUpperCase() || ''}\n\n` +
             `P&L: ${trade.pnl >= 0 ? '+' : ''}$${trade.pnl.toFixed(2)}\n` +
             `Session P&L: $${currentProgress.toFixed(2)}\n` +
             `${remainingOpenTrades} trade${remainingOpenTrades > 1 ? 's' : ''} still running to their own TP/SL.`
@@ -3549,7 +3550,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
           return;
         }
 
-        // All trades resolved — session complete.
+        // All trades resolved â€” session complete.
         logger.info(LogCategory.AI_TRADING, `All trades resolved. Session complete. Final P&L: $${currentProgress.toFixed(2)}`);
 
         const stats = localSessionMemory.getSessionStatistics(`live-${this.activeSession}`);
@@ -3568,7 +3569,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
 
         const { goalSessionStateMachine: gsm } = await import('./coordinators/goal-session-state-machine');
         await gsm.transition(this.activeSession!, 'stopped', {
-          reason: 'All trades resolved — session complete',
+          reason: 'All trades resolved â€” session complete',
           triggeredBy: 'goal-session-live-engine:checkContinuationAfterTradeClose',
         });
 
@@ -3577,10 +3578,10 @@ Your decision keeps you in control of your risk and prevents runaway trading.
       }
 
       // Single-trade mode: stop session after trade closure (legacy governance).
-      logger.info(LogCategory.AI_TRADING, `GOVERNANCE: Trade closed (${outcome}). Stopping session — single-trade mode.`);
+      logger.info(LogCategory.AI_TRADING, `GOVERNANCE: Trade closed (${outcome}). Stopping session â€” single-trade mode.`);
 
       await this.sendAIMessage(
-        `${emoji === '+' ? '✅' : '❌'} Trade closed: ${trade.symbol} ${trade.direction?.toUpperCase() || ''}\n\n` +
+        `${emoji === '+' ? 'âœ…' : 'âŒ'} Trade closed: ${trade.symbol} ${trade.direction?.toUpperCase() || ''}\n\n` +
         `P&L: ${trade.pnl >= 0 ? '+' : ''}$${trade.pnl.toFixed(2)}\n` +
         `Session P&L: $${currentProgress.toFixed(2)}\n\n` +
         `Session complete. Start a new session when you're ready to trade again.`
@@ -3588,7 +3589,7 @@ Your decision keeps you in control of your risk and prevents runaway trading.
 
       const { goalSessionStateMachine: gsm } = await import('./coordinators/goal-session-state-machine');
       await gsm.transition(this.activeSession!, 'stopped', {
-        reason: `Trade closed (${trade.outcome}) — session auto-stopped (single-trade mode)`,
+        reason: `Trade closed (${trade.outcome}) â€” session auto-stopped (single-trade mode)`,
         triggeredBy: 'goal-session-live-engine:checkContinuationAfterTradeClose',
       });
 
@@ -3678,53 +3679,53 @@ Your decision keeps you in control of your risk and prevents runaway trading.
 
       // Performance insights
       if (stats.winRate >= 70) {
-        learningInsights.push('✅ Excellent win rate - your pattern recognition is improving');
+        learningInsights.push('âœ… Excellent win rate - your pattern recognition is improving');
       } else if (stats.winRate >= 50) {
-        learningInsights.push('📊 Solid win rate - building consistency');
+        learningInsights.push('ðŸ“Š Solid win rate - building consistency');
       } else if (stats.winRate > 0) {
-        learningInsights.push('📉 Win rate needs improvement - will adjust strategy next session');
+        learningInsights.push('ðŸ“‰ Win rate needs improvement - will adjust strategy next session');
       }
 
       // Trigger efficiency
       if (stats.triggersDetected > 0) {
         const triggerToTradeRatio = (stats.tradesExecuted / stats.triggersDetected) * 100;
         if (triggerToTradeRatio >= 50) {
-          learningInsights.push('🎯 High trigger quality - filtering working well');
+          learningInsights.push('ðŸŽ¯ High trigger quality - filtering working well');
         } else if (triggerToTradeRatio < 20) {
-          learningInsights.push('⚡ Many triggers filtered out - being selective');
+          learningInsights.push('âš¡ Many triggers filtered out - being selective');
         }
       }
 
       // P&L insights
       if (stats.totalPnL > 0) {
-        learningInsights.push(`💰 Profitable session: +$${stats.totalPnL.toFixed(2)}`);
+        learningInsights.push(`ðŸ’° Profitable session: +$${stats.totalPnL.toFixed(2)}`);
       } else if (stats.totalPnL < 0) {
-        learningInsights.push(`📚 Learning from losses: -$${Math.abs(stats.totalPnL).toFixed(2)}`);
-        learningInsights.push('🔄 Will avoid similar setups next time');
+        learningInsights.push(`ðŸ“š Learning from losses: -$${Math.abs(stats.totalPnL).toFixed(2)}`);
+        learningInsights.push('ðŸ”„ Will avoid similar setups next time');
       }
 
       // Trade count insights
       if (stats.tradesExecuted === 0) {
-        learningInsights.push('⏳ No trades today - waiting for premium setups');
+        learningInsights.push('â³ No trades today - waiting for premium setups');
       } else if (stats.tradesExecuted >= 5) {
-        learningInsights.push('📈 Active session - multiple opportunities found');
+        learningInsights.push('ðŸ“ˆ Active session - multiple opportunities found');
       }
 
       const learningSummary = `
-🎓 SESSION COMPLETE - What I Learned:
+ðŸŽ“ SESSION COMPLETE - What I Learned:
 
-📊 Performance:
-• Win Rate: ${stats.winRate.toFixed(1)}%
-• Trades: ${stats.tradesExecuted} executed from ${stats.triggersDetected} triggers
-• P&L: ${stats.totalPnL >= 0 ? '+' : ''}$${stats.totalPnL.toFixed(2)}
+ðŸ“Š Performance:
+â€¢ Win Rate: ${stats.winRate.toFixed(1)}%
+â€¢ Trades: ${stats.tradesExecuted} executed from ${stats.triggersDetected} triggers
+â€¢ P&L: ${stats.totalPnL >= 0 ? '+' : ''}$${stats.totalPnL.toFixed(2)}
 
-💡 Key Insights:
-${learningInsights.map(insight => `• ${insight}`).join('\n')}
+ðŸ’¡ Key Insights:
+${learningInsights.map(insight => `â€¢ ${insight}`).join('\n')}
 
-🔮 Next Session:
-• I'll remember today's patterns (${stats.winRate >= 50 ? 'repeat winners' : 'avoid losers'})
-• Focus on high-confidence setups (${stats.llmCallsMade} LLM evaluations today)
-• Continue building long-term edge
+ðŸ”® Next Session:
+â€¢ I'll remember today's patterns (${stats.winRate >= 50 ? 'repeat winners' : 'avoid losers'})
+â€¢ Focus on high-confidence setups (${stats.llmCallsMade} LLM evaluations today)
+â€¢ Continue building long-term edge
 
 This learning will carry forward to improve future sessions!
       `.trim();
@@ -3809,7 +3810,7 @@ This learning will carry forward to improve future sessions!
     const rsi = latestCandle.rsi || 50;
 
     const priceDiff = candles.length >= 2 ? price - candles[candles.length - 2].close : 0;
-    const priceDirection = priceDiff > 0 ? '↑' : priceDiff < 0 ? '↓' : '→';
+    const priceDirection = priceDiff > 0 ? 'â†‘' : priceDiff < 0 ? 'â†“' : 'â†’';
     const priceChangePercent = candles.length >= 2
       ? ((priceDiff / candles[candles.length - 2].close) * 100).toFixed(3)
       : '0.000';
@@ -3822,37 +3823,37 @@ This learning will carry forward to improve future sessions!
     const rsiChanged = Math.abs(rsi - this.lastMarketState.rsi) > 5; // 5 point change
     const hasSignificantChange = priceChanged || trendChanged || rsiChanged || result.trigger || result.trade;
 
-    let message = `🧠 Analyzing ${this.config.symbol} (${time})\n`;
-    message += `📊 Price: $${price.toFixed(2)} (${priceDirection}${Math.abs(parseFloat(priceChangePercent))}%)\n`;
-    message += `📈 Trend: ${trend} | RSI: ${rsi.toFixed(0)}\n`;
+    let message = `ðŸ§  Analyzing ${this.config.symbol} (${time})\n`;
+    message += `ðŸ“Š Price: $${price.toFixed(2)} (${priceDirection}${Math.abs(parseFloat(priceChangePercent))}%)\n`;
+    message += `ðŸ“ˆ Trend: ${trend} | RSI: ${rsi.toFixed(0)}\n`;
 
     if (result.trade) {
-      message += `\n✅ Trade approved by GPT-4o!\n`;
-      message += `🎯 ${result.trade.direction.toUpperCase()} @ $${result.trade.entryPrice}\n`;
-      message += `📝 ${result.trade.reasoning}`;
+      message += `\nâœ… Trade approved by GPT-4o!\n`;
+      message += `ðŸŽ¯ ${result.trade.direction.toUpperCase()} @ $${result.trade.entryPrice}\n`;
+      message += `ðŸ“ ${result.trade.reasoning}`;
     } else if (result.trigger) {
-      message += `\n🔍 Setup forming: ${result.trigger.type}\n`;
-      message += `🤖 Validating with GPT-4o...`;
+      message += `\nðŸ” Setup forming: ${result.trigger.type}\n`;
+      message += `ðŸ¤– Validating with GPT-4o...`;
     } else {
       const strategy = await this.getCurrentStrategy();
       if (strategy) {
-        message += `\n🎯 AI Strategy: ${strategy.mode.toUpperCase()}\n`;
-        message += `📋 Conditions: ${strategy.conditions.slice(0, 3).join(' + ')}\n`;
-        message += `🎲 Confidence: ${strategy.confidence}% | Risk: ${strategy.risk_pct}%\n`;
+        message += `\nðŸŽ¯ AI Strategy: ${strategy.mode.toUpperCase()}\n`;
+        message += `ðŸ“‹ Conditions: ${strategy.conditions.slice(0, 3).join(' + ')}\n`;
+        message += `ðŸŽ² Confidence: ${strategy.confidence}% | Risk: ${strategy.risk_pct}%\n`;
         if (strategy.rationale) {
-          message += `💭 Rationale: ${strategy.rationale.substring(0, 80)}${strategy.rationale.length > 80 ? '...' : ''}\n`;
+          message += `ðŸ’­ Rationale: ${strategy.rationale.substring(0, 80)}${strategy.rationale.length > 80 ? '...' : ''}\n`;
         }
 
         // Check if nothing changed
         if (!hasSignificantChange) {
-          message += `⏳ No changes - still monitoring conditions (${time})`;
+          message += `â³ No changes - still monitoring conditions (${time})`;
         } else {
-          message += `⏳ Evaluating setup...`;
+          message += `â³ Evaluating setup...`;
         }
       } else {
-        message += `\n🤖 Building strategy plan...\n`;
-        message += `🔍 Analyzing: market structure, regime, adversarial patterns\n`;
-        message += `⏳ Will share strategy once AI decides approach`;
+        message += `\nðŸ¤– Building strategy plan...\n`;
+        message += `ðŸ” Analyzing: market structure, regime, adversarial patterns\n`;
+        message += `â³ Will share strategy once AI decides approach`;
       }
     }
 
@@ -3922,12 +3923,12 @@ This learning will carry forward to improve future sessions!
 
     let message: string;
     if (trigger) {
-      message = `📊 Scan ${this.config.symbol} @ ${price.toFixed(5)} - ${trigger.type} trigger detected (${trigger.confidence}% confidence) - Analyzing...`;
+      message = `ðŸ“Š Scan ${this.config.symbol} @ ${price.toFixed(5)} - ${trigger.type} trigger detected (${trigger.confidence}% confidence) - Analyzing...`;
     } else {
       const sessionDuration = this.sessionStartTime
         ? Math.floor((Date.now() - this.sessionStartTime.getTime()) / 60000)
         : 0;
-      message = `🔍 Scanning ${this.config.symbol} @ ${price.toFixed(5)} - No triggers yet. Session running ${sessionDuration}m - Waiting for high-quality setups...`;
+      message = `ðŸ” Scanning ${this.config.symbol} @ ${price.toFixed(5)} - No triggers yet. Session running ${sessionDuration}m - Waiting for high-quality setups...`;
     }
 
     try {
@@ -4022,7 +4023,7 @@ This learning will carry forward to improve future sessions!
               : '';
             const reasoningStr = this.reasoningToString(decision.reasoning);
             const reasoning = reasoningStr
-              ? ` — ${reasoningStr.substring(0, 120)}${reasoningStr.length > 120 ? '...' : ''}`
+              ? ` â€” ${reasoningStr.substring(0, 120)}${reasoningStr.length > 120 ? '...' : ''}`
               : '';
             parts.push(`${symbol}: Alpha ${conf}%${councilSummary}${reasoning}`);
 
@@ -4032,7 +4033,7 @@ This learning will carry forward to improve future sessions!
           } else {
             const reasoningStr2 = this.reasoningToString(decision.reasoning);
             const reasoning = reasoningStr2
-              ? ` — ${reasoningStr2.substring(0, 120)}${reasoningStr2.length > 120 ? '...' : ''}`
+              ? ` â€” ${reasoningStr2.substring(0, 120)}${reasoningStr2.length > 120 ? '...' : ''}`
               : '';
             parts.push(`${symbol}: Alpha ${conf}%${reasoning}`);
           }
@@ -4055,7 +4056,7 @@ This learning will carry forward to improve future sessions!
       } else if (lowAtrCount >= Math.ceil(confidenceCount * 0.6)) {
         parts.push(`Low volatility environment detected across ${lowAtrCount}/${confidenceCount} pairs. Alpha requires sufficient ATR to place valid SL/TP levels. Setups typically emerge during session opens or volatility spikes.`);
       } else if (weakConsensusCount >= Math.ceil(confidenceCount * 0.5)) {
-        parts.push(`Mixed Omega sensor readings on ${weakConsensusCount}/${confidenceCount} pairs. Alpha evaluated all signals — split votes are inputs, not a veto. No pair produced sufficient structural conviction for execution. Continuing to monitor for clearer directional structure.`);
+        parts.push(`Mixed Omega sensor readings on ${weakConsensusCount}/${confidenceCount} pairs. Alpha evaluated all signals â€” split votes are inputs, not a veto. No pair produced sufficient structural conviction for execution. Continuing to monitor for clearer directional structure.`);
       } else if (isAsianSession && !isPreLondon) {
         parts.push(`Asian session is typically range-bound with lower follow-through. London open (08:00 UTC) often produces the clearest structural setups.`);
       } else if (avgConf > 0 && avgConf < 50) {
@@ -4071,7 +4072,7 @@ This learning will carry forward to improve future sessions!
   // CCIP-2026-03-18: SSOT for NO_TRADE summary text.
   // Previously, NoTradesFoundDialog.tsx contained hardcoded template strings selected by
   // a shallow keyword match on "conflict"/"disagree". That meant the UI never showed
-  // Alpha's actual contextual reasoning — only a generic placeholder. This method is the
+  // Alpha's actual contextual reasoning â€” only a generic placeholder. This method is the
   // single authoritative source for the human-readable summary. It reads omega_votes and
   // ATR data already present on each decision object and generates a context-aware string
   // that accurately reflects why no trade was taken this cycle.
@@ -4122,7 +4123,7 @@ This learning will carry forward to improve future sessions!
     const isAsianSession = currentHour >= 0 && currentHour < 8;
     const isPreLondon = currentHour >= 6 && currentHour < 8;
     const bestCandidateSuffix = bestSymbol && bestConfidence > 0
-      ? ` Alpha was most structurally convicted in ${bestSymbol} — structural edge was insufficient for execution this cycle.`
+      ? ` Alpha was most structurally convicted in ${bestSymbol} â€” structural edge was insufficient for execution this cycle.`
       : '';
 
     if (blockedCount === totalPairs) {
@@ -4134,7 +4135,7 @@ This learning will carry forward to improve future sessions!
     }
 
     if (weakConsensusCount >= Math.ceil(confidenceCount * 0.5)) {
-      return `Mixed Omega sensor readings on ${weakConsensusCount}/${totalPairs} pairs. Alpha evaluated all signals — split votes are inputs, not a veto. No pair produced sufficient structural conviction for execution this cycle.${bestCandidateSuffix}`;
+      return `Mixed Omega sensor readings on ${weakConsensusCount}/${totalPairs} pairs. Alpha evaluated all signals â€” split votes are inputs, not a veto. No pair produced sufficient structural conviction for execution this cycle.${bestCandidateSuffix}`;
     }
 
     if (isAsianSession && !isPreLondon) {
@@ -4177,7 +4178,7 @@ This learning will carry forward to improve future sessions!
           execution_status: decision.execution_status,
           directional_lean: decision.directional_lean,
           lean_confidence: decision.lean_confidence,
-          // CCIP-2026-0415: Decision origin classification — passes through to NoTradesFoundDialog UI.
+          // CCIP-2026-0415: Decision origin classification â€” passes through to NoTradesFoundDialog UI.
           decision_origin: decision.decision_origin ?? undefined,
           alpha_original_action: decision.alpha_original_decision?.action ?? undefined,
           alpha_original_confidence: decision.alpha_original_decision?.confidence ?? undefined,
@@ -4214,7 +4215,7 @@ This learning will carry forward to improve future sessions!
     // SSOT FIX (CCIP 2026-02-25): The database is the authoritative source of truth for
     // session state. Previously only no_trade_found_at was written and a browser event
     // was dispatched. If the event was missed (tab backgrounded, component unmounted),
-    // the session stayed in 'scanning' status indefinitely — appearing stuck in the admin.
+    // the session stayed in 'scanning' status indefinitely â€” appearing stuck in the admin.
     // Now we atomically set status='user_stopped' AND no_trade_found_at in a single write.
     // The browser event remains as a UI hint but is no longer the authority on session state.
     if (this.activeSession) {
@@ -4393,7 +4394,7 @@ This learning will carry forward to improve future sessions!
   private async sendTriggerDetectedMessage(trigger: any, latestCandle: any): Promise<void> {
     if (!this.config || !this.activeSession) return;
 
-    const message = `🎯 Potential setup detected on ${this.config.symbol}! Type: ${trigger.type} | Confidence: ${trigger.confidence}% | Initiating 5-layer validation...`;
+    const message = `ðŸŽ¯ Potential setup detected on ${this.config.symbol}! Type: ${trigger.type} | Confidence: ${trigger.confidence}% | Initiating 5-layer validation...`;
 
     try {
       await SystemTableRPCWrapper.createGoalAIConversation(
@@ -4532,7 +4533,7 @@ This learning will carry forward to improve future sessions!
           this.config.userId,
           this.activeSession,
           'ai',
-          `⚠️ LLM recommendation rejected: ${validation.violations.join('. ')}. Keeping current parameters for safety.`,
+          `âš ï¸ LLM recommendation rejected: ${validation.violations.join('. ')}. Keeping current parameters for safety.`,
           0,
           'gpt-4',
           {
@@ -4558,7 +4559,7 @@ This learning will carry forward to improve future sessions!
       // Critical action - create alert notification with countdown
       const latestPrice = evaluation.suggestedActions?.exitPrice || trade.entryPrice;
 
-      actionMessage = `🎯 LLM Evaluation (${evaluation.processingTimeMs}ms): "${evaluation.reasoning}"\n\nRecommendation: ${evaluation.recommendation} | Confidence: ${evaluation.confidence}%`;
+      actionMessage = `ðŸŽ¯ LLM Evaluation (${evaluation.processingTimeMs}ms): "${evaluation.reasoning}"\n\nRecommendation: ${evaluation.recommendation} | Confidence: ${evaluation.confidence}%`;
 
       // Create alert notification (will trigger popup modal)
       const autoExecuteAt = new Date(Date.now() + 30000); // 30 seconds from now
@@ -4621,13 +4622,13 @@ This learning will carry forward to improve future sessions!
       // Non-critical action - execute immediately
       switch (evaluation.recommendation) {
         case 'HOLD':
-          actionMessage = `✓ LLM Decision: Continue holding position. ${evaluation.reasoning}`;
+          actionMessage = `âœ“ LLM Decision: Continue holding position. ${evaluation.reasoning}`;
           break;
 
         case 'MOVE_SL':
           if (evaluation.suggestedActions?.newStopLoss) {
             trade.stopLoss = evaluation.suggestedActions.newStopLoss;
-            actionMessage = `✓ Stop Loss adjusted to ${trade.stopLoss.toFixed(5)}. ${evaluation.reasoning}`;
+            actionMessage = `âœ“ Stop Loss adjusted to ${trade.stopLoss.toFixed(5)}. ${evaluation.reasoning}`;
 
             // Update database
             await supabase
@@ -4640,7 +4641,7 @@ This learning will carry forward to improve future sessions!
         case 'MOVE_TP':
           if (evaluation.suggestedActions?.newTakeProfit) {
             trade.takeProfit = evaluation.suggestedActions.newTakeProfit;
-            actionMessage = `✓ Take Profit adjusted to ${trade.takeProfit.toFixed(5)}. ${evaluation.reasoning}`;
+            actionMessage = `âœ“ Take Profit adjusted to ${trade.takeProfit.toFixed(5)}. ${evaluation.reasoning}`;
 
             // Update database
             await supabase
@@ -4651,7 +4652,7 @@ This learning will carry forward to improve future sessions!
           break;
 
         default:
-          actionMessage = `✓ LLM Decision: ${evaluation.recommendation}`;
+          actionMessage = `âœ“ LLM Decision: ${evaluation.recommendation}`;
       }
 
       // Send action message to AI conversation
@@ -4705,16 +4706,16 @@ This learning will carry forward to improve future sessions!
 
     // Customize message based on trigger type
     if (trigger.triggerType === 'goal_50_percent') {
-      message = `🎯 Halfway Milestone! ${trigger.triggerReason}\n\nAlpha is evaluating momentum and market conditions to optimize this position for the best chance of reaching your goal.`;
+      message = `ðŸŽ¯ Halfway Milestone! ${trigger.triggerReason}\n\nAlpha is evaluating momentum and market conditions to optimize this position for the best chance of reaching your goal.`;
       sentiment = 'encouraging';
     } else if (trigger.triggerType === 'goal_70_percent') {
-      message = `🔥 70% Progress! ${trigger.triggerReason}\n\nAlpha is analyzing whether to:\n• Move stop loss to breakeven for protection\n• Let it run to full TP\n• Consider early profit capture\n\nEvaluating now...`;
+      message = `ðŸ”¥ 70% Progress! ${trigger.triggerReason}\n\nAlpha is analyzing whether to:\nâ€¢ Move stop loss to breakeven for protection\nâ€¢ Let it run to full TP\nâ€¢ Consider early profit capture\n\nEvaluating now...`;
       sentiment = 'encouraging';
     } else if (trigger.triggerType === 'goal_90_percent') {
-      message = `🚀 90% to Goal! ${trigger.triggerReason}\n\nAlpha is making a critical decision:\n• Close now and secure the goal?\n• Let it run for full profit?\n• Protect with tighter stop loss?\n\nLLM evaluation in progress...`;
+      message = `ðŸš€ 90% to Goal! ${trigger.triggerReason}\n\nAlpha is making a critical decision:\nâ€¢ Close now and secure the goal?\nâ€¢ Let it run for full profit?\nâ€¢ Protect with tighter stop loss?\n\nLLM evaluation in progress...`;
       sentiment = 'encouraging';
     } else {
-      message = `⚠️ Mid-Trade Event: ${trigger.triggerReason}. Requesting LLM evaluation...`;
+      message = `âš ï¸ Mid-Trade Event: ${trigger.triggerReason}. Requesting LLM evaluation...`;
       sentiment = 'neutral';
     }
 
@@ -4749,9 +4750,9 @@ This learning will carry forward to improve future sessions!
   private async sendMidTradeEvaluationMessage(evaluation: any, trade: SimulatedTrade, candle: any): Promise<void> {
     if (!this.config || !this.activeSession) return;
 
-    const emoji = evaluation.recommendation === 'EXIT_IMMEDIATELY' ? '❌' :
-                   evaluation.recommendation === 'TAKE_PROFIT_EARLY' ? '🎯' :
-                   evaluation.recommendation === 'HOLD' ? '✓' : '📊';
+    const emoji = evaluation.recommendation === 'EXIT_IMMEDIATELY' ? 'âŒ' :
+                   evaluation.recommendation === 'TAKE_PROFIT_EARLY' ? 'ðŸŽ¯' :
+                   evaluation.recommendation === 'HOLD' ? 'âœ“' : 'ðŸ“Š';
 
     const message = `${emoji} LLM Evaluation (${evaluation.processingTimeMs}ms): ${evaluation.reasoning}\\n` +
       `Recommendation: ${evaluation.recommendation} | Confidence: ${evaluation.confidence}%`;
@@ -4841,7 +4842,7 @@ This learning will carry forward to improve future sessions!
       const { data, error } = await supabase.from('goal_notifications').insert(notification).select().single();
       if (error) {
       } else {
-        logger.debug(LogCategory.AI_TRADING, `✓ Inserted ${type} notification for trade ${trade.id}`, data);
+        logger.debug(LogCategory.AI_TRADING, `âœ“ Inserted ${type} notification for trade ${trade.id}`, data);
       }
     } catch (error) {
       console.error(`[Goal Live Engine] Exception inserting ${type} notification:`, error);
@@ -4936,12 +4937,12 @@ Keep response under 100 words, educational tone.`;
           content: prompt
         }
       ], {
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         temperature: 0.4,
         max_tokens: 200
       });
 
-      return `💡 ${response.choices[0]?.message?.content || ''}`;
+      return `ðŸ’¡ ${response.choices[0]?.message?.content || ''}`;
 
     } catch (error) {
       console.error('[Post-Trade Analysis] LLM error:', error);
@@ -4949,8 +4950,8 @@ Keep response under 100 words, educational tone.`;
       // Fallback to template if LLM fails
       const isWin = trade.outcome === 'win';
       return isWin
-        ? `💡 Analysis: Setup executed well. ${trade.triggerType} pattern performed as expected. Confidence ${trade.confidence}% was justified.`
-        : `💡 Analysis: ${trade.exitReason || 'Trade closed'}. Initial setup quality was ${trade.confidence}%. Market conditions changed after entry.`;
+        ? `ðŸ’¡ Analysis: Setup executed well. ${trade.triggerType} pattern performed as expected. Confidence ${trade.confidence}% was justified.`
+        : `ðŸ’¡ Analysis: ${trade.exitReason || 'Trade closed'}. Initial setup quality was ${trade.confidence}%. Market conditions changed after entry.`;
     }
   }
 
@@ -4985,26 +4986,26 @@ Keep response under 100 words, educational tone.`;
       : ((trade.stopLoss - currentPrice) / pipInfo.pipValue);
 
     let sentiment = 'neutral';
-    let emoji = '🔄';
+    let emoji = 'ðŸ”„';
     let statusText = 'Holding';
 
     if (pnl > 10) {
       sentiment = 'encouraging';
-      emoji = '📈';
+      emoji = 'ðŸ“ˆ';
       statusText = 'In profit';
     } else if (pnl < -10) {
       sentiment = 'cautionary';
-      emoji = '⚠️';
+      emoji = 'âš ï¸';
       statusText = 'Underwater';
     }
 
     if (Math.abs(distanceToSL) < 5) {
       sentiment = 'cautionary';
-      emoji = '🚨';
+      emoji = 'ðŸš¨';
       statusText = 'Near stop loss';
     } else if (Math.abs(distanceToTP) < 5) {
       sentiment = 'encouraging';
-      emoji = '🎯';
+      emoji = 'ðŸŽ¯';
       statusText = 'Near take profit';
     }
 
@@ -5047,7 +5048,7 @@ Keep response under 100 words, educational tone.`;
    */
   private async calculateHistoricalATR(symbol: string): Promise<{ typicalATR: number; dailyATR: number }> {
     try {
-      // ✅ PHASE 2: Use MarketDataService as SSOT
+      // âœ… PHASE 2: Use MarketDataService as SSOT
       const marketDataService = MarketDataService.getInstance();
       const candles = await marketDataService.getCandles(symbol, '15m', 20);
 
@@ -5083,9 +5084,9 @@ Keep response under 100 words, educational tone.`;
    * CRITICAL FIX: Fetches candles for ALL symbols with open positions
    */
   private async monitorOpenPositionsOnly(): Promise<void> {
-    // 🔍 DEFENSIVE: Log memory state for diagnostics
+    // ðŸ” DEFENSIVE: Log memory state for diagnostics
 
-    // 🚨 CRITICAL: Sync with database to prevent memory loss
+    // ðŸš¨ CRITICAL: Sync with database to prevent memory loss
     const { data: dbPositions, error: dbError } = await supabase
       .from('goal_session_trades')
       .select('id, symbol, direction, entry_price, stop_loss, take_profit, position_size, status, opened_at, created_at')
@@ -5098,7 +5099,7 @@ Keep response under 100 words, educational tone.`;
 
     const dbOpenCount = dbPositions?.length || 0;
 
-    // 🚨 CRITICAL: If database has positions but memory doesn't, resync!
+    // ðŸš¨ CRITICAL: If database has positions but memory doesn't, resync!
     if (dbOpenCount > 0 && this.openTrades.length === 0) {
 
       // Reconstruct openTrades from database
@@ -5131,14 +5132,14 @@ Keep response under 100 words, educational tone.`;
     // CRITICAL: Only send message if there are ACTUALLY open positions after resync
     if (!this.monitoringModeMessageSent && this.openTrades.length > 0) {
       await this.sendAIMessage(
-        `👁️ Position Monitoring Active\n\n` +
+        `ðŸ‘ï¸ Position Monitoring Active\n\n` +
         `Max trades (${this.config.maxConcurrentTrades}) reached - scanning paused to preserve credits.\n\n` +
         `Currently monitoring ${this.openTrades.length} open position(s). Will resume scanning after positions close.`
       );
       this.monitoringModeMessageSent = true;
     }
 
-    // 🚨 CRITICAL FIX: Get unique symbols from ACTUAL open trades, not config
+    // ðŸš¨ CRITICAL FIX: Get unique symbols from ACTUAL open trades, not config
     const tradeSymbols = [...new Set(this.openTrades.map(t => t.symbol))];
 
     if (tradeSymbols.length === 0) {
@@ -5148,7 +5149,7 @@ Keep response under 100 words, educational tone.`;
 
     const dbTimeframe = normalizeTimeframeToDb(this.config.timeframe);
 
-    // ✅ PHASE 2: Use MarketDataService as SSOT
+    // âœ… PHASE 2: Use MarketDataService as SSOT
     const marketDataService = MarketDataService.getInstance();
 
     // Fetch latest candle for each symbol with open positions
@@ -5166,7 +5167,7 @@ Keep response under 100 words, educational tone.`;
       for (const trade of tradesForSymbol) {
         const updatedTrades = eventBasedLLMEngine.updateOpenTrades([trade], latestCandle);
 
-        // 🚨 DEFENSIVE: Check for undefined before accessing properties
+        // ðŸš¨ DEFENSIVE: Check for undefined before accessing properties
         if (!updatedTrades || updatedTrades.length === 0) {
           continue;
         }
@@ -5194,7 +5195,7 @@ Keep response under 100 words, educational tone.`;
     }
     this.openTrades = this.openTrades.filter(t => t.outcome === 'open');
 
-    // 🚨 CRITICAL FIX: Only reset monitoring flag if BOTH memory AND database confirm zero positions
+    // ðŸš¨ CRITICAL FIX: Only reset monitoring flag if BOTH memory AND database confirm zero positions
     if (this.openTrades.length === 0) {
       // Double-check database before resetting
       const { data: finalCheck } = await supabase
