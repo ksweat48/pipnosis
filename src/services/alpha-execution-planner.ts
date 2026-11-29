@@ -5,6 +5,7 @@
  * Integrates Goal Intelligence Layer for mode-specific execution psychology
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { supabase } from '../lib/supabase';
 import { openaiProxyClient } from './openai-proxy-client';
 import { logger, LogCategory } from '../lib/logger';
@@ -81,7 +82,7 @@ class AlphaExecutionPlanner {
       const prompt = this.buildPlanningPrompt(context, marketSnapshot, goalClassification);
 
       const response = await openaiProxyClient.chat({
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         messages: [
           {
             role: 'system',
@@ -177,7 +178,7 @@ Return JSON format:
 `;
 
       const response = await openaiProxyClient.chat({
-        model: 'gpt-4o-mini',
+        model: LIGHT_MODEL,
         messages: [
           {
             role: 'system',
@@ -228,7 +229,7 @@ Return JSON format:
     const modeGuidance = this.getModeSpecificGuidance(goalClassification);
 
     return `
-🎯 GOAL INTELLIGENCE CLASSIFICATION
+ðŸŽ¯ GOAL INTELLIGENCE CLASSIFICATION
 Goal: $${context.goalAmount} (${goalClassification.goalRatioPercent.toFixed(1)}% of balance)
 Mode: ${goalClassification.mode.toUpperCase()}
 Psychology: ${goalClassification.executionPsychology}
@@ -239,7 +240,7 @@ Execution Mode: ${context.multiTradeEnabled ? 'Multi-Trade (simultaneous)' : 'Si
 
 ${modeGuidance}
 
-📊 RISK PARAMETERS
+ðŸ“Š RISK PARAMETERS
 Max Risk Per Trade: ${maxRiskPercent}% ($${maxRiskDollars.toFixed(2)})
 Expected Trade Count: ${goalClassification.expectedTradeCount}
 Target R:R Range: ${goalClassification.targetRiskRewardRange[0]}-${goalClassification.targetRiskRewardRange[1]}
@@ -287,7 +288,7 @@ Return ONLY this JSON format (no markdown, no explanations):
     switch (classification.mode) {
       case 'precision':
         return `
-🎯 PRECISION MODE GUIDELINES
+ðŸŽ¯ PRECISION MODE GUIDELINES
 - This is a surgical job, not a power play
 - Optimize for HIGH PROBABILITY, not max profit
 - ONE clean trade is sufficient - no ego trading
@@ -297,7 +298,7 @@ Return ONLY this JSON format (no markdown, no explanations):
 
       case 'execution':
         return `
-🎯 EXECUTION MODE GUIDELINES
+ðŸŽ¯ EXECUTION MODE GUIDELINES
 - Professional execution through sequenced wins
 - Expect ${classification.expectedTradeCount} disciplined trades
 - Focus on quality setups, not speed
@@ -308,7 +309,7 @@ Return ONLY this JSON format (no markdown, no explanations):
 
       case 'campaign':
         return `
-🎯 CAMPAIGN MODE GUIDELINES
+ðŸŽ¯ CAMPAIGN MODE GUIDELINES
 - Multi-session campaign - DO NOT rush
 - Staged progress over time
 - Reduce per-trade risk for longevity
@@ -329,7 +330,7 @@ Return ONLY this JSON format (no markdown, no explanations):
     const snapshots = await Promise.all(
       symbols.map(async (symbol) => {
         try {
-          // ✅ PHASE 2: Use MarketDataService as SSOT
+          // âœ… PHASE 2: Use MarketDataService as SSOT
           const marketDataService = MarketDataService.getInstance();
           const candles = await marketDataService.getCandles(symbol, '15m', 50);
 
@@ -434,7 +435,7 @@ Return ONLY this JSON format (no markdown, no explanations):
     reasoning: string;
   }> {
     try {
-      // ✅ SSOT FIX: Get ATR from market data if not provided (with graceful fallback)
+      // âœ… SSOT FIX: Get ATR from market data if not provided (with graceful fallback)
       let currentATR = atr;
       if (!currentATR) {
         try {
@@ -538,8 +539,8 @@ Return ONLY this JSON format (no markdown, no explanations):
    * TP1: Conservative "safe zone" target with higher probability
    * TP2: Realistic market target that Alpha believes market will give
    *
-   * ✅ SSOT COMPLIANCE: Uses Alpha's market assessment as authoritative source
-   * ✅ GOVERNANCE: Market assessment overrides user goal if goal exceeds market potential
+   * âœ… SSOT COMPLIANCE: Uses Alpha's market assessment as authoritative source
+   * âœ… GOVERNANCE: Market assessment overrides user goal if goal exceeds market potential
    */
   async calculateDualTargets(
     userGoal: number,
@@ -578,7 +579,7 @@ Return ONLY this JSON format (no markdown, no explanations):
       let goalAdjusted = false;
       let marketAssessment = options?.marketAssessment;
 
-      // ✅ AUTO-GENERATE MARKET ASSESSMENT if not provided
+      // âœ… AUTO-GENERATE MARKET ASSESSMENT if not provided
       // This enables market-aligned TPs without requiring upstream changes
       if (!marketAssessment && options?.symbol && options?.direction && options?.entryPrice) {
         logger.info(
@@ -594,7 +595,7 @@ Return ONLY this JSON format (no markdown, no explanations):
         );
       }
 
-      // ✅ SSOT: If Alpha provided or generated market assessment, use it as truth
+      // âœ… SSOT: If Alpha provided or generated market assessment, use it as truth
       if (marketAssessment) {
         // TP2 = Alpha's maximum predicted profit (what market will realistically give)
         tp2 = Math.round(marketAssessment.predictedProfitMax * 100) / 100;
@@ -617,7 +618,7 @@ Return ONLY this JSON format (no markdown, no explanations):
 
         logger.info(
           LogCategory.AI_TRADING,
-          `[Alpha TP Calculator - Market Aligned] Market Range: $${marketAssessment.predictedProfitMin}-$${marketAssessment.predictedProfitMax} | User Goal: $${userGoal}${goalAdjusted ? ` → Adjusted: $${adjustedGoal}` : ''} | TP1: $${tp1} | TP2: $${tp2}`
+          `[Alpha TP Calculator - Market Aligned] Market Range: $${marketAssessment.predictedProfitMin}-$${marketAssessment.predictedProfitMax} | User Goal: $${userGoal}${goalAdjusted ? ` â†’ Adjusted: $${adjustedGoal}` : ''} | TP1: $${tp1} | TP2: $${tp2}`
         );
       } else {
         logger.debug(
@@ -659,7 +660,7 @@ Return ONLY this JSON format (no markdown, no explanations):
         tp1 = Math.round(userGoal * tp1Percentage * 100) / 100;
         tp2 = Math.round(userGoal * tp2Percentage * 100) / 100;
 
-        reasoning = `⚠️ Legacy calculation (no market assessment): Based on ${classification.mode} mode. TP1 ($${tp1}) = ${(tp1Percentage * 100).toFixed(0)}% conservative. TP2 ($${tp2}) = ${(tp2Percentage * 100).toFixed(0)}% goal-based estimate.`;
+        reasoning = `âš ï¸ Legacy calculation (no market assessment): Based on ${classification.mode} mode. TP1 ($${tp1}) = ${(tp1Percentage * 100).toFixed(0)}% conservative. TP2 ($${tp2}) = ${(tp2Percentage * 100).toFixed(0)}% goal-based estimate.`;
       }
 
       return {
@@ -680,7 +681,7 @@ Return ONLY this JSON format (no markdown, no explanations):
       return {
         tp1,
         tp2,
-        reasoning: '⚠️ Fallback calculation due to error: TP1 at 50%, TP2 at 75% of user goal',
+        reasoning: 'âš ï¸ Fallback calculation due to error: TP1 at 50%, TP2 at 75% of user goal',
         goalAdjusted: false
       };
     }
