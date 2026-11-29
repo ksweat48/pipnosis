@@ -283,7 +283,7 @@ const manualHandler: Handler = async (event, context) => {
 };
 
 // Schedule: Daily at 00:00 UTC
-export const handler = schedule('0 0 * * *', scheduledHandler);
+export const handler = scheduledHandler;
 
 // Also export manual handler for on-demand execution
 export { manualHandler };
