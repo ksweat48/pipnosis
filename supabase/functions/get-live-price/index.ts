@@ -43,7 +43,7 @@ async function getMetaApiPrice(symbol: string): Promise<{
   if (!token) throw new Error('MetaAPI token not configured');
   if (!accountId) throw new Error('MetaAPI account ID not configured');
 
-  const url = `https://mt-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/symbols/${symbol}/current-price`;
+  const url = `https://mt-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/symbols/${encodeURIComponent(symbol)}/current-price`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
@@ -63,7 +63,7 @@ async function getMetaApiPrice(symbol: string): Promise<{
       if (response.status === 401) errorDetail = 'Invalid or expired MetaAPI token';
       else if (response.status === 403) errorDetail = 'Access forbidden - check account permissions';
       else if (response.status === 404)
-        errorDetail = `Account ${accountId} NOT DEPLOYED or DELETED in region ${region}. Deploy it at https://app.metaapi.cloud/`;
+        errorDetail = `MetaAPI account not deployed in region ${region}`; // AUTH-FIX: don't echo the account id to callers
       else if (response.status === 429) errorDetail = 'Rate limit exceeded - too many requests';
       else if (response.status >= 500) errorDetail = 'MetaAPI server error - service may be down';
       throw new Error(`MetaAPI HTTP ${response.status}: ${errorDetail}`);
@@ -281,7 +281,19 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
 
     const url = new URL(req.url);
-    const symbol = url.searchParams.get('symbol') || 'EURUSD';
+    // AUTH-FIX 2026-11-29: public read, but only symbols in the app's symbol registry
+    // (src/config/symbol-registry.ts; the six traded instruments plus the other registry pairs, so a
+    // trade on any registry symbol keeps its live price). Before, any string was pasted into the
+    // MetaAPI URL path (path tricks against our MetaAPI account) and every call inserted a row
+    // into realtime_prices.
+    const ALLOWED_SYMBOLS = ['XAUUSD', 'US30', 'NAS100', 'UK100', 'GER40', 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'NZDUSD', 'USDCHF', 'EURGBP', 'EURJPY', 'GBPJPY', 'AUDJPY', 'EURAUD', 'USOIL', 'UKOIL'];
+    const symbol = (url.searchParams.get('symbol') || 'EURUSD').toUpperCase();
+    if (!ALLOWED_SYMBOLS.includes(symbol)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Unknown symbol' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     let priceData: PriceResult;
     let fetchMethod = 'unknown';
