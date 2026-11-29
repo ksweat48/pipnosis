@@ -1,5 +1,5 @@
 /**
- * Alpha model shadow comparison â€” MODEL-SWITCH-2026-11-29.
+ * Alpha model shadow comparison — MODEL-SWITCH-2026-11-29.
  *
  * After every primary Alpha response, the same prompt is sent to the shadow model
  * (gpt-6.1-terra, reasoning low). The shadow verdict is LOGGED ONLY:
