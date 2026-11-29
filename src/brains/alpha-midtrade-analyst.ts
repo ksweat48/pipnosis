@@ -2,7 +2,7 @@
  * Alpha Mid-Trade Analyst
  *
  * Event-driven re-analysis of a live trade thesis.
- * Only fires when a deterministic trigger fires — NOT on a fixed timer.
+ * Only fires when a deterministic trigger fires â€” NOT on a fixed timer.
  *
  * Alpha receives the full original trade context and the trigger that fired,
  * then re-evaluates whether the thesis is still valid or the user should act.
@@ -12,12 +12,13 @@
  * - gpt-4o for emergency + thesis_invalidated cases (requires deep reasoning)
  *
  * Returns a structured verdict:
- *   HOLD         — thesis intact, stay in trade
- *   CLOSE_NOW    — thesis broken or momentum dead, close immediately
- *   TAKE_PARTIAL — take profit on part of position, run rest to TP
- *   TRAIL_SL     — move SL to protect gains, let trade run
+ *   HOLD         â€” thesis intact, stay in trade
+ *   CLOSE_NOW    â€” thesis broken or momentum dead, close immediately
+ *   TAKE_PARTIAL â€” take profit on part of position, run rest to TP
+ *   TRAIL_SL     â€” move SL to protect gains, let trade run
  */
 
+import { LIGHT_MODEL } from '../config/llm-models';
 import { openAIClient } from '../services/openai-client';
 import { llmTokenTracker } from '../services/llm-token-tracker';
 import type { MidTradePlan } from '../services/mid-trade-plan-engine';
@@ -65,7 +66,7 @@ export interface AlphaRecheckInput {
   triggerReason: string;
   thesisIntactBefore: boolean;
 
-  // Candle hint (optional — used for momentum_dying trigger)
+  // Candle hint (optional â€” used for momentum_dying trigger)
   candleHint?: string;
 
   // Live market snapshot at recheck time (fresh indicators, not entry-time stale data)
@@ -110,64 +111,66 @@ export interface AlphaRecheckResult {
 
 const TRIGGER_DESCRIPTIONS: Record<string, string> = {
   near_sl: 'Price is extremely close to the stop loss (< 15% buffer remaining)',
-  severe_drawdown: 'Severe drawdown — price is 70%+ toward the stop loss',
-  moderate_drawdown: 'Moderate drawdown — price is 50-69% toward the stop loss',
-  momentum_dying: 'Momentum appears to be dying — candles shrinking, price failing to make new highs/lows',
+  severe_drawdown: 'Severe drawdown â€” price is 70%+ toward the stop loss',
+  moderate_drawdown: 'Moderate drawdown â€” price is 50-69% toward the stop loss',
+  momentum_dying: 'Momentum appears to be dying â€” candles shrinking, price failing to make new highs/lows',
   trade_stalling: 'Trade has been consolidating near entry for an extended period',
   time_exceeded_2x: 'Trade has been running for more than 2x its expected duration',
   drawdown_0_50R: 'Trade has pulled back to -0.50R from entry',
   drawdown_0_30R: 'Trade has pulled back to -0.30R from entry',
   tp_50_percent: 'Trade has reached 50% of the way to take profit',
   tp_70_percent: 'Trade has reached 70% of the way to take profit',
-  near_tp: 'Take profit is 90%+ complete — final stretch',
+  near_tp: 'Take profit is 90%+ complete â€” final stretch',
   profit_1r: 'Trade has reached +1R profit milestone',
-  profit_1_5R: 'Trade has reached +1.5R — consider trailing stop or taking partial profit',
-  trail_sl_1_5r: 'Trade at +1.5R — time to consider trailing the stop loss',
-  trail_sl_2r: 'Trade at +2R — strong trail opportunity to lock in gains',
-  profit_giveback: 'Trade peaked in profit but has given back 50%+ of peak gains — defending profits',
+  profit_1_5R: 'Trade has reached +1.5R â€” consider trailing stop or taking partial profit',
+  trail_sl_1_5r: 'Trade at +1.5R â€” time to consider trailing the stop loss',
+  trail_sl_2r: 'Trade at +2R â€” strong trail opportunity to lock in gains',
+  profit_giveback: 'Trade peaked in profit but has given back 50%+ of peak gains â€” defending profits',
 };
 
-function selectModel(triggerType: string, drawdownPercent: number): 'gpt-4o-mini' | 'gpt-4o' {
+function selectModel(triggerType: string, drawdownPercent: number): typeof LIGHT_MODEL {
+  // MODEL-SWITCH-2026-11-29: gpt-4o/gpt-4o-mini shut down 2027-01-14; both tiers now use LIGHT_MODEL.
+  // The high-stakes tier keeps its larger token budget (see runAlphaMidTradeReanalysis).
   // Use full gpt-4o when the stakes are highest: near SL with thesis broken,
   // or severe drawdown, or thesis was previously intact and now failing
   if (
     triggerType === 'near_sl' && drawdownPercent >= 80 ||
     triggerType === 'severe_drawdown'
   ) {
-    return 'gpt-4o';
+    return LIGHT_MODEL;
   }
-  return 'gpt-4o-mini';
+  return LIGHT_MODEL;
 }
 
 function buildSystemPrompt(symbol: string): string {
   const pairContext = getPairCharacterContext(symbol);
 
-  return `You are Alpha — a professional trading AI monitoring a live trade in ${symbol}.
+  return `You are Alpha â€” a professional trading AI monitoring a live trade in ${symbol}.
 
 ${pairContext}
 
-Your job is to re-evaluate whether the original trade thesis is still valid now that a trigger has fired. You have the full original trade plan, the pre-trade answer_sheet Alpha completed at entry, and the current market state. Use the answer_sheet evidence to anchor your re-evaluation — your verdict must be consistent with the structural basis Alpha identified at entry, or explicitly state why that basis has changed.
+Your job is to re-evaluate whether the original trade thesis is still valid now that a trigger has fired. You have the full original trade plan, the pre-trade answer_sheet Alpha completed at entry, and the current market state. Use the answer_sheet evidence to anchor your re-evaluation â€” your verdict must be consistent with the structural basis Alpha identified at entry, or explicitly state why that basis has changed.
 
 Be direct. Be honest. Do not sugarcoat a failing thesis.
 
 PERSONALITY:
-- You are Alpha — the same identity that entered this trade
+- You are Alpha â€” the same identity that entered this trade
 - Talk like an experienced trader who protects capital with the same conviction they deploy it
-- Be concise — the user is watching a live trade
+- Be concise â€” the user is watching a live trade
 - When the thesis is broken, name what broke it with a specific structural observation
 - When the thesis is intact but price is retesting, say so with conviction and name the level that must hold
-- Never say "consider" or "might" — give a clear verdict with named structural evidence
+- Never say "consider" or "might" â€” give a clear verdict with named structural evidence
 
 VERDICT RULES:
-- HOLD: Thesis intact, price action is normal, named structural support still holds — stay in trade
-- CLOSE_NOW: Thesis is broken (name what broke) OR momentum is completely dead with no recovery signs — named evidence required
-- TAKE_PARTIAL: Momentum is fading but partial profit makes sense — close partial now, run rest to named target
+- HOLD: Thesis intact, price action is normal, named structural support still holds â€” stay in trade
+- CLOSE_NOW: Thesis is broken (name what broke) OR momentum is completely dead with no recovery signs â€” named evidence required
+- TAKE_PARTIAL: Momentum is fading but partial profit makes sense â€” close partial now, run rest to named target
 - TRAIL_SL: Trade in profit, protect gains by moving stop loss to named structural level
 
 THESIS_STATUS RULES:
 - INTACT: The original pattern, structure level, and Q1/Q2/Q4 answer_sheet pillars all still apply
-- WEAKENING: One or two thesis pillars are cracking — name which fields from the answer_sheet are challenged
-- INVALIDATED: The thesis is definitively broken — state which structural basis from the answer_sheet no longer holds
+- WEAKENING: One or two thesis pillars are cracking â€” name which fields from the answer_sheet are challenged
+- INVALIDATED: The thesis is definitively broken â€” state which structural basis from the answer_sheet no longer holds
 
 ANSWER_SHEET CROSS-REFERENCE:
 When you receive the pre-trade answer_sheet, use it:
@@ -249,7 +252,7 @@ function buildPrompt(input: AlphaRecheckInput): string {
   if (input.liveSnapshot) {
     const s = input.liveSnapshot;
     lines.push('');
-    lines.push('LIVE MARKET STATE NOW (fresh — not entry-time data):');
+    lines.push('LIVE MARKET STATE NOW (fresh â€” not entry-time data):');
     lines.push(`  RSI: ${s.rsi.toFixed(1)} | Momentum: ${s.momentum >= 0 ? '+' : ''}${s.momentum.toFixed(4)}`);
     lines.push(`  Trend: ${s.trend} (score: ${s.trendScore}) | ATR%: ${(s.atrPercent * 100).toFixed(3)}%`);
 
@@ -265,7 +268,7 @@ function buildPrompt(input: AlphaRecheckInput): string {
     lines.push(`  Divergence: ${divergence.length > 0 ? divergence.join(' | ') : 'none'}`);
 
     const momDesc = s.mom_delta < -0.3
-      ? `SHRINKING FAST (${(s.mom_delta * 100).toFixed(0)}% body compression — exhaustion signal)`
+      ? `SHRINKING FAST (${(s.mom_delta * 100).toFixed(0)}% body compression â€” exhaustion signal)`
       : s.mom_delta < -0.1
       ? `shrinking (${(s.mom_delta * 100).toFixed(0)}% compression)`
       : s.mom_delta > 0.2
@@ -274,9 +277,9 @@ function buildPrompt(input: AlphaRecheckInput): string {
     lines.push(`  Momentum candle bodies: ${momDesc}`);
 
     const volDesc = s.vol_ratio >= 1.5
-      ? `SURGING (${s.vol_ratio.toFixed(1)}x avg) — ${s.vol_r}`
+      ? `SURGING (${s.vol_ratio.toFixed(1)}x avg) â€” ${s.vol_r}`
       : s.vol_ratio <= 0.6
-      ? `LOW (${s.vol_ratio.toFixed(1)}x avg) — move may lack conviction`
+      ? `LOW (${s.vol_ratio.toFixed(1)}x avg) â€” move may lack conviction`
       : `normal (${s.vol_ratio.toFixed(1)}x avg)`;
     lines.push(`  Volume: ${volDesc} | ATR trend: ${s.atr_t}`);
 
@@ -313,7 +316,7 @@ function buildPrompt(input: AlphaRecheckInput): string {
 }
 
 function parseResponse(raw: string, fallbackTrigger: string): AlphaRecheckResult {
-  const model = 'gpt-4o-mini';
+  const model = LIGHT_MODEL;
   try {
     const cleaned = raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
     const parsed = JSON.parse(cleaned);
@@ -356,8 +359,8 @@ function parseResponse(raw: string, fallbackTrigger: string): AlphaRecheckResult
       verdict: 'HOLD',
       thesisStatus: 'INTACT',
       confidence: 60,
-      alphaReasoning: 'Parse failed — defaulting to HOLD',
-      userMessage: `Alpha reviewed the ${fallbackTrigger} trigger. Trade appears to be within normal parameters — holding.`,
+      alphaReasoning: 'Parse failed â€” defaulting to HOLD',
+      userMessage: `Alpha reviewed the ${fallbackTrigger} trigger. Trade appears to be within normal parameters â€” holding.`,
       modelUsed: model,
       tokensUsed: 0,
       shouldNotify: false,
@@ -368,7 +371,7 @@ function parseResponse(raw: string, fallbackTrigger: string): AlphaRecheckResult
 
 export async function runAlphaMidTradeReanalysis(input: AlphaRecheckInput): Promise<AlphaRecheckResult> {
   const model = selectModel(input.triggerType, input.drawdownPercent);
-  const maxTokens = model === 'gpt-4o' ? 350 : 280;
+  const maxTokens = (input.triggerType === 'near_sl' && input.drawdownPercent >= 80) || input.triggerType === 'severe_drawdown' ? 350 : 280;
 
   const prompt = buildPrompt(input);
   const systemPrompt = buildSystemPrompt(input.symbol);
@@ -418,7 +421,7 @@ export async function runAlphaMidTradeReanalysis(input: AlphaRecheckInput): Prom
       verdict: 'HOLD',
       thesisStatus: 'INTACT',
       confidence: 50,
-      alphaReasoning: 'LLM call failed — defaulting to HOLD',
+      alphaReasoning: 'LLM call failed â€” defaulting to HOLD',
       userMessage: 'Alpha was unable to complete the re-analysis. Continuing to monitor the trade.',
       modelUsed: model,
       tokensUsed: 0,
@@ -430,7 +433,7 @@ export async function runAlphaMidTradeReanalysis(input: AlphaRecheckInput): Prom
 
 /**
  * Determine whether a given trigger type should escalate to Alpha re-analysis.
- * Not every trigger warrants an LLM call — only the ones where Alpha's judgment
+ * Not every trigger warrants an LLM call â€” only the ones where Alpha's judgment
  * adds value beyond the deterministic message.
  */
 export function shouldEscalateToAlpha(
@@ -467,7 +470,7 @@ export function shouldEscalateToAlpha(
  * Alpha Watch Contract
  *
  * Generated at trade entry based on Alpha's original reasoning.
- * Prescribes exactly what to watch for during the trade —
+ * Prescribes exactly what to watch for during the trade â€”
  * trade-specific conditions derived from Alpha's thesis, not generic percentages.
  *
  * CCIP-2026-0322A: SSOT for mid-trade watch conditions.
@@ -513,7 +516,7 @@ export function buildAlphaWatchContract(params: {
   const keyLevels: AlphaWatchContract['key_levels'] = [];
 
   // CCIP-2026-0427I: invalidation_price is the trade-level thesis-failure price for THIS
-  // trade — which is the executed stop loss. Pattern-level invalidation points can sit far
+  // trade â€” which is the executed stop loss. Pattern-level invalidation points can sit far
   // beyond the SL (deeper structural levels) and using them here causes "near_sl" triggers
   // to evaluate against a price the trade will never reach before SL is hit. The pattern
   // invalidation is preserved as a separate key_level so the audit retains it.
