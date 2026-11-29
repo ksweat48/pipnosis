@@ -9,52 +9,52 @@ const supabase = getSupabaseAdmin();
 // CCIP-TIMEOUT-FIX-2026-03-08:
 // Pre-call overhead (Supabase auth + rate-limit check) consumes ~3-8 seconds.
 // With OPENAI_REQUEST_TIMEOUT_MS at 45 s, the total wall-clock budget was
-// 45 s + 8 s overhead = 53 s — exceeding the 50 s FUNCTION_TIMEOUT_MS and
+// 45 s + 8 s overhead = 53 s â€” exceeding the 50 s FUNCTION_TIMEOUT_MS and
 // letting Netlify's infrastructure kill the connection mid-response (hard 504).
 //
 // Fix: lower OPENAI_REQUEST_TIMEOUT_MS to 38 s so the OpenAI AbortController
 // fires before FUNCTION_TIMEOUT_MS. The function then returns a clean 504 JSON
 // body that the client can retry, rather than an infrastructure-level TCP drop.
-// Net budget: 38 s OpenAI + 8 s overhead = 46 s — 4 s clear of the 50 s limit.
+// Net budget: 38 s OpenAI + 8 s overhead = 46 s â€” 4 s clear of the 50 s limit.
 //
 // CCIP-TIMEOUT-FIX-2026-03-11:
 // Production logs showed persistent 504 Gateway Timeout errors under load.
 // Root cause: at 38 s OpenAI timeout, calls that started just under the limit were
-// completing at 38 s + 8 s overhead = 46 s — inside the 50 s limit technically, but
+// completing at 38 s + 8 s overhead = 46 s â€” inside the 50 s limit technically, but
 // with zero margin for any additional Netlify infrastructure latency (TLS, cold start).
 // Any transient overhead spike caused the Netlify platform to kill the connection mid-stream.
 //
 // Fix: reduce OPENAI_REQUEST_TIMEOUT_MS to 28 s.
-// New budget: 28 s OpenAI + 8 s overhead = 36 s — 14 s clear of the 50 s limit.
+// New budget: 28 s OpenAI + 8 s overhead = 36 s â€” 14 s clear of the 50 s limit.
 //
 // CCIP-TIMEOUT-FIX-2026-03-12b (ALL SYMBOLS TIMEOUT FIX):
 // Production: every symbol in every scan was timing out. Root cause confirmed:
 //   With OPENAI_REQUEST_TIMEOUT_MS=28s and maxRetries=1 (now 0), the retry path consumed:
-//   28s (first call) + 500ms (backoff) + 28s (retry) = 56.5s — 6.5s OVER the 50s Netlify limit.
+//   28s (first call) + 500ms (backoff) + 28s (retry) = 56.5s â€” 6.5s OVER the 50s Netlify limit.
 //   Netlify hard-kills the TCP connection before the retry response arrives. The client
 //   receives an infrastructure drop (not a clean 504), so the orchestrator symbol timeout
-//   (90-120s) never fires. All symbols cascade to timeout → NO_TRADE.
+//   (90-120s) never fires. All symbols cascade to timeout â†’ NO_TRADE.
 //
 // Fix: reduce OPENAI_REQUEST_TIMEOUT_MS to 18 s.
 // New budget: 18s OpenAI + 4s overhead (Supabase auth + rate-limit RPC + TLS) = 22s.
 // 22s is 28s clear of the 50s Netlify limit. Even with infrastructure jitter the function
 // always returns a clean 504 JSON before Netlify kills the connection.
-// maxRetries is also set to 0 in concurrent-execution-config.ts SSOT — no retry attempt
+// maxRetries is also set to 0 in concurrent-execution-config.ts SSOT â€” no retry attempt
 // is made, so the 22s budget is the total per-symbol cost.
 // IMPORTANT: openai-client.ts fetchTimeoutMs MUST be > OPENAI_REQUEST_TIMEOUT_MS (18s)
 // so the server-side abort fires before the browser-side timeout cancels the request.
 // fetchTimeoutMs is set to 22s (= 18s + 4s overhead margin).
-// CCIP-2026-03-13b (FUNCTION-TIMEOUT-RACE-FIX): Raised 50s → 58s.
+// CCIP-2026-03-13b (FUNCTION-TIMEOUT-RACE-FIX): Raised 50s â†’ 58s.
 // ROOT CAUSE: netlify.toml sets the Netlify platform timeout to 60s (updated CCIP-2026-03-12c).
 // The function's self-imposed FUNCTION_TIMEOUT_MS at 50s was set when the platform limit was 50s.
 // Now the function's own kill fires at 50s while Netlify allows 60s, creating a race condition:
 //   Pre-call overhead (Supabase auth + rate-limit RPC): 1-8s (up to 8s under cold start)
 //   OPENAI_REQUEST_TIMEOUT_MS: 18s
 //   Post-call fire-and-forget logging RPCs: 1-3s
-//   Total under cold start: 8s + 18s + 3s = 29s — well within 50s in theory.
+//   Total under cold start: 8s + 18s + 3s = 29s â€” well within 50s in theory.
 // BUT: The 50s self-imposed timer runs from function start, not from when the OpenAI call begins.
 // Under sustained load with a cold-start pre-call overhead of 5-8s, the OpenAI call starts at 8s
-// and the timer fires at 50s — leaving only 42s for OpenAI. The OpenAI AbortController fires
+// and the timer fires at 50s â€” leaving only 42s for OpenAI. The OpenAI AbortController fires
 // cleanly at 18s, but the post-call Supabase logging can stall under DB congestion, and the
 // response serialization + Netlify infrastructure adds another 1-3s. On back-to-back scans
 // with 5 concurrent slots, function cold starts compound. Some second-wave symbols (GBPUSD,
@@ -64,7 +64,7 @@ const supabase = getSupabaseAdmin();
 // 58s gives 29s of headroom even under worst-case cold start. The self-imposed timer fires
 // before Netlify's platform kill, returning a clean 504 JSON instead of a TCP drop.
 //
-// CCIP-2026-03-12: OMEGA-8 IS PURELY DETERMINISTIC — ONE LLM CALL PER SYMBOL ONLY.
+// CCIP-2026-03-12: OMEGA-8 IS PURELY DETERMINISTIC â€” ONE LLM CALL PER SYMBOL ONLY.
 // Omega-8 was refactored to a pure pattern sensor (no LLM) as of CCIP-2026-03-12.
 // The previous comments referencing "TWO sequential LLM calls: Omega-8 first, then Alpha"
 // are now obsolete. Only Alpha makes an LLM call. Omega-8 returns computed facts deterministically.
@@ -73,14 +73,14 @@ const supabase = getSupabaseAdmin();
 //   Pre-work (data fetch, Supabase queries, Omega-8 deterministic scan): ~5-12s
 //   Alpha LLM call (OPENAI_REQUEST_TIMEOUT_MS): 25s max
 //   Post-call logging (Supabase RPCs): ~1-3s
-//   Total worst-case: 12s + 25s + 3s = 40s — well within the 60s Netlify platform limit.
+//   Total worst-case: 12s + 25s + 3s = 40s â€” well within the 60s Netlify platform limit.
 //
 // INVARIANTS:
 //   OPENAI_REQUEST_TIMEOUT_MS (25s) + max overhead (8s) = 33s < FUNCTION_TIMEOUT_MS (58s)
 //   fetchTimeoutMs in openai-client.ts MUST remain >= OPENAI_REQUEST_TIMEOUT_MS + 8s
 //   fetchTimeoutMs is set to 30s (= 25s + 5s overhead margin). See openai-client.ts.
 //
-// CCIP-2026-03-12-REVERT: Reverted 85s/45s → 58s/25s.
+// CCIP-2026-03-12-REVERT: Reverted 85s/45s â†’ 58s/25s.
 // 25s OPENAI_REQUEST_TIMEOUT_MS is proven working in production.
 // Budget: 25s OpenAI + 8s overhead (Supabase auth + rate-limit RPC + TLS + cold start) = 33s.
 // 33s is well under the 60s Netlify plan limit. Even with cold start spikes there is margin.
@@ -93,7 +93,7 @@ const supabase = getSupabaseAdmin();
 // requests serially on their end during the Asian session low-traffic window. However,
 // under moderate model load the third queued request can take longer to begin execution.
 // With OPENAI_REQUEST_TIMEOUT_MS=25s, the third symbol's request would time out at 25s
-// before OpenAI returned a response — producing a clean 504 and degrading that symbol to
+// before OpenAI returned a response â€” producing a clean 504 and degrading that symbol to
 // NO_TRADE. The trade still executes (the selector picks from the two successful symbols),
 // but the 504 console error is unnecessary noise and reduces scan coverage.
 //
@@ -112,7 +112,7 @@ const supabase = getSupabaseAdmin();
 // ACTUAL ROOT CAUSE OF 504s (confirmed from production logs):
 //   OPENAI_REQUEST_TIMEOUT_MS was set to 20s. gpt-4o-mini generating 1500 tokens (the amount
 //   coordinator-alpha.ts requests) takes 18-25s under normal OpenAI load. The AbortController
-//   was reliably firing on EVERY request — not as an edge case but as the normal execution path.
+//   was reliably firing on EVERY request â€” not as an edge case but as the normal execution path.
 //   This caused ALL 9 symbols to get NO_TRADE: coordination failed, preventing any trades.
 //
 // CORRECT TIMEOUT BUDGET (SSOT, all invariants verified):
@@ -121,29 +121,32 @@ const supabase = getSupabaseAdmin();
 //   OPENAI_REQUEST_TIMEOUT_MS:                     45s
 //   Post-call logging (non-blocking):              0s
 //   Total worst-case:                  8s+45s+0s = 53s
-//   Headroom before FUNCTION_TIMEOUT_MS (55s):     2s ✓
-//   Headroom before Netlify 60s limit:             7s ✓
+//   Headroom before FUNCTION_TIMEOUT_MS (55s):     2s âœ“
+//   Headroom before Netlify 60s limit:             7s âœ“
 //
 // INVARIANTS (verified, must never be violated):
 //   1. OPENAI_REQUEST_TIMEOUT_MS + max_pre_work < FUNCTION_TIMEOUT_MS
-//      (45s + 8s = 53s < 55s ✓  — 2s safety margin)
+//      (45s + 8s = 53s < 55s âœ“  â€” 2s safety margin)
 //   2. FUNCTION_TIMEOUT_MS < netlify.toml timeout for openai-chat
-//      (58s < 60s ✓  — 2s safety margin, tightest we can run without triggering Netlify 504)
+//      (58s < 60s âœ“  â€” 2s safety margin, tightest we can run without triggering Netlify 504)
 //   3. fetchTimeoutMs in openai-client.ts MUST be >= OPENAI_REQUEST_TIMEOUT_MS + max_pre_work
-//      = 52s + 8s = 60s minimum → set to 65s (5s safety buffer). See openai-client.ts.
-//   4. symbolTimeoutMs (90s) > pre-work_max (12s) + fetchTimeoutMs (65s) = 77s ✓
+//      = 52s + 8s = 60s minimum â†’ set to 65s (5s safety buffer). See openai-client.ts.
+//   4. symbolTimeoutMs (90s) > pre-work_max (12s) + fetchTimeoutMs (65s) = 77s âœ“
 //
 // gpt-4o-mini token generation speed: ~60-90 tokens/sec. For 1500 tokens: 17-25s.
 // Alpha coordination calls observed at 60k-prompt-tokens + 1900-completion land 27-42s P50-P99.
-// A 45s abort was cutting the P99 tail — 504s visible to users. CCIP-2026-0511T raises budget:
-// OPENAI_REQUEST_TIMEOUT_MS: 45s → 52s (7s of P99 headroom)
-// FUNCTION_TIMEOUT_MS:       55s → 58s (keeps 2s below Netlify 60s hard ceiling)
-// Next structural fix: compress alpha-identity.ts prompt from 60k → ~12k tokens (Phase 2).
+// A 45s abort was cutting the P99 tail â€” 504s visible to users. CCIP-2026-0511T raises budget:
+// OPENAI_REQUEST_TIMEOUT_MS: 45s â†’ 52s (7s of P99 headroom)
+// FUNCTION_TIMEOUT_MS:       55s â†’ 58s (keeps 2s below Netlify 60s hard ceiling)
+// Next structural fix: compress alpha-identity.ts prompt from 60k â†’ ~12k tokens (Phase 2).
 const FUNCTION_TIMEOUT_MS = 58000; // CCIP-2026-0511T: Self-kill at 58s, 2s before Netlify 60s hard limit.
 const OPENAI_REQUEST_TIMEOUT_MS = 52000; // CCIP-2026-0511T: 52s gives P99 Alpha (~42s) 10s headroom.
 const RATE_LIMIT_CHECK_TIMEOUT_MS = 2000; // 2 seconds for rate limit check
 
 const MODEL_PRICING = {
+  // MODEL-SWITCH-2026-11-29: GPT-6 prices per 1K tokens (platform.openai.com/docs/pricing, read 2026-11-29)
+  'gpt-6-luna': { input: 0.0001, output: 0.0005 },
+  'gpt-6.1-terra': { input: 0.001, output: 0.005 },
   'gpt-4o': { input: 0.0025, output: 0.010 },
   'gpt-4o-mini': { input: 0.00015, output: 0.0006 },
   'gpt-4-turbo': { input: 0.01, output: 0.03 },
@@ -160,6 +163,8 @@ interface ChatRequest {
   model?: string;
   temperature?: number;
   max_tokens?: number;
+  /** MODEL-SWITCH-2026-11-29: GPT-6 reasoning effort; temperature is only forwarded when this is 'none'. */
+  reasoning_effort?: 'none' | 'low' | 'medium' | 'high';
   stream?: boolean;
   requestType?: string;
   endpoint?: string;
@@ -360,29 +365,35 @@ async function handleRequest(event: any, startTime: number) {
     // OpenAI silently ignores or under-honours `max_tokens` for these models,
     // causing the model to stop at ~225-247 tokens regardless of the requested limit.
     // `max_completion_tokens` is the correct, supported field for gpt-4o.
-    // CRITICAL: Do NOT send both fields simultaneously — OpenAI returns HTTP 400 if both are present.
+    // CRITICAL: Do NOT send both fields simultaneously â€” OpenAI returns HTTP 400 if both are present.
     const tokenBudget = body.max_tokens ?? 2000;
+    // MODEL-SWITCH-2026-11-29: GPT-6 rejects temperature unless reasoning_effort is 'none'.
+    const resolvedModel = body.model || 'gpt-6-luna';
+    const isGpt6 = resolvedModel.startsWith('gpt-6');
+    const reasoningEffort = body.reasoning_effort ?? (isGpt6 ? 'none' : undefined);
+    const sendTemperature = !reasoningEffort || reasoningEffort === 'none';
     const requestPayload: Record<string, unknown> = {
-      model: body.model || 'gpt-4o-mini',
+      model: resolvedModel,
       messages: body.messages,
       // CCIP-2026-04-15: Respect the temperature sent by the caller.
       // Alpha coordinator sends temperature=0.3 for deterministic reasoning.
       // Overriding to 0.7 was causing divergence between intended and actual model behavior.
       // Default to 0.7 only when the caller does not specify a temperature.
-      temperature: typeof body.temperature === 'number' ? body.temperature : 0.7,
+      ...(sendTemperature ? { temperature: typeof body.temperature === 'number' ? body.temperature : 0.7 } : {}),
+      ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       max_completion_tokens: tokenBudget,
       stream: false,
       // CCIP-2026-04-15: store=false controls OpenAI dashboard data retention ONLY.
       // IMPORTANT: store=false does NOT disable OpenAI's automatic KV-prefix prompt caching.
       // OpenAI's prompt cache is a permanently-on infrastructure feature with no opt-out.
       // Cache misses are achieved by injecting a unique per-request fingerprint into the
-      // first system message — this is handled in openai-client.ts injectCacheBustFingerprint()
+      // first system message â€” this is handled in openai-client.ts injectCacheBustFingerprint()
       // before the messages ever reach this function. Do not rely on store=false as a
-      // caching defense — it provides none.
+      // caching defense â€” it provides none.
       store: false,
       // CCIP-2026-0510L: Forward structured-outputs schema when caller
       // supplied one. OpenAI will refuse to return a response that does
-      // not conform — this is the structural enforcement that replaces the
+      // not conform â€” this is the structural enforcement that replaces the
       // prompt-only CCIP-2026-0510K checklist.
       ...(body.response_format ? { response_format: body.response_format } : {})
     };
@@ -396,7 +407,7 @@ async function handleRequest(event: any, startTime: number) {
       | { type?: string; json_schema?: { name?: string; strict?: boolean } }
       | undefined;
     console.log(
-      `[OpenAI Proxy] Calling OpenAI API: model=${requestPayload.model}, messages=${body.messages.length}, max_completion_tokens=${tokenBudget}, ` +
+      `[OpenAI Proxy] Calling OpenAI API: model=${requestPayload.model}, reasoning_effort=${reasoningEffort ?? 'n/a'}, request_type=${body.requestType ?? 'unknown'}, messages=${body.messages.length}, max_completion_tokens=${tokenBudget}, ` +
       `response_format=${rfAny?.type ?? 'none'}, schema_name=${rfAny?.json_schema?.name ?? 'none'}, strict=${rfAny?.json_schema?.strict === true}, store=false`
     );
 
@@ -431,7 +442,7 @@ async function handleRequest(event: any, startTime: number) {
           openAiErrorCode = parsed?.error?.code || null;
           openAiErrorMessage = parsed?.error?.message || null;
         } catch {
-          // errorText is not JSON — leave codes null
+          // errorText is not JSON â€” leave codes null
         }
 
         const errorLogMessage = openAiErrorMessage
@@ -479,7 +490,7 @@ async function handleRequest(event: any, startTime: number) {
           const isPermanentQuotaFailure = openAiErrorCode === 'insufficient_quota';
 
           if (isPermanentQuotaFailure) {
-            console.error('[OpenAI Proxy] BILLING QUOTA EXHAUSTED — retries will not help. Check OpenAI billing at platform.openai.com');
+            console.error('[OpenAI Proxy] BILLING QUOTA EXHAUSTED â€” retries will not help. Check OpenAI billing at platform.openai.com');
             return {
               statusCode: 429,
               headers: { 'Content-Type': 'application/json' },
@@ -522,7 +533,23 @@ async function handleRequest(event: any, startTime: number) {
       const usage = data.usage || { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
       const cost = calculateCost(requestPayload.model, usage.prompt_tokens, usage.completion_tokens);
 
-      console.log(`[OpenAI Proxy] Success: ${usage.total_tokens} tokens, $${cost.toFixed(6)}, ${latency}ms`);
+      console.log(`[OpenAI Proxy] Success: model=${requestPayload.model} request_type=${body.requestType ?? 'unknown'} ${usage.total_tokens} tokens, $${cost.toFixed(6)}, ${latency}ms`);
+
+      // MODEL-SWITCH-2026-11-29: shadow-model verdict line for the function logs (logging only).
+      if (body.requestType === 'alpha_shadow') {
+        try {
+          const verdict = JSON.parse(data.choices?.[0]?.message?.content || '{}');
+          console.log('[TERRA_SHADOW]', JSON.stringify({
+            model: requestPayload.model,
+            action: verdict.action ?? null,
+            win_probability: verdict.win_probability ?? null,
+            confidence: verdict.confidence ?? null,
+            latency_ms: latency
+          }));
+        } catch {
+          console.log('[TERRA_SHADOW]', JSON.stringify({ model: requestPayload.model, parse_error: true, latency_ms: latency }));
+        }
+      }
 
       // Fire and forget - don't wait for these to complete
       supabase.rpc('increment_rate_limit', { p_user_id: userId })
@@ -559,7 +586,7 @@ async function handleRequest(event: any, startTime: number) {
       clearTimeout(timeoutId);
 
       if (fetchError.name === 'AbortError') {
-        console.error('[OpenAI Proxy] ⏱️ OpenAI request timeout after', OPENAI_REQUEST_TIMEOUT_MS, 'ms');
+        console.error('[OpenAI Proxy] â±ï¸ OpenAI request timeout after', OPENAI_REQUEST_TIMEOUT_MS, 'ms');
         return {
           statusCode: 504,
           body: JSON.stringify({
@@ -573,7 +600,7 @@ async function handleRequest(event: any, startTime: number) {
     }
 
   } catch (error) {
-    console.error('[OpenAI Proxy] ❌ Error:', error);
+    console.error('[OpenAI Proxy] âŒ Error:', error);
     const latency = Date.now() - startTime;
 
     // Try to log error but don't wait
