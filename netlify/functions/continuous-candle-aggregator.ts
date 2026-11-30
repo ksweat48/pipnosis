@@ -877,109 +877,6 @@ async function runHoleBackfill(deadlineMs: number): Promise<number> {
   return saved;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GAP-REPAIR 2026-11-30: one-off fill of known internal gaps (inventory: status-2026-11-30/candle-fix/issues/gap-repair).
-// [symbol, timeframe, from (first missing open_time, broker clock), to (first existing row after, exclusive)].
-// Each target is filled backwards from its newest end, like HoleBackfill. Stateless: progress is read from forex_candles.
-// Rows are tagged data_source='metaapi_gapfill'. Stops by itself (log "[GapRepair] all done"); hard stop GAP_REPAIR_UNTIL.
-// ─────────────────────────────────────────────────────────────────────────────
-const GAP_REPAIR_UNTIL = Date.parse('2026-12-03T00:00:00Z');
-const GAP_REQUESTS_PER_RUN = 2;
-const GAP_TARGETS: Array<[string, string, string, string]> = [
-  ['EURUSD', 'H1', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['EURUSD', 'M1', '2026-11-30T09:24Z', '2026-11-30T11:09Z'],
-  ['EURUSD', 'M15', '2026-11-30T09:30Z', '2026-11-30T11:15Z'],
-  ['EURUSD', 'M30', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['EURUSD', 'M5', '2026-11-30T09:25Z', '2026-11-30T11:10Z'],
-  ['GBPUSD', 'H1', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['GBPUSD', 'M1', '2026-11-30T09:24Z', '2026-11-30T11:09Z'],
-  ['GBPUSD', 'M15', '2026-11-30T09:15Z', '2026-11-30T11:15Z'],
-  ['GBPUSD', 'M30', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['GBPUSD', 'M5', '2026-11-30T09:25Z', '2026-11-30T11:10Z'],
-  ['NAS100', 'H1', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['NAS100', 'M1', '2026-11-30T09:24Z', '2026-11-30T11:09Z'],
-  ['NAS100', 'M15', '2026-11-30T09:30Z', '2026-11-30T11:15Z'],
-  ['NAS100', 'M30', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['NAS100', 'M5', '2026-11-30T09:25Z', '2026-11-30T11:10Z'],
-  ['USDJPY', 'H1', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['USDJPY', 'M1', '2026-11-30T09:24Z', '2026-11-30T11:09Z'],
-  ['USDJPY', 'M15', '2026-11-30T09:15Z', '2026-11-30T11:15Z'],
-  ['USDJPY', 'M30', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['USDJPY', 'M5', '2026-11-30T09:25Z', '2026-11-30T11:10Z'],
-  ['XAUUSD', 'H1', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['XAUUSD', 'M1', '2026-11-30T09:24Z', '2026-11-30T11:04Z'],
-  ['XAUUSD', 'M15', '2026-11-30T09:15Z', '2026-11-30T11:00Z'],
-  ['XAUUSD', 'M30', '2026-11-30T09:00Z', '2026-11-30T11:00Z'],
-  ['XAUUSD', 'M5', '2026-11-30T09:25Z', '2026-11-30T11:05Z'],
-  ['EURUSD', 'M1', '2026-11-17T14:06Z', '2026-11-17T16:06Z'],
-  ['EURUSD', 'M1', '2026-11-18T08:57Z', '2026-11-18T10:57Z'],
-  ['EURUSD', 'M1', '2026-11-19T03:51Z', '2026-11-19T05:51Z'],
-  ['EURUSD', 'M1', '2026-11-19T22:31Z', '2026-11-20T00:31Z'],
-  ['EURUSD', 'M1', '2026-11-20T17:08Z', '2026-11-20T19:08Z'],
-  ['EURUSD', 'M1', '2026-11-23T11:53Z', '2026-11-23T13:53Z'],
-  ['GBPUSD', 'M1', '2026-11-19T18:23Z', '2026-11-19T20:23Z'],
-  ['GBPUSD', 'M1', '2026-11-20T13:09Z', '2026-11-20T15:09Z'],
-  ['GBPUSD', 'M1', '2026-11-23T07:54Z', '2026-11-23T09:54Z'],
-  ['GBPUSD', 'M1', '2026-11-24T03:03Z', '2026-11-24T05:03Z'],
-  ['GBPUSD', 'M1', '2026-11-24T21:43Z', '2026-11-24T23:43Z'],
-  ['NAS100', 'M5', '2026-10-14T05:15Z', '2026-10-14T08:15Z'],
-  ['NAS100', 'M5', '2026-10-19T22:35Z', '2026-10-20T01:35Z'],
-  ['USDJPY', 'M1', '2026-11-26T03:12Z', '2026-11-26T05:12Z'],
-  ['USDJPY', 'M1', '2026-11-26T21:53Z', '2026-11-26T23:53Z'],
-  ['USDJPY', 'M1', '2026-11-27T16:39Z', '2026-11-27T18:39Z'],
-  ['XAUUSD', 'M1', '2026-11-16T09:00Z', '2026-11-16T11:00Z'],
-  ['XAUUSD', 'M1', '2026-11-17T04:40Z', '2026-11-17T06:40Z'],
-  ['XAUUSD', 'M1', '2026-11-18T18:00Z', '2026-11-18T20:00Z'],
-  ['XAUUSD', 'M1', '2026-11-19T13:40Z', '2026-11-19T15:40Z'],
-  ['XAUUSD', 'M1', '2026-11-20T09:20Z', '2026-11-20T11:20Z'],
-  ['XAUUSD', 'M1', '2026-10-02T23:58Z', '2026-10-13T08:09Z'],
-  ['XAUUSD', 'M5', '2026-10-03T00:00Z', '2026-10-08T10:30Z']
-];
-
-// Broker-clock market-closed minute (NY close = broker 00:00): Sat, Sun, Mon before 02:00, Fri from 23:00.
-function isBrokerClosed(t: Date): boolean {
-  const d = t.getUTCDay(), h = t.getUTCHours();
-  return d === 6 || d === 0 || (d === 1 && h < 2) || (d === 5 && h >= 23);
-}
-function spanIsClosed(from: Date, to: Date): boolean {
-  for (let t = from.getTime(); t < to.getTime(); t += 15 * 60_000) if (!isBrokerClosed(new Date(t))) return false;
-  return true;
-}
-
-async function runGapRepair(deadlineMs: number): Promise<number> {
-  if (Date.now() > GAP_REPAIR_UNTIL) return 0;
-  // One parallel round of cheap lookups: earliest existing row inside each target window.
-  const probes = await Promise.all(GAP_TARGETS.map(async ([symbol, tf, fromS, toS]) => {
-    if (AGG_PAUSED.has(symbol) || NO_METAAPI_HISTORY.has(symbol)) return null;
-    const from = new Date(fromS), to = new Date(toS);
-    const { data, error } = await supabase.from('forex_candles').select('open_time')
-      .eq('symbol', symbol).eq('timeframe', tf).gte('open_time', from.toISOString()).lt('open_time', to.toISOString())
-      .order('open_time', { ascending: true }).limit(1).maybeSingle();
-    if (error) return null;
-    const anchor = data ? new Date(data.open_time) : to; // filled part sits at the newest end
-    const barMs = TIMEFRAME_MINUTES[tf] * 60_000;
-    if (anchor.getTime() - from.getTime() <= barMs * 3) return null;  // closed
-    if (spanIsClosed(from, anchor)) return null;                       // only market-closed time left
-    return { symbol, tf, from, anchor };
-  }));
-  const open = probes.filter((p): p is { symbol: string; tf: string; from: Date; anchor: Date } => !!p);
-  if (open.length === 0) { console.log('[GapRepair] all done — remove the GAP-REPAIR block'); return 0; }
-
-  let requests = 0, saved = 0;
-  for (const t of open) {
-    if (requests >= GAP_REQUESTS_PER_RUN || Date.now() > deadlineMs) break;
-    requests++;
-    const page = (await fetchMetaApiCandles(t.symbol, t.tf, new Date(t.anchor.getTime() - 60_000)))
-      .filter(c => c.open_time >= t.from && c.open_time < t.anchor);
-    if (page.length === 0) { console.log(`[GapRepair] ${t.symbol} ${t.tf}: MetaAPI has no data for ${t.from.toISOString()} → ${t.anchor.toISOString()}`); continue; }
-    const n = await saveCandlesBatch(page, 'metaapi_gapfill');
-    saved += n;
-    console.log(`[GapRepair] ${t.symbol} ${t.tf}: saved ${n} (${page[0].open_time.toISOString()} → ${page[page.length - 1].open_time.toISOString()})`);
-  }
-  console.log(`[GapRepair] ${saved} saved this run, ${open.length} targets still open`);
-  return saved;
-}
-
 export const handler: Handler = async (_event, _context) => {
   console.log('[CandleAggregator] Starting — SSOT: Netlify only, MetaAPI dead-man switch');
   const startTime = Date.now();
@@ -1046,13 +943,9 @@ export const handler: Handler = async (_event, _context) => {
     }
 
     // CANDLE-FIX 2026-11-30: hole backfill only with time to spare (Netlify scheduled limit is 30 s).
-    // GAP-REPAIR first (live-chart gaps), then HoleBackfill. Whole run stays ~11 s (scheduler re-invokes slow runs).
-    if (Date.now() - startTime < 5000) {
-      try { await runGapRepair(startTime + 7000); } catch (e) { console.warn('[GapRepair] skipped:', e instanceof Error ? e.message : e); }
-    }
     // CANDLE-FIX-2: finish in ~12 s — Netlify's scheduler re-invokes (up to 3 tries, ~15 s apart) when a run is slow.
-    if (Date.now() - startTime < 7500) {
-      try { await runHoleBackfill(startTime + 9500); } catch (e) { console.warn('[HoleBackfill] skipped:', e instanceof Error ? e.message : e); }
+    if (Date.now() - startTime < 6000) {
+      try { await runHoleBackfill(startTime + 11000); } catch (e) { console.warn('[HoleBackfill] skipped:', e instanceof Error ? e.message : e); }
     }
 
     const duration = Date.now() - startTime;
