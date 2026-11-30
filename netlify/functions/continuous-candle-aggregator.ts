@@ -327,10 +327,14 @@ async function aggregateFromLowerTimeframe(
 // Uses broker historical data — same source as the live tick feed.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// CANDLE-FIX 2026-11-30: MetaAPI loads candles BACKWARDS from startTime ("this should be the latest time").
+// Passing the last saved candle time returned the 1000 candles BEFORE the gap, so the gap never closed.
+// `latestTime` = newest candle wanted (null = newest available). Times use brokerTime, the same clock
+// the tick aggregator uses for open_time (realtime_prices.broker_time).
 async function fetchMetaApiCandles(
   symbol: string,
   timeframe: string,
-  startTime: Date
+  latestTime: Date | null
 ): Promise<CandleData[]> {
   const metaapiToken = process.env.METAAPI_TOKEN;
   const accountId = process.env.METAAPI_ACCOUNT_ID;
@@ -347,7 +351,7 @@ async function fetchMetaApiCandles(
     return [];
   }
 
-  const url = `https://mt-market-data-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/historical-market-data/symbols/${symbol}/timeframes/${apiTimeframe}/candles?startTime=${startTime.toISOString()}`;
+  const url = `https://mt-market-data-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/historical-market-data/symbols/${symbol}/timeframes/${apiTimeframe}/candles?limit=1000${latestTime ? `&startTime=${latestTime.toISOString()}` : ''}`;
 
   try {
     const response = await fetch(url, {
@@ -369,11 +373,17 @@ async function fetchMetaApiCandles(
     if (!Array.isArray(raw) || raw.length === 0) return [];
 
     const timeframeMinutes = TIMEFRAME_MINUTES[timeframe];
-    const now = new Date();
+    // Compare in the broker clock domain too (close_time is broker time).
+    const lastRaw = raw[raw.length - 1];
+    const skewMs = lastRaw?.brokerTime && lastRaw?.time
+      ? new Date(String(lastRaw.brokerTime).replace(' ', 'T') + 'Z').getTime() - new Date(lastRaw.time).getTime()
+      : 0;
+    const now = new Date(Date.now() + skewMs);
 
     return raw
       .map((c: any) => {
-        const openTime = new Date(c.time);
+        // brokerTime = 'YYYY-MM-DD HH:mm:ss.SSS' in broker time; stored as-if-UTC like tick candles.
+        const openTime = c.brokerTime ? new Date(String(c.brokerTime).replace(' ', 'T') + 'Z') : new Date(c.time);
         const closeTime = new Date(openTime.getTime() + timeframeMinutes * 60 * 1000);
         return {
           symbol,
@@ -430,7 +440,7 @@ async function correctSparseCandleWicks(symbol: string): Promise<number> {
   if (error || !sparseCandles || sparseCandles.length === 0) return 0;
 
   const oldestSparse = new Date(sparseCandles[0].open_time);
-  const brokerCandles = await fetchMetaApiCandles(symbol, 'M5', oldestSparse);
+  const brokerCandles = (await fetchMetaApiCandles(symbol, 'M5', null)).filter(c => c.open_time >= oldestSparse);
 
   if (brokerCandles.length === 0) return 0;
 
@@ -525,7 +535,7 @@ async function runMetaApiDeadManSwitch(
   let totalSaved = 0;
 
   for (const tf of timeframesToBackfill) {
-    const candles = await fetchMetaApiCandles(symbol, tf, sinceDate);
+    const candles = (await fetchMetaApiCandles(symbol, tf, null)).filter(c => c.open_time >= sinceDate);
 
     if (candles.length === 0) {
       console.log(`[CandleAggregator] [MetaApiDeadMan] No data returned for ${symbol} ${tf}`);
@@ -637,12 +647,14 @@ async function aggregateCandlesForSymbol(
 
   let candlesCreated = 0;
   const candlesToSave: CandleData[] = [];
+  let hitTimeout = false; // CANDLE-FIX 2026-11-30: stop early but still SAVE what was queued
 
   for (const timeframe of timeframesToProcess) {
     const elapsedMs = Date.now() - symbolStartTime;
     if (elapsedMs > maxDurationMs) {
       console.log(`[CandleAggregator] Approaching timeout (${elapsedMs}ms), stopping ${symbol} at ${timeframe}`);
-      return { candlesCreated, timedOut: true };
+      hitTimeout = true;
+      break;
     }
 
     const timeframeMinutes = TIMEFRAME_MINUTES[timeframe];
@@ -687,7 +699,8 @@ async function aggregateCandlesForSymbol(
       const loopElapsedMs = Date.now() - symbolStartTime;
       if (loopElapsedMs > maxDurationMs) {
         console.log(`[CandleAggregator]   Timeout in loop (${loopElapsedMs}ms), stopping ${symbol} ${timeframe}`);
-        return { candlesCreated, timedOut: true };
+        hitTimeout = true;
+        break;
       }
 
       if (candlesCreatedForTimeframe >= MAX_CANDLES_PER_TIMEFRAME) {
@@ -737,6 +750,7 @@ async function aggregateCandlesForSymbol(
     }
 
     console.log(`[CandleAggregator]   ${symbol} ${timeframe}: ${candlesCreatedForTimeframe} candles queued`);
+    if (hitTimeout) break;
   }
 
   if (candlesToSave.length > 0) {
@@ -771,6 +785,8 @@ async function aggregateCandlesForSymbol(
     console.log(`[CandleAggregator]   ${symbol}: No new candles to create`);
   }
 
+  if (hitTimeout) return { candlesCreated, timedOut: true };
+
   // Correct wicks on recently saved sparse-tick M5 candles using broker OHLC
   if (timeframesToProcess.includes('M5')) {
     try {
@@ -784,6 +800,47 @@ async function aggregateCandlesForSymbol(
   console.log(`[CandleAggregator]   ${symbol} completed in ${symbolTotalDuration}ms`);
 
   return { candlesCreated, timedOut: false };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CANDLE-FIX 2026-11-30: one-off backfill of the Oct–Nov hole. Each run fetches at most
+// HOLE_REQUESTS_PER_RUN pages (1000 candles each) backwards from the earliest candle that sits
+// after the hole, until it reaches the hole start. Stops by itself; remove after the log shows
+// "[HoleBackfill] all done". Times are broker-clock, like every other open_time.
+// ─────────────────────────────────────────────────────────────────────────────
+const HOLE_START: Record<string, string> = {
+  XAUUSD: '2026-10-14T01:49:00Z', NAS100: '2026-10-14T01:49:00Z', EURUSD: '2026-10-14T01:47:00Z',
+  GBPUSD: '2026-10-14T01:49:00Z', USDJPY: '2026-10-14T01:49:00Z', US30: '2026-05-21T20:09:00Z',
+};
+const HOLE_TIMEFRAMES = ['D1', 'H4', 'H1', 'M30', 'M15', 'M5', 'M1'];
+const HOLE_REQUESTS_PER_RUN = 4;
+const HOLE_MAX_DAYS_M1 = 60; // M1 older than this is not backfilled (US30 May hole); higher TFs are
+
+async function runHoleBackfill(deadlineMs: number): Promise<number> {
+  let requests = 0, saved = 0, pending = 0;
+  for (const tf of HOLE_TIMEFRAMES) {
+    for (const symbol of ACTIVE_SYMBOLS) {
+      if (requests >= HOLE_REQUESTS_PER_RUN || Date.now() > deadlineMs) { pending++; continue; }
+      let holeStart = new Date(HOLE_START[symbol]);
+      if (tf === 'M1') holeStart = new Date(Math.max(holeStart.getTime(), Date.now() - HOLE_MAX_DAYS_M1 * 86_400_000));
+      const { data } = await supabase.from('forex_candles').select('open_time')
+        .eq('symbol', symbol).eq('timeframe', tf).gt('open_time', holeStart.toISOString())
+        .order('open_time', { ascending: true }).limit(1).maybeSingle();
+      if (!data) { pending++; continue; } // nothing after the hole yet; live aggregation fills the head first
+      const firstAfter = new Date(data.open_time);
+      if (firstAfter.getTime() - holeStart.getTime() <= TIMEFRAME_MINUTES[tf] * 60_000 * 3) continue; // closed (weekend-sized gaps are fine)
+      pending++;
+      requests++;
+      const page = (await fetchMetaApiCandles(symbol, tf, new Date(firstAfter.getTime() - 60_000)))
+        .filter(c => c.open_time > holeStart && c.open_time < firstAfter);
+      if (page.length === 0) { console.log(`[HoleBackfill] ${symbol} ${tf}: no older data from MetaAPI`); continue; }
+      const n = await saveCandlesBatch(page, 'metaapi_backfill');
+      saved += n;
+      console.log(`[HoleBackfill] ${symbol} ${tf}: saved ${n} (${page[0].open_time.toISOString()} → ${page[page.length - 1].open_time.toISOString()})`);
+    }
+  }
+  console.log(pending === 0 ? '[HoleBackfill] all done' : `[HoleBackfill] ${saved} saved this run, ${pending} symbol/timeframes still open`);
+  return saved;
 }
 
 export const handler: Handler = async (_event, _context) => {
@@ -847,6 +904,11 @@ export const handler: Handler = async (_event, _context) => {
         };
         symbolsProcessed++;
       }
+    }
+
+    // CANDLE-FIX 2026-11-30: hole backfill only with time to spare (Netlify scheduled limit is 30 s).
+    if (Date.now() - startTime < 18000) {
+      try { await runHoleBackfill(startTime + 25000); } catch (e) { console.warn('[HoleBackfill] skipped:', e instanceof Error ? e.message : e); }
     }
 
     const duration = Date.now() - startTime;
