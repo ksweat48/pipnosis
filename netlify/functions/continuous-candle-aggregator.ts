@@ -25,6 +25,35 @@ const supabase = getSupabaseAdmin();
 
 const FOREX_SYMBOLS = ['XAUUSD', 'US30', 'EURUSD', 'GBPUSD', 'USDJPY', 'NAS100'];
 const ACTIVE_SYMBOLS = [...FOREX_SYMBOLS];
+// CANDLE-FIX-2 2026-11-30: US30 saves fail in the DB (missing chart_contamination_log) and MetaAPI has no US30
+// history, so it burned a 12 s loop timeout every run. Paused until the DB fix; remove from this set to resume.
+const AGG_PAUSED = new Set(['US30']);
+// MetaAPI historical-market-data returns [] for these (live current-price works). Skip history calls for them.
+const NO_METAAPI_HISTORY = new Set(['US30']);
+
+// CANDLE-FIX-2 2026-11-30: MetaAPI candles carry only UTC `time`, but forex_candles.open_time is broker clock
+// (AAAFx server = EET/EEST: UTC+3 from last Sun of March 01:00 UTC to last Sun of October 01:00 UTC, else UTC+2).
+function lastSundayUtc(year: number, month: number): Date {
+  const d = new Date(Date.UTC(year, month + 1, 0, 1)); // last day of month, 01:00 UTC
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  return d;
+}
+function brokerOffsetMs(utc: Date): number {
+  const y = utc.getUTCFullYear();
+  return (utc >= lastSundayUtc(y, 2) && utc < lastSundayUtc(y, 9) ? 3 : 2) * 3_600_000;
+}
+// Set once per run from realtime_prices (broker_time - created_at). If it disagrees with the rule,
+// MetaAPI writes are skipped rather than stored at a wrong clock.
+let brokerClockOk = true;
+async function checkBrokerClock(): Promise<void> {
+  const { data } = await supabase.from('realtime_prices').select('broker_time, created_at')
+    .eq('symbol', 'EURUSD').order('broker_time', { ascending: false }).limit(1).maybeSingle();
+  if (!data) { brokerClockOk = true; return; }
+  const measured = new Date(data.broker_time).getTime() - new Date(data.created_at).getTime();
+  const rule = brokerOffsetMs(new Date());
+  brokerClockOk = Math.abs(measured - rule) < 10 * 60_000;
+  if (!brokerClockOk) console.warn(`[CandleAggregator] Broker clock ${Math.round(measured / 60000)}min != rule ${rule / 60000}min — MetaAPI writes skipped this run`);
+}
 
 const FAST_TIMEFRAMES = ['M1', 'M5', 'M15'];
 const MEDIUM_TIMEFRAMES = ['M30', 'H1'];
@@ -351,7 +380,10 @@ async function fetchMetaApiCandles(
     return [];
   }
 
-  const url = `https://mt-market-data-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/historical-market-data/symbols/${symbol}/timeframes/${apiTimeframe}/candles?limit=1000${latestTime ? `&startTime=${latestTime.toISOString()}` : ''}`;
+  if (!brokerClockOk) return [];
+  // latestTime is broker clock; MetaAPI wants UTC.
+  const latestUtc = latestTime ? new Date(latestTime.getTime() - brokerOffsetMs(latestTime)) : null;
+  const url = `https://mt-market-data-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/historical-market-data/symbols/${symbol}/timeframes/${apiTimeframe}/candles?limit=1000${latestUtc ? `&startTime=${latestUtc.toISOString()}` : ''}`;
 
   try {
     const response = await fetch(url, {
@@ -374,16 +406,15 @@ async function fetchMetaApiCandles(
 
     const timeframeMinutes = TIMEFRAME_MINUTES[timeframe];
     // Compare in the broker clock domain too (close_time is broker time).
-    const lastRaw = raw[raw.length - 1];
-    const skewMs = lastRaw?.brokerTime && lastRaw?.time
-      ? new Date(String(lastRaw.brokerTime).replace(' ', 'T') + 'Z').getTime() - new Date(lastRaw.time).getTime()
-      : 0;
-    const now = new Date(Date.now() + skewMs);
+    const now = new Date(Date.now() + brokerOffsetMs(new Date()));
 
     return raw
       .map((c: any) => {
         // brokerTime = 'YYYY-MM-DD HH:mm:ss.SSS' in broker time; stored as-if-UTC like tick candles.
-        const openTime = c.brokerTime ? new Date(String(c.brokerTime).replace(' ', 'T') + 'Z') : new Date(c.time);
+        const utc = new Date(c.time);
+        const openTime = c.brokerTime
+          ? new Date(String(c.brokerTime).replace(' ', 'T') + 'Z')
+          : new Date(utc.getTime() + brokerOffsetMs(utc));
         const closeTime = new Date(openTime.getTime() + timeframeMinutes * 60 * 1000);
         return {
           symbol,
@@ -517,6 +548,7 @@ async function runMetaApiDeadManSwitch(
 
   const triggerMinutes = 10;
   if (gapMinutes < triggerMinutes) return 0;
+  if (NO_METAAPI_HISTORY.has(symbol)) return 0;
 
   const gapDesc = lastM1CandleTime
     ? `${Math.round(gapMinutes)}min gap since ${lastM1CandleTime.toISOString()}`
@@ -820,6 +852,7 @@ async function runHoleBackfill(deadlineMs: number): Promise<number> {
   let requests = 0, saved = 0, pending = 0;
   for (const tf of HOLE_TIMEFRAMES) {
     for (const symbol of ACTIVE_SYMBOLS) {
+      if (AGG_PAUSED.has(symbol)) continue;
       if (requests >= HOLE_REQUESTS_PER_RUN || Date.now() > deadlineMs) { pending++; continue; }
       let holeStart = new Date(HOLE_START[symbol]);
       if (tf === 'M1') holeStart = new Date(Math.max(holeStart.getTime(), Date.now() - HOLE_MAX_DAYS_M1 * 86_400_000));
@@ -870,6 +903,7 @@ export const handler: Handler = async (_event, _context) => {
     }
 
     const timeframesToProcess = getTimeframesToProcess();
+    await checkBrokerClock();
 
     let totalCandlesCreated = 0;
     let symbolsProcessed = 0;
@@ -877,6 +911,7 @@ export const handler: Handler = async (_event, _context) => {
     const symbolResults: Record<string, { candles: number; timedOut: boolean; error?: string }> = {};
 
     for (const symbol of symbolsToProcess) {
+      if (AGG_PAUSED.has(symbol)) { symbolResults[symbol] = { candles: 0, timedOut: false, error: 'paused' }; continue; }
       const elapsedMs = Date.now() - startTime;
       if (elapsedMs > 90000) {
         console.log(`[CandleAggregator] Approaching function timeout (${elapsedMs}ms), stopping before ${symbol}`);
@@ -907,8 +942,9 @@ export const handler: Handler = async (_event, _context) => {
     }
 
     // CANDLE-FIX 2026-11-30: hole backfill only with time to spare (Netlify scheduled limit is 30 s).
-    if (Date.now() - startTime < 18000) {
-      try { await runHoleBackfill(startTime + 25000); } catch (e) { console.warn('[HoleBackfill] skipped:', e instanceof Error ? e.message : e); }
+    // CANDLE-FIX-2: finish in ~12 s — Netlify's scheduler re-invokes (up to 3 tries, ~15 s apart) when a run is slow.
+    if (Date.now() - startTime < 6000) {
+      try { await runHoleBackfill(startTime + 11000); } catch (e) { console.warn('[HoleBackfill] skipped:', e instanceof Error ? e.message : e); }
     }
 
     const duration = Date.now() - startTime;
