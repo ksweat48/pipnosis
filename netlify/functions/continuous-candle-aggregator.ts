@@ -381,8 +381,9 @@ async function fetchMetaApiCandles(
   }
 
   if (!brokerClockOk) return [];
-  // latestTime is broker clock; MetaAPI wants UTC.
-  const latestUtc = latestTime ? new Date(latestTime.getTime() - brokerOffsetMs(latestTime)) : null;
+  // CANDLE-FIX-3: MetaAPI startTime is on the same clock as the stored open_time (broker); no conversion.
+  // (Converting broker→UTC left a 2 h gap at every HoleBackfill page seam.)
+  const latestUtc = latestTime;
   const url = `https://mt-market-data-client-api-v1.${region}.agiliumtrade.ai/users/current/accounts/${accountId}/historical-market-data/symbols/${symbol}/timeframes/${apiTimeframe}/candles?limit=1000${latestUtc ? `&startTime=${latestUtc.toISOString()}` : ''}`;
 
   try {
